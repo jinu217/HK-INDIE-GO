@@ -17,7 +17,7 @@ namespace YutArena.Online
     /// Never creates/destroys GameObjects, components, prefabs or scenes.
     /// The caller also owns released runners' eventual destruction.
     /// </summary>
-    public sealed class PhotonFusionTransport : IOnlineTransport, INetworkRunnerCallbacks
+    public sealed class PhotonFusionTransport : IOnlineTransport, IOnlineRoomListing, INetworkRunnerCallbacks
     {
         private const int Channel = 0x594C4F42; // YLOB
         private const int MaxMessageBytes = 8192;
@@ -26,8 +26,10 @@ namespace YutArena.Online
         private const string ModeProperty = "ig.mode";
         private const string MapProperty = "ig.map";
         private const string TeamProperty = "ig.team";
+        private const string PasswordProperty = "ig.lock";
         private YutArena.Common.RoomSettingsData listingSettings;
-        private static readonly byte[] ConnectionToken = Encoding.UTF8.GetBytes("INDIEGO:LOBBY:1");
+        private bool listingRequiresPassword;
+        private static readonly byte[] ConnectionToken = Encoding.UTF8.GetBytes("INDIEGO:LOBBY:" + LobbyMessage.Protocol);
         private readonly Func<NetworkRunner> runnerProvider;
         private readonly OnlineOptions options;
         private readonly HashSet<NetworkRunner> usedRunners = new HashSet<NetworkRunner>();
@@ -65,9 +67,24 @@ namespace YutArena.Online
             CheckResult(current, result);
         }
 
-        public void SetRoomListingDetails(YutArena.Common.RoomSettingsData settings)
+        public void SetRoomListingDetails(YutArena.Common.RoomSettingsData settings, bool requiresPassword = false)
         {
             listingSettings = LobbyRules.ValidateSettings(settings);
+            listingRequiresPassword = requiresPassword;
+            if (runner != null && runner.IsServer && runner.IsRunning)
+                runner.SessionInfo.UpdateCustomProperties(ListingProperties(new Dictionary<string, SessionProperty>()));
+        }
+
+        private Dictionary<string, SessionProperty> ListingProperties(Dictionary<string, SessionProperty> properties)
+        {
+            properties[PasswordProperty] = listingRequiresPassword ? 1 : 0;
+            if (listingSettings != null)
+            {
+                properties[ModeProperty] = listingSettings.gameMode;
+                properties[MapProperty] = listingSettings.mapType;
+                properties[TeamProperty] = listingSettings.isTeamMode ? 1 : 0;
+            }
+            return properties;
         }
 
         public Task HostAsync(string sessionId, string roomName, int capacity, bool visible, CancellationToken cancellationToken)
@@ -75,16 +92,10 @@ namespace YutArena.Online
             LobbyRules.SessionId(sessionId);
             roomName = LobbyRules.RoomName(roomName);
             LobbyRules.Require(capacity >= 2 && capacity <= LobbyRules.MaxPlayers, "방 정원은 2~4명입니다.");
-            var properties = new Dictionary<string, SessionProperty>
+            var properties = ListingProperties(new Dictionary<string, SessionProperty>
             {
                 [ProtocolProperty] = LobbyMessage.Protocol, [NameProperty] = roomName
-            };
-            if (listingSettings != null)
-            {
-                properties[ModeProperty] = listingSettings.gameMode;
-                properties[MapProperty] = listingSettings.mapType;
-                properties[TeamProperty] = listingSettings.isTeamMode ? 1 : 0;
-            }
+            });
             return StartAsync(new StartGameArgs
             {
                 GameMode = Fusion.GameMode.Host, SessionName = sessionId, PlayerCount = capacity,
@@ -111,6 +122,10 @@ namespace YutArena.Online
         private async Task StartAsync(StartGameArgs args)
         {
             args.CustomPhotonAppSettings = AppSettings();
+            // Lobby passwords travel in the registration message. Encrypt this runner
+            // without changing the shared Fusion project asset or other game modes.
+            args.Config = JsonUtility.FromJson<NetworkProjectConfig>(JsonUtility.ToJson(NetworkProjectConfig.Global));
+            args.Config.EncryptionConfig = new EncryptionConfig { EnableEncryption = true };
             var current = OpenRunner();
             current.ProvideInput = false; // Lobby-only; gameplay input is outside this service.
             args.SceneManager = current.GetComponent<INetworkSceneManager>();
@@ -238,7 +253,8 @@ namespace YutArena.Online
                 int? mode = session.Properties.TryGetValue(ModeProperty, out var modeValue) && modeValue.IsInt ? (int)modeValue : (int?)null;
                 int? map = session.Properties.TryGetValue(MapProperty, out var mapValue) && mapValue.IsInt ? (int)mapValue : (int?)null;
                 bool? team = session.Properties.TryGetValue(TeamProperty, out var teamValue) && teamValue.IsInt ? (int)teamValue == 1 : (bool?)null;
-                list.Add(new OnlineRoomInfo(session.Name, (string)name, session.PlayerCount, session.MaxPlayers, session.IsOpen, mode, map, team));
+                bool locked = session.Properties.TryGetValue(PasswordProperty, out var lockValue) && lockValue.IsInt && (int)lockValue == 1;
+                list.Add(new OnlineRoomInfo(session.Name, (string)name, session.PlayerCount, session.MaxPlayers, session.IsOpen, mode, map, team, locked));
             }
             RoomsReceived?.Invoke(list.AsReadOnly());
         }

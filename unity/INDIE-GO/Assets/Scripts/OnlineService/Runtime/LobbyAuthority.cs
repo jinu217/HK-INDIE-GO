@@ -56,6 +56,8 @@ namespace YutArena.Online
             return true;
         }
 
+        public bool IsRegistered(int id) => state.players.Any(p => p.connectionId == id && p.isRegistered);
+
         public void Register(int id, string nickname)
         {
             var p = Find(id);

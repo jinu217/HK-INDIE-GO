@@ -5,7 +5,7 @@ using YutArena.Common;
 namespace YutArena.Online
 {
     public enum OnlineState { Offline, Connecting, BrowsingRooms, CreatingRoom, JoiningRoom, InLobby, Leaving }
-    public enum OnlineErrorCode { InvalidRequest, InvalidState, Busy, ConnectionFailed, Disconnected, ProtocolError, Rejected }
+    public enum OnlineErrorCode { InvalidRequest, InvalidState, Busy, ConnectionFailed, Disconnected, ProtocolError, Rejected, PasswordRequired, InvalidPassword }
 
     public sealed class OnlineServiceException : Exception
     {
@@ -38,6 +38,7 @@ namespace YutArena.Online
         public string RoomName;
         public string Nickname;
         public bool IsVisible = true;
+        public string Password;
         public RoomSettingsData Settings = LobbyRules.DefaultSettings();
     }
 
@@ -52,13 +53,15 @@ namespace YutArena.Online
         public int? GameMode { get; }
         public int? MapType { get; }
         public bool? IsTeamMode { get; }
+        public bool RequiresPassword { get; }
         public bool CanJoin => IsOpen && PlayerCount < Capacity;
         public OnlineRoomInfo(string sessionId, string roomName, int playerCount, int capacity, bool isOpen,
-            int? gameMode = null, int? mapType = null, bool? isTeamMode = null)
+            int? gameMode = null, int? mapType = null, bool? isTeamMode = null, bool requiresPassword = false)
         {
             SessionId = sessionId; RoomName = roomName; PlayerCount = playerCount;
             Capacity = capacity; IsOpen = isOpen;
             GameMode = gameMode; MapType = mapType; IsTeamMode = isTeamMode;
+            RequiresPassword = requiresPassword;
         }
     }
 
@@ -110,13 +113,15 @@ namespace YutArena.Online
     [Serializable]
     public sealed class LobbyMessage
     {
-        public const int Protocol = 1;
+        public const int Protocol = 2;
         public int protocol = Protocol;
         public LobbyMessageKind kind;
         public string nickname;
+        public string password;
         public bool ready;
         public int team;
         public OnlineLobbySnapshot snapshot;
         public string error;
+        public OnlineErrorCode errorCode;
     }
 }

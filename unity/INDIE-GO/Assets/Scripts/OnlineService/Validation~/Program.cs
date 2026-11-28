@@ -39,7 +39,9 @@ internal static class Program
             ("Disposal detaches transport events", Disposal),
             ("Subscriber exceptions do not break state", SubscriberExceptions),
             ("Early requests replay after host initialization", EarlyRequests),
-            ("Premature readiness cannot register a player", PrematureReady)
+            ("Premature readiness cannot register a player", PrematureReady),
+            ("Password required, wrong password rejected, correct password admitted", PasswordAdmission),
+            ("Unregistered peers receive no lobby snapshots", PrivateSnapshot)
         };
         int failed = 0;
         foreach (var t in tests)
@@ -241,6 +243,38 @@ internal static class Program
         early.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Ready, ready = true });
         Check(!host.Lobby.players.Single(p => !p.isHost).isReady && !host.Lobby.players.Single(p => !p.isHost).isRegistered);
     }
+
+    private static async Task PasswordAdmission()
+    {
+        var h = new Hub();
+        var host = new OnlineLobbyService(new Fake(h));
+        var request = Request(2);
+        request.IsVisible = false;
+        request.Password = "test-password";
+        await host.CreateRoomAsync(request);
+        var guest = new OnlineLobbyService(new Fake(h));
+        await ThrowsAsync(() => guest.JoinRoomAsync(h.Id, "손님"), OnlineErrorCode.PasswordRequired);
+        Check(guest.Lobby == null && host.Lobby.players.Length == 1);
+        await ThrowsAsync(() => guest.JoinRoomAsync(h.Id, "손님", "incorrect", default), OnlineErrorCode.InvalidPassword);
+        Check(guest.Lobby == null && host.Lobby.players.Length == 1);
+        await guest.JoinRoomAsync(h.Id, "손님", request.Password, default);
+        guest.SetNickname("이름을 바꾼 손님");
+        guest.SetReady(true);
+        Check(host.Lobby.CanStart && guest.Lobby.players.Any(p => p.nickname == "이름을 바꾼 손님"));
+    }
+
+    private static async Task PrivateSnapshot()
+    {
+        var (h, host) = await Host(2);
+        var guest = new Fake(h);
+        int snapshots = 0;
+        guest.MessageReceived += (_, _, message) => { if (message.kind == LobbyMessageKind.Snapshot) snapshots++; };
+        await guest.JoinAsync(h.Id, default);
+        guest.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Sync });
+        Check(snapshots == 0);
+        guest.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Hello, nickname = "손님" });
+        Check(snapshots == 1 && host.Lobby.players.Any(p => p.nickname == "손님"));
+    }
     private static CreateOnlineRoom Request(int count = 4, bool team = false) => new CreateOnlineRoom
     { RoomName = "테스트 방", Nickname = "방장", Settings = LobbyRules.DefaultSettings(count, team) };
     private static async Task<(Hub, OnlineLobbyService)> Host(int count = 4, bool team = false)
@@ -313,8 +347,8 @@ internal static class Program
         {
             if (HoldSnapshots && message.kind == LobbyMessageKind.Snapshot) return;
             MessageReceived?.Invoke(sender, host, new LobbyMessage
-            { protocol = message.protocol, kind = message.kind, nickname = message.nickname, ready = message.ready,
-                team = message.team, error = message.error, snapshot = message.snapshot?.Copy() });
+            { protocol = message.protocol, kind = message.kind, nickname = message.nickname, password = message.password, ready = message.ready,
+                team = message.team, error = message.error, errorCode = message.errorCode, snapshot = message.snapshot?.Copy() });
         }
     }
 }

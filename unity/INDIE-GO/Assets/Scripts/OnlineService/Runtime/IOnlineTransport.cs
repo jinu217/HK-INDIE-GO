@@ -25,4 +25,10 @@ namespace YutArena.Online
         void SendToHost(LobbyMessage message);
         void SendToPlayer(int playerId, LobbyMessage message);
     }
+
+    // Directory metadata is optional, and deliberately excludes the room's actual password.
+    public interface IOnlineRoomListing
+    {
+        void SetRoomListingDetails(YutArena.Common.RoomSettingsData settings, bool requiresPassword = false);
+    }
 }

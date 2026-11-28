@@ -22,6 +22,7 @@ namespace YutArena.Online
         private LobbyAuthority authority;
         private TaskCompletionSource<bool> initialLobby;
         private string sessionId;
+        private string roomPassword;
         private string connectionLost;
         private bool active;
         private bool busy;
@@ -75,6 +76,7 @@ namespace YutArena.Online
             string nickname = LobbyRules.Nickname(request.Nickname);
             var settings = LobbyRules.ValidateSettings(request.Settings);
             bool visible = request.IsVisible;
+            string password = ValidatePassword(request.Password);
             cancellationToken.ThrowIfCancellationRequested();
             BeginConnection();
             using var timeout = CreateTimeout(cancellationToken);
@@ -82,6 +84,9 @@ namespace YutArena.Online
             {
                 await ResetTransportAsync();
                 sessionId = Guid.NewGuid().ToString("N");
+                roomPassword = password;
+                if (transport is IOnlineRoomListing listing)
+                    listing.SetRoomListingDetails(settings, password.Length != 0);
                 SetState(OnlineState.CreatingRoom);
                 await transport.HostAsync(sessionId, name, settings.playerCount, visible, timeout.Token);
                 CheckConnection();
@@ -97,10 +102,14 @@ namespace YutArena.Online
             finally { busy = false; }
         }
 
-        public async Task JoinRoomAsync(string roomSessionId, string nickname, CancellationToken cancellationToken = default)
+        public Task JoinRoomAsync(string roomSessionId, string nickname, CancellationToken cancellationToken = default) =>
+            JoinRoomAsync(roomSessionId, nickname, null, cancellationToken);
+
+        public async Task JoinRoomAsync(string roomSessionId, string nickname, string password, CancellationToken cancellationToken)
         {
             roomSessionId = LobbyRules.SessionId(roomSessionId);
             nickname = LobbyRules.Nickname(nickname);
+            password = ValidatePassword(password);
             cancellationToken.ThrowIfCancellationRequested();
             BeginConnection();
             using var timeout = CreateTimeout(cancellationToken);
@@ -114,7 +123,7 @@ namespace YutArena.Online
                 CheckConnection();
                 active = true;
                 DrainEarlyMessages();
-                transport.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Hello, nickname = nickname });
+                transport.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Hello, nickname = nickname, password = password });
                 // A successful Fusion connection alone is not successful lobby registration.
                 using (timeout.Token.Register(() => initialLobby.TrySetCanceled()))
                     await initialLobby.Task;
@@ -165,6 +174,8 @@ namespace YutArena.Online
             RequireLobby();
             if (!IsHost) throw new OnlineServiceException(OnlineErrorCode.Rejected, "방장만 방 설정을 변경할 수 있습니다.");
             authority.UpdateSettings(LocalPlayerId, settings);
+            if (transport is IOnlineRoomListing listing)
+                listing.SetRoomListingDetails(settings, !string.IsNullOrEmpty(roomPassword));
             Broadcast();
         }
 
@@ -238,7 +249,7 @@ namespace YutArena.Online
         }
         private void Clear()
         {
-            active = false; authority = null; snapshot = null; sessionId = null;
+            active = false; authority = null; snapshot = null; sessionId = null; roomPassword = null;
             earlyMessages.Clear();
             rooms = Array.AsReadOnly(Array.Empty<OnlineRoomInfo>());
             Notify(RoomsChanged, rooms);
@@ -294,7 +305,16 @@ namespace YutArena.Online
                     authority.AddPlayer(sender);
                     switch (message.kind)
                     {
-                        case LobbyMessageKind.Hello: authority.Register(sender, message.nickname); break;
+                        case LobbyMessageKind.Hello:
+                            if (!authority.IsRegistered(sender) && !string.IsNullOrEmpty(roomPassword) &&
+                                !string.Equals(message.password, roomPassword, StringComparison.Ordinal))
+                            {
+                                bool missing = string.IsNullOrEmpty(message.password);
+                                throw new OnlineServiceException(missing ? OnlineErrorCode.PasswordRequired : OnlineErrorCode.InvalidPassword,
+                                    missing ? "이 방은 비밀번호가 필요합니다." : "비밀번호가 일치하지 않습니다.");
+                            }
+                            authority.Register(sender, message.nickname);
+                            break;
                         case LobbyMessageKind.Ready: authority.SetReady(sender, message.ready); break;
                         case LobbyMessageKind.Team: authority.SetTeam(sender, message.team); break;
                         case LobbyMessageKind.Sync: break;
@@ -306,7 +326,9 @@ namespace YutArena.Online
                 {
                     if (message.kind == LobbyMessageKind.Rejection)
                     {
-                        var error = new OnlineServiceException(OnlineErrorCode.Rejected, message.error ?? "요청이 거절되었습니다.");
+                        var code = message.errorCode == OnlineErrorCode.PasswordRequired || message.errorCode == OnlineErrorCode.InvalidPassword
+                            ? message.errorCode : OnlineErrorCode.Rejected;
+                        var error = new OnlineServiceException(code, message.error ?? "요청이 거절되었습니다.");
                         if (State == OnlineState.JoiningRoom) initialLobby?.TrySetException(error);
                         else Notify(Error, error);
                     }
@@ -324,7 +346,7 @@ namespace YutArena.Online
             catch (OnlineServiceException error)
             {
                 if (IsHost && !fromHost && transport.ConnectedPlayers.Contains(sender))
-                    transport.SendToPlayer(sender, new LobbyMessage { kind = LobbyMessageKind.Rejection, error = error.Message });
+                    transport.SendToPlayer(sender, new LobbyMessage { kind = LobbyMessageKind.Rejection, error = error.Message, errorCode = error.Code });
                 else if (!IsHost && fromHost)
                 {
                     if (State == OnlineState.JoiningRoom) initialLobby?.TrySetException(error);
@@ -337,8 +359,15 @@ namespace YutArena.Online
             snapshot = authority.Snapshot;
             var message = new LobbyMessage { kind = LobbyMessageKind.Snapshot, snapshot = snapshot.Copy() };
             foreach (var p in snapshot.players)
-                if (p.connectionId != LocalPlayerId) transport.SendToPlayer(p.connectionId, message);
+                if (p.isRegistered && p.connectionId != LocalPlayerId) transport.SendToPlayer(p.connectionId, message);
             Notify(LobbyChanged, snapshot.Copy());
+        }
+
+        private static string ValidatePassword(string value)
+        {
+            value ??= string.Empty;
+            LobbyRules.Require(value.Length <= 24 && !value.Any(char.IsControl), "비밀번호는 최대 24자입니다.");
+            return value;
         }
 
         // UI subscribers cannot interrupt the networking state machine by throwing.
