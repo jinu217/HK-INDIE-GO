@@ -354,6 +354,19 @@ public static class CharacterSkillRegistry
         return Math.Min(Math.Max(0, points), GetMaxSkillPoints(playerId));
     }
 
+    internal static void ApplyOnlineResources(int playerId, CharacterData character, int points, int cooldown)
+    {
+        int previous = GetSkillPoints(playerId);
+        SkillPoints[playerId] = points;
+        if (character != null)
+        {
+            if (cooldown > 0) ActiveCooldowns[(playerId, character)] = cooldown;
+            else ActiveCooldowns.Remove((playerId, character));
+        }
+        if (previous != points)
+            NotifySkillPointChanged(playerId, previous, points, points - previous, SkillPointChangeSource.SkillEffectGain);
+    }
+
     /// <summary>현재 캐릭터의 액티브 필요 SP를 최대 SP로 반환합니다.</summary>
     public static int GetMaxSkillPoints(int playerId)
     {
@@ -425,8 +438,14 @@ public static class CharacterSkillRegistry
 
         if (turns != null && BridgedTurnManagers.Add(turns))
         {
-            turns.OnTurnStarted += player => NotifyOwnerTurnStarted((int)player);
-            turns.OnTurnEnded += player => NotifyOwnerTurnEnded((int)player);
+            turns.OnTurnStarted += player =>
+            {
+                if (YutArena.Online.OnlineMatchSession.Current?.IsHost != false) NotifyOwnerTurnStarted((int)player);
+            };
+            turns.OnTurnEnded += player =>
+            {
+                if (YutArena.Online.OnlineMatchSession.Current?.IsHost != false) NotifyOwnerTurnEnded((int)player);
+            };
         }
     }
 

@@ -104,7 +104,7 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
 
     private bool CanAcceptInput => navigation != null && navigation.isActiveAndEnabled &&
         turns != null && turns.CurrentTurn != null && !turns.CurrentTurn.isGameEnded &&
-        LocalSelectionInput.SharedInputAvailable &&
+        (YutArena.Online.OnlineMatchSession.Current?.CanLocalAct ?? LocalSelectionInput.SharedInputAvailable) &&
         (turns.CurrentTurn.currentPhase == TurnPhase.WaitThrow ||
          turns.CurrentTurn.currentPhase == TurnPhase.WaitAction);
 

@@ -20,7 +20,7 @@ namespace YutArena.Online
     public sealed class PhotonFusionTransport : IOnlineTransport, IOnlineRoomListing, INetworkRunnerCallbacks
     {
         private const int Channel = 0x594C4F42; // YLOB
-        private const int MaxMessageBytes = 8192;
+        private const int MaxMessageBytes = 65536;
         private const string ProtocolProperty = "ig.proto";
         private const string NameProperty = "ig.name";
         private const string ModeProperty = "ig.mode";
@@ -200,6 +200,11 @@ namespace YutArena.Online
             if (runner == null || !runner.IsRunning || runner.IsServer)
                 throw new OnlineServiceException(OnlineErrorCode.InvalidState, "참가자의 대기실 연결이 필요합니다.");
             runner.SendReliableDataToServer(NextKey(), Encode(message));
+        }
+
+        internal void CloseAdmission()
+        {
+            if (IsHost) runner.SessionInfo.IsOpen = false;
         }
 
         public void SendToPlayer(int playerId, LobbyMessage message)

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Fusion;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using YutArena.Common;
 using Button = UnityEngine.UI.Button;
 using Image = UnityEngine.UI.Image;
@@ -53,6 +54,9 @@ namespace YutArena.Online
         private readonly List<OnlinePreGameRow> renderedRows = new();
         private PhotonFusionTransport transport;
         private OnlineLobbyService service;
+        private OnlineMatchSession match;
+        private bool enterPick;
+        private string matchEnd;
         private CancellationTokenSource operation;
         private Screen screen;
         private string selectedId, targetId;
@@ -65,12 +69,19 @@ namespace YutArena.Online
         private void Awake()
         {
             var options = new OnlineOptions { Region = region };
-            transport = new PhotonFusionTransport(() => Instantiate(runnerPrefab), options);
+            transport = new PhotonFusionTransport(() =>
+            {
+                var runner = Instantiate(runnerPrefab);
+                DontDestroyOnLoad(runner.gameObject);
+                return runner;
+            }, options);
             transport.RunnerReleased += runner => { if (runner != null) Destroy(runner.gameObject); };
             service = new OnlineLobbyService(transport, options.ConnectionTimeoutSeconds);
             service.RoomsChanged += RenderRooms;
             service.LobbyChanged += RenderLobby;
             service.Error += ReportServiceError;
+            service.MatchReceived += ReceiveMatch;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
             defaultConnectionMessage = connectionText.text;
             publicLabel = publicButton.GetComponentInChildren<TMP_Text>();
             unlistedLabel = unlistedButton.GetComponentInChildren<TMP_Text>();
@@ -146,6 +157,27 @@ namespace YutArena.Online
 
         private void Update()
         {
+            if (matchEnd != null)
+            {
+                Debug.LogWarning(matchEnd);
+                matchEnd = null;
+                match?.Dispose();
+                GameStartSettingsHolder.Current = null;
+                GameStartSettingsHolder.CurrentRoomSettings = null;
+                CharacterSelectionResult.Clear();
+                Time.timeScale = 1;
+                if (SceneManager.GetActiveScene().name != "StartScene")
+                    SceneManager.LoadScene("StartScene");
+                Destroy(gameObject);
+                return;
+            }
+            if (enterPick)
+            {
+                enterPick = false;
+                SceneManager.LoadScene("ChampionPickScene");
+                return;
+            }
+            match?.Tick();
             if (screen == Screen.Closed) return;
             if (screen == Screen.Connect)
             {
@@ -422,9 +454,54 @@ namespace YutArena.Online
 
         private void ShowStartBoundary() => ApplyLobbyAction(() =>
         {
-            if (!service.IsHost || service.Lobby?.CanStart != true) return;
-            lobbyMessage.text = "모두 준비했습니다. 현재 버전은 게임 시작 직전까지 지원합니다.";
+            var lobby = service.Lobby;
+            if (match != null || !service.IsHost || lobby?.CanStart != true) return;
+            if ((YutArena.Common.GameMode)lobby.settings.gameMode == YutArena.Common.GameMode.KillTheKing)
+            {
+                lobbyMessage.text = "킬 더 킹은 현재 온라인에서 지원하지 않습니다. 클래식 또는 이스케이프를 선택해 주세요.";
+                return;
+            }
+            var map = (MapType)lobby.settings.mapType;
+            if (map == MapType.Random) map = (MapType)UnityEngine.Random.Range((int)MapType.Basic, (int)MapType.Korean + 1);
+            string id = Guid.NewGuid().ToString("N");
+            transport.CloseAdmission();
+            service.SendMatch(new OnlineMatchPacket
+            {
+                kind = OnlineMatchKind.StartPick, matchId = id, a = (int)map, payload = JsonUtility.ToJson(lobby)
+            });
+            EnterPick(lobby, id, map);
         });
+
+        private void ReceiveMatch(int sender, OnlineMatchPacket packet)
+        {
+            if (match != null) { match.Receive(sender, packet); return; }
+            if (!service.IsHost && screen == Screen.Lobby &&
+                packet.kind == OnlineMatchKind.StartPick && Guid.TryParseExact(packet.matchId, "N", out _) &&
+                packet.a >= (int)MapType.Basic && packet.a <= (int)MapType.Korean)
+            {
+                var lobby = JsonUtility.FromJson<OnlineLobbySnapshot>(packet.payload);
+                if (lobby?.CanStart != true) return;
+                LobbyRules.ValidateSnapshot(lobby, service.Lobby?.sessionId);
+                if (!lobby.players.Any(p => p.connectionId == service.LocalPlayerId)) return;
+                EnterPick(lobby, packet.matchId, (MapType)packet.a);
+            }
+        }
+
+        private void EnterPick(OnlineLobbySnapshot lobby, string id, MapType map)
+        {
+            match = new OnlineMatchSession(service, lobby, id, map);
+            match.Ended += reason => matchEnd ??= reason;
+            GameStartSettingsHolder.Current = match.Settings;
+            DontDestroyOnLoad(gameObject);
+            Show(Screen.Closed);
+            enterPick = true;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (match != null && (scene.name == "StartScene" || scene.name == "LocalLobbyScene"))
+                match.Leave();
+        }
 
         private void CopyCode(bool invitation)
         {
@@ -465,7 +542,10 @@ namespace YutArena.Online
         private async void OnDestroy()
         {
             destroyed = true;
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            match?.Dispose();
             if (service == null) return;
+            service.MatchReceived -= ReceiveMatch;
             service.RoomsChanged -= RenderRooms;
             service.LobbyChanged -= RenderLobby;
             service.Error -= ReportServiceError;

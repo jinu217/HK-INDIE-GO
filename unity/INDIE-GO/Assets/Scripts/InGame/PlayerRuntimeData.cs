@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using YutArena.Common;
 using YutArena.InGame;
+using YutArena.Online;
 
 public enum PieceState
 {
@@ -117,6 +118,17 @@ public sealed class PlayerRuntimeData
             if (!owner.TryGetPiece(stackLeaderPieceId, out var leader))
                 throw new ArgumentOutOfRangeException(nameof(stackLeaderPieceId));
             SetStackGroup(stackGroupId, leader);
+        }
+
+        internal void ApplyOnlinePosition(OnlinePieceState data)
+        {
+            if (StackGroupId != data.group || StackLeaderPlayerId != data.leaderOwner || StackLeaderPieceId != data.leaderId)
+                ClearStack();
+            CurrentTileId = data.tile;
+            PreviousTileId = data.previous;
+            State = data.state;
+            cc.Clear();
+            foreach (var effect in data.cc) cc.Add(effect);
         }
 
         /// <summary>말 번호가 같아도 소유자가 다른 팀원 말을 정확히 구분합니다.</summary>

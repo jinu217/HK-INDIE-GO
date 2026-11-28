@@ -37,6 +37,27 @@ namespace YutArena.Online
         public event Action<IReadOnlyList<OnlineRoomInfo>> RoomsChanged;
         public event Action<OnlineLobbySnapshot> LobbyChanged;
         public event Action<OnlineServiceException> Error;
+        internal event Action<int, OnlineMatchPacket> MatchReceived;
+
+        internal void SendMatch(OnlineMatchPacket packet)
+        {
+            if (!active || State != OnlineState.InLobby) return;
+            var message = new LobbyMessage { kind = LobbyMessageKind.Match, match = packet };
+            if (!IsHost)
+                transport.SendToHost(message);
+            else
+                foreach (var player in snapshot.players)
+                    if (player.isRegistered && player.connectionId != LocalPlayerId &&
+                        transport.ConnectedPlayers.Contains(player.connectionId))
+                        transport.SendToPlayer(player.connectionId, message);
+        }
+
+        internal void SendMatchTo(int connection, OnlineMatchPacket packet)
+        {
+            if (IsHost && State == OnlineState.InLobby && authority.IsRegistered(connection) &&
+                transport.ConnectedPlayers.Contains(connection))
+                transport.SendToPlayer(connection, new LobbyMessage { kind = LobbyMessageKind.Match, match = packet });
+        }
 
         public OnlineLobbyService(IOnlineTransport transport, int connectionTimeoutSeconds = 30)
         {
@@ -299,6 +320,13 @@ namespace YutArena.Online
             try
             {
                 LobbyRules.Require(message != null && message.protocol == LobbyMessage.Protocol, "대기실 통신 버전이 일치하지 않습니다.");
+                if (message.kind == LobbyMessageKind.Match)
+                {
+                    if (State == OnlineState.InLobby && message.match != null &&
+                        (IsHost ? !fromHost && transport.ConnectedPlayers.Contains(sender) && authority.IsRegistered(sender) : fromHost))
+                        MatchReceived?.Invoke(sender, message.match);
+                    return;
+                }
                 if (IsHost)
                 {
                     if (fromHost || !transport.ConnectedPlayers.Contains(sender)) return;

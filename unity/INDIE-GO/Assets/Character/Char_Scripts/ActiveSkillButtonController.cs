@@ -85,7 +85,8 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
 
     private void Update()
     {
-        if (!CharacterSkillRegistry.AreSkillsEnabled)
+        if (!CharacterSkillRegistry.AreSkillsEnabled ||
+            YutArena.Online.OnlineMatchSession.Current?.CanLocalAct == false)
         {
             if (currentCharacter != null || isSelectingCaster || isSelectingTarget)
                 ResetTurnSelection();
@@ -116,7 +117,7 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
     public bool TrySelectSkillPiece(DebugPieceView view)
     {
         if (!CharacterSkillRegistry.AreSkillsEnabled ||
-            !LocalSelectionInput.SharedInputAvailable || view == null || SelectionStartedThisFrame) return false;
+            !AllowsLocalInput || view == null || SelectionStartedThisFrame) return false;
         if (isSelectingTarget) return SelectTarget(view);
         return isSelectingCaster && SelectCaster(view);
     }
@@ -168,7 +169,8 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
     {
         ResolveDependencies();
 
-        if (!CharacterSkillRegistry.AreSkillsEnabled || turnManager == null)
+        if (!CharacterSkillRegistry.AreSkillsEnabled || turnManager == null ||
+            YutArena.Online.OnlineMatchSession.Current?.CanLocalAct == false)
         {
             ResetTurnSelection();
             SetButtonVisible(false);
@@ -281,6 +283,7 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
         SetButtonVisible(false);
 
         if (!CharacterSkillRegistry.AreSkillsEnabled || playerManager == null ||
+            YutArena.Online.OnlineMatchSession.Current?.CanLocalAct == false ||
             !playerManager.TryGetPlayer(playerId, out PlayerController player) ||
             player.RuntimeData == null)
         {
@@ -367,7 +370,7 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
     private void HandleActiveSkillButtonClicked()
     {
         if (!CharacterSkillRegistry.AreSkillsEnabled ||
-            currentCharacter == null || !LocalSelectionInput.SharedInputAvailable) return;
+            currentCharacter == null || !AllowsLocalInput) return;
         bool hasCaster = preferredCasterPieceId >= 0 && currentCharacter.PieceId == preferredCasterPieceId &&
             CharacterSkillRegistry.CanUseActive(currentPlayerId, preferredCasterPieceId);
         switch (currentCharacter.GetNextInputStep(isSelectingCaster || isSelectingTarget,
@@ -408,6 +411,10 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
             targetPieceId,
             selectedYutResult);
 
+        if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSession match)
+            return match.Board?.Request(YutArena.Online.OnlineMatchKind.Skill,
+                request.CasterPieceId, request.TargetPlayerId, request.TargetPieceId, (int)request.SelectedYutResult) == true;
+
         CharacterActiveResult result = CharacterSkillRegistry.TryUseActive(request);
         SkillUseCompleted?.Invoke(result);
 
@@ -442,12 +449,15 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
         if (currentCharacter == null || skillButton == null || canvasGroup == null)
             return;
 
-        bool canUse = LocalSelectionInput.SharedInputAvailable && HasSelectableActiveCaster();
+        bool canUse = AllowsLocalInput && HasSelectableActiveCaster();
         canvasGroup.interactable = canUse;
         // 사용할 수 없는 상태에서도 Hover 상세 설명은 볼 수 있어야 합니다.
         canvasGroup.blocksRaycasts = true;
         skillButton.interactable = canUse;
     }
+
+    private static bool AllowsLocalInput =>
+        YutArena.Online.OnlineMatchSession.Current?.CanLocalAct ?? LocalSelectionInput.SharedInputAvailable;
 
     private void ResetTurnSelection()
     {

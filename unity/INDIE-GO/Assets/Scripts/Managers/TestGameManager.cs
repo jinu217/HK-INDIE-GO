@@ -5,6 +5,7 @@ using YutArena.Managers.GameProgress;
 using YutArena.Managers;
 using YutArena.InGame;
 using YutArena.UI.CharacterScene;
+using YutArena.Online;
 
 namespace YutArena.Managers
 {
@@ -33,6 +34,7 @@ namespace YutArena.Managers
 
         private void Update()
         {
+            if (OnlineMatchSession.Current != null) return;
             if (Session == null || Session.phase != GamePhase.InGame)
             {
                 if (pausedForSharedDevice)
@@ -161,7 +163,7 @@ namespace YutArena.Managers
 
             // This must happen before turn and victory systems inspect players or piece data.
             // MapManager 유무와 관계없이 PlayerSlot/말 프리팹 초기화는 반드시 진행한다.
-            playerManager.SetupPlayers(settings);
+            playerManager.SetupPlayers(settings, OnlineMatchSession.Current?.Names);
 
             Session = new GameSessionData
             {
@@ -199,6 +201,11 @@ namespace YutArena.Managers
                 yield return null;
 
             firstTurnCoroutine = null;
+            if (OnlineMatchSession.Current is OnlineMatchSession match)
+            {
+                match.AttachGame(this, turnManager, playerManager, winConditionManager);
+                yield break;
+            }
             turnManager.StartFirstTurn();
 
         }

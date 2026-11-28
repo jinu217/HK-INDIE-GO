@@ -107,13 +107,29 @@ namespace YutArena.Online
         }
     }
 
-    public enum LobbyMessageKind { Hello = 1, Ready = 2, Team = 3, Sync = 4, Snapshot = 5, Rejection = 6 }
+    public enum LobbyMessageKind { Hello = 1, Ready = 2, Team = 3, Sync = 4, Snapshot = 5, Rejection = 6, Match = 7 }
+
+    public enum OnlineMatchKind { StartPick = 1, PickReady, PickState, Pick, Unpick, StartGame, GameReady, GameState, Throw, Move, Skill, End, ForcedMove, Feedback }
+
+    [Serializable]
+    public sealed class OnlineMatchPacket
+    {
+        public OnlineMatchKind kind;
+        public string matchId;
+        public int revision;
+        public int turn;
+        public int a;
+        public int b;
+        public int c;
+        public int d;
+        public string payload;
+    }
 
     // Small, versioned lobby messages only. Sender identity always comes from the transport.
     [Serializable]
     public sealed class LobbyMessage
     {
-        public const int Protocol = 2;
+        public const int Protocol = 3;
         public int protocol = Protocol;
         public LobbyMessageKind kind;
         public string nickname;
@@ -123,5 +139,6 @@ namespace YutArena.Online
         public OnlineLobbySnapshot snapshot;
         public string error;
         public OnlineErrorCode errorCode;
+        public OnlineMatchPacket match;
     }
 }

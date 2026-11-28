@@ -5,6 +5,8 @@ using UnityEngine.UI;
 using YutArena.Common;
 using YutArena.Managers;
 using YutArena.InGame;
+using YutArena.Online;
+using YutArena.Test;
 
 namespace YutArena.UI
 {
@@ -58,6 +60,8 @@ namespace YutArena.UI
         private readonly List<Button> commonPieceButtons = new List<Button>();
         private readonly List<int> waitingPieceIds = new List<int>();
         private int waitingPlayerId;
+        private Button onlineThrowButton;
+        private YutThrowManager onlineThrowPresentation;
 
         private void Awake()
         {
@@ -67,6 +71,24 @@ namespace YutArena.UI
             if (playerManager == null) playerManager = FindFirstObjectByType<PlayerManager>();
             if (winConditionManager == null) winConditionManager = FindFirstObjectByType<TestWinConditionManager>();
             if (moveDestinationSelector == null) moveDestinationSelector = FindFirstObjectByType<MoveDestinationSelector>();
+            if (OnlineMatchSession.Current != null)
+            {
+                onlineThrowPresentation = FindFirstObjectByType<YutThrowManager>();
+                foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                        if (button.onClick.GetPersistentTarget(i) == turnManager &&
+                            button.onClick.GetPersistentMethodName(i) == nameof(TestTurnManager.TestRequestThrow))
+                            onlineThrowButton = button;
+                }
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (onlineThrowButton != null)
+                onlineThrowButton.interactable = OnlineMatchSession.Current?.CanLocalThrow == true &&
+                    (onlineThrowPresentation == null || !onlineThrowPresentation.IsThrowing);
         }
 
         private void OnEnable()
@@ -115,11 +137,21 @@ namespace YutArena.UI
             // PlayerManager.SetupPlayers 직후 첫 턴 이벤트가 오므로 이 시점에
             // 캐릭터 선택 결과까지 포함해 패널 전체를 다시 채웁니다.
             RefreshPlayerPanels();
-            RefreshTurnHighlights(player);
+            RefreshTurnHighlights(OnlineMatchSession.Current != null ? turnManager.CurrentPerson : player);
             RefreshTurnInfo();
             RefreshCurrentPlayerSkills(player);
             RefreshCurrentPlayerSP();
             RefreshCommonAvailablePieces();
+            if (OnlineMatchSession.Current is OnlineMatchSession match)
+            {
+                int actor = (int)turnManager.CurrentPerson;
+                if (actor > 0 && actor <= match.Names.Length)
+                {
+                    var chat = FindFirstObjectByType<InGameChatController>();
+                    if (chat != null) chat.AddSystemMessage(actor == match.LocalSlot
+                        ? "내 차례입니다." : $"{actor}P {match.Names[actor - 1]}의 차례입니다.");
+                }
+            }
         }
 
         private void RefreshCommonAvailablePieces()
@@ -131,6 +163,7 @@ namespace YutArena.UI
             Sprite pieceSprite = null;
             int playerId = turnManager != null && turnManager.CurrentTurn != null
                 ? (int)turnManager.CurrentTurn.currentPlayer : 0;
+            if (OnlineMatchSession.Current?.CanLocalAct == false) playerId = 0;
             waitingPlayerId = playerId;
             if (playerId > 0 && playerManager != null &&
                 playerManager.TryGetPlayer(playerId, out PlayerController player) &&
@@ -264,12 +297,21 @@ namespace YutArena.UI
 
                 PlayerController player = playerManager.ActivePlayers[i];
                 panel.Refresh(player, settings, GetEscapeScore(settings, player));
+                var match = OnlineMatchSession.Current;
+                if (match != null && i + 1 == match.LocalSlot)
+                {
+                    string displayed = player.SelectedCharacter != null && !string.IsNullOrWhiteSpace(player.SelectedCharacter.char_Name)
+                        ? player.SelectedCharacter.char_Name : player.RuntimeData.PlayerName;
+                    foreach (var label in panel.GetComponentsInChildren<TMP_Text>(true))
+                        if (label.text == displayed) { label.text = displayed + " (나)"; break; }
+                }
             }
 
             PlayerSlot currentPlayer = turnManager != null && turnManager.CurrentTurn != null
                 ? turnManager.CurrentTurn.currentPlayer
                 : PlayerSlot.None;
-            RefreshTurnHighlights(currentPlayer);
+            RefreshTurnHighlights(OnlineMatchSession.Current != null && turnManager != null
+                ? turnManager.CurrentPerson : currentPlayer);
             RefreshVictoryConditions();
         }
 
@@ -293,6 +335,8 @@ namespace YutArena.UI
             if (settings == null || player == null || winConditionManager == null ||
                 settings.gameMode != GameMode.Escape) return 0;
             TeamSlot team = MatchCompositionRule.GetTeamSlot(settings, (PlayerSlot)player.PlayerId);
+            if (OnlineMatchSession.Current is OnlineMatchSession match && !match.IsHost)
+                return match.Board?.EscapeScore(team) ?? 0;
             return winConditionManager.GetEscapeCount(team);
         }
 
@@ -347,6 +391,7 @@ namespace YutArena.UI
 
         private void RefreshCurrentPlayerSkills(PlayerSlot currentPlayer)
         {
+            if (OnlineMatchSession.Current?.CanLocalAct == false) currentPlayer = PlayerSlot.None;
             CharacterData character = null;
             if (playerManager != null &&
                 playerManager.TryGetPlayer((int)currentPlayer, out PlayerController player))

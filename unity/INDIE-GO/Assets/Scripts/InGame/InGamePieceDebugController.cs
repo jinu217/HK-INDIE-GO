@@ -7,6 +7,7 @@ using UnityEngine.Serialization;
 using YutArena.Common;
 using YutArena.Managers;
 using YutArena.Managers.GameProgress;
+using YutArena.Online;
 
 namespace YutArena.InGame
 {
@@ -279,6 +280,15 @@ namespace YutArena.InGame
         {
             if (YutArena.UI.SettingsPanel.IsBlockingInput) { RefreshPiecePositions(); return; }
             if (playerManager == null || turnManager == null) return;
+            if (OnlineMatchSession.Current is OnlineMatchSession match)
+            {
+                if (match.CanLocalThrow &&
+                    (GameInput.Pressed(GameAction.Throw) ||
+                     (Gamepad.current != null && GameInput.Pressed(GameAction.Throw, Gamepad.current))))
+                    turnManager.RequestThrow();
+                RefreshPiecePositions();
+                return;
+            }
             LocalSelectionInput.Poll(playerManager.ActivePlayers.Count);
             if (!LocalSelectionInput.SharedInputAvailable)
             {
@@ -366,6 +376,9 @@ namespace YutArena.InGame
                 }
             }
         }
+
+        internal void PlayOnlineMove(int playerId, IReadOnlyList<int> pieceIds, IReadOnlyList<BoardTileId> path) =>
+            HandleVisualMoveResolved(playerId, pieceIds, path);
 
         private void BuildBoard()
         {

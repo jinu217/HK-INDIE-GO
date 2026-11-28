@@ -5,6 +5,7 @@ using UnityEngine;
 using YutArena.Common;
 using YutArena.Managers.GameProgress;
 using YutArena.InGame;
+using YutArena.Online;
 namespace YutArena.Managers
 {
     // ===================================================================
@@ -268,7 +269,13 @@ namespace YutArena.Managers
         }
         public void RequestThrow()
         {
-            if (!LocalSelectionInput.SharedInputAvailable) return;
+            var match = OnlineMatchSession.Current;
+            if (match != null && !match.ExecutingAuthority)
+            {
+                match.Board?.Request(OnlineMatchKind.Throw);
+                return;
+            }
+            if (match == null && !LocalSelectionInput.SharedInputAvailable) return;
             // 턴 수 도달 후 타이브레이커 중이면, 일반 던지기 대신 타이브레이커 던지기로 보냄
             // (던지기 버튼을 그대로 같이 씀. 한 화면에서 하니까 아직 안 던진 사람이 순서대로 한 명씩 던짐)
             // 확률은 RequestTieBreakerThrow 안에서 타이브레이커 전용표(낙 없음)를 씀
@@ -352,7 +359,13 @@ namespace YutArena.Managers
         // 이 함수 안에서 검사 -> 이동요청 -> 결과 확인 -> 다음 단계 결정까지 한번에 처리함
         public void RequestMovePiece(int pieceId, YutResult chosenResult)
         {
-            if (!LocalSelectionInput.SharedInputAvailable) return;
+            var match = OnlineMatchSession.Current;
+            if (match != null && !match.ExecutingAuthority)
+            {
+                match.Board?.Request(OnlineMatchKind.Move, pieceId, (int)chosenResult);
+                return;
+            }
+            if (match == null && !LocalSelectionInput.SharedInputAvailable) return;
             if (EndTurnIfCurrentPlayerOutOfTurnOrder()) return; // 스킬로 순위 확정돼 빠진 사람이면 턴 종료
             // 검사 1: 지금 말 이동 가능한 단계(WaitAction)가 맞는지
             if (CurrentTurn.currentPhase != TurnPhase.WaitAction)
@@ -490,6 +503,12 @@ namespace YutArena.Managers
         // 윤누리 첫 이동 +1: 플레이어가 두 번째 화살표(추가 1칸)를 눌렀을 때 UI가 호출
         public void RequestForcedMove()
         {
+            var match = OnlineMatchSession.Current;
+            if (match != null && !match.ExecutingAuthority)
+            {
+                match.Board?.Request(OnlineMatchKind.ForcedMove);
+                return;
+            }
             if (EndTurnIfCurrentPlayerOutOfTurnOrder()) return; // 스킬로 순위 확정돼 빠진 사람이면 턴 종료
             if (CurrentTurn.currentPhase != TurnPhase.WaitAction)
             {
@@ -550,6 +569,55 @@ namespace YutArena.Managers
                     if (piece.IsFinished) count++;
             }
             return count;
+        }
+
+        internal PieceMovementManager OnlineMovement => pieceMovementManager;
+
+        internal bool CanRequestOnlineMove(int pieceId, YutResult result) =>
+            CurrentTurn.currentPhase == TurnPhase.WaitAction &&
+            !TryGetPendingForcedMove(out _) &&
+            pendingResults.Exists(r => r.result == result) &&
+            CanPieceMove((int)CurrentTurn.currentPlayer, pieceId);
+
+        internal OnlineTurnState CaptureOnlineTurn() => new OnlineTurnState
+        {
+            turn = CurrentTurn, person = CurrentPerson, order = TurnOrder, pending = pendingResults.ToArray(),
+            regular = pendingRegularThrow, capture = pendingCaptureThrows, skill = pendingSkillThrows,
+            seconds = Mathf.CeilToInt(RemainingTurnSeconds)
+        };
+
+        internal void ApplyOnlineTurn(OnlineTurnState snapshot, YutResult[] rolls, OnlineNotice[] notices)
+        {
+            var previous = CurrentTurn;
+            var previousPerson = CurrentPerson;
+            bool changedTurn = previous.turnNumber != snapshot.turn.turnNumber || previousPerson != snapshot.person;
+            if (changedTurn && previous.currentPlayer != PlayerSlot.None) OnTurnEnded?.Invoke(previous.currentPlayer);
+            CurrentTurn = snapshot.turn;
+            CurrentPerson = snapshot.person;
+            TurnOrder = snapshot.order;
+            pendingRegularThrow = snapshot.regular;
+            pendingCaptureThrows = snapshot.capture;
+            pendingSkillThrows = snapshot.skill;
+            turnTimerRemainingSeconds = snapshot.seconds;
+
+            // Preserve references for existing UI components which key throw widgets by YutThrowData.
+            var previousPending = pendingResults.ToArray();
+            pendingResults.Clear();
+            foreach (var pending in snapshot.pending)
+            {
+                var existing = !changedTurn ? previousPending.FirstOrDefault(old =>
+                    old.throwIndexInTurn == pending.throwIndexInTurn && old.result == pending.result) : null;
+                pendingResults.Add(existing ?? pending);
+            }
+            if (changedTurn && CurrentTurn.currentPlayer != PlayerSlot.None) OnTurnStarted?.Invoke(CurrentTurn.currentPlayer);
+            if (!previousPending.SequenceEqual(pendingResults))
+                OnPendingResultsChanged?.Invoke(new List<YutThrowData>(pendingResults));
+            foreach (var notice in notices) OnTurnNotice?.Invoke(notice.ToNotice());
+            foreach (var roll in rolls)
+                OnTurnPhaseChanged?.Invoke(new TurnContext { currentPhase = TurnPhase.SaveThrowResult,
+                    currentPlayer = CurrentTurn.currentPlayer, lastYutResult = roll });
+            if (changedTurn || previous.currentPhase != CurrentTurn.currentPhase || rolls.Length > 0)
+                OnTurnPhaseChanged?.Invoke(CurrentTurn);
         }
         // ===================================================================
         // Escape 모드 전용: 탈출한 말은 "내 턴을 한 번 쉬고" 남은 말 칸으로 돌아옴
@@ -1028,7 +1096,7 @@ namespace YutArena.Managers
             settings != null && settings.turnTimeMode == TurnTimeMode.Limited;
 
         public float RemainingTurnSeconds =>
-            IsTurnTimerLimited && turnTimerCoroutine != null
+            IsTurnTimerLimited && (turnTimerCoroutine != null || OnlineMatchSession.Current?.IsHost == false)
                 ? Mathf.Max(0f, turnTimerRemainingSeconds)
                 : 0f;
 
@@ -1065,7 +1133,7 @@ namespace YutArena.Managers
             while (turnTimerRemainingSeconds > 0f)
             {
                 yield return null; // 한 프레임 기다림
-                turnTimerRemainingSeconds -= Time.deltaTime;
+                turnTimerRemainingSeconds -= OnlineMatchSession.Current != null ? Time.unscaledDeltaTime : Time.deltaTime;
             }
             turnTimerCoroutine = null;
             QaDebugLog.Event("[타이머] 턴 제한시간 초과, 턴 강제 종료");

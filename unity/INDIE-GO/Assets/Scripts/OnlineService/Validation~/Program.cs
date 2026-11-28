@@ -41,7 +41,10 @@ internal static class Program
             ("Early requests replay after host initialization", EarlyRequests),
             ("Premature readiness cannot register a player", PrematureReady),
             ("Password required, wrong password rejected, correct password admitted", PasswordAdmission),
-            ("Unregistered peers receive no lobby snapshots", PrivateSnapshot)
+            ("Unregistered peers receive no lobby snapshots", PrivateSnapshot),
+            ("Shared team: only leaders pick and followers mirror", SharedTeamPicks),
+            ("Two versus two: duplicate ally pick is rejected", UniqueTeamPicks),
+            ("Unregistered and forged match packets are discarded", MatchPacketAuthority)
         };
         int failed = 0;
         foreach (var t in tests)
@@ -58,6 +61,56 @@ internal static class Program
         bad = LobbyRules.DefaultSettings(); bad.turnTimeSeconds = 0; Throws(() => LobbyRules.ValidateSettings(bad));
         Throws(() => LobbyRules.Nickname("\n")); Throws(() => LobbyRules.RoomName(new string('x', 41)));
         Check(!new OnlineLobbySnapshot().CanStart); return Task.CompletedTask;
+    }
+
+    private static Task SharedTeamPicks()
+    {
+        var settings = LobbyRules.DefaultSettings(4, true).ToGameStartSettings();
+        settings.teamMode = TeamMode.TeamMode1;
+        settings.playerTeams = new[] { 2, 1, 2, 1 };
+        var picks = new OnlinePickAuthority(settings, new[] { 101, 102, 103 });
+        Check(!picks.Change(3, 103, false, _ => 0));
+        Check(!picks.Change(5, 102, false, _ => 0));
+        Check(picks.Change(1, 101, false, _ => 0));
+        Check(picks.Snapshot().SequenceEqual(new[] { 101, -1, 101, -1 }));
+        Check(picks.Change(1, -1, true, _ => 0));
+        picks.Fill(n => n - 1);
+        Check(picks.AllPicked && picks.Snapshot().SequenceEqual(new[] { 103, 103, 103, 103 }));
+        return Task.CompletedTask;
+    }
+
+    private static Task UniqueTeamPicks()
+    {
+        var settings = LobbyRules.DefaultSettings(4, true).ToGameStartSettings();
+        settings.teamMode = TeamMode.TeamMode2;
+        settings.playerTeams = new[] { 1, 2, 1, 2 };
+        var picks = new OnlinePickAuthority(settings, new[] { 101, 102 });
+        Check(!picks.Change(1, 999, false, _ => 0));
+        Check(picks.Change(1, 101, false, _ => 0));
+        Check(picks.Change(2, 101, false, _ => 0));
+        Check(!picks.Change(3, 101, false, _ => 0));
+        picks.Fill(_ => 0);
+        Check(picks.Snapshot().SequenceEqual(new[] { 101, 101, 102, 102 }));
+        return Task.CompletedTask;
+    }
+
+    private static async Task MatchPacketAuthority()
+    {
+        var (hub, host) = await Host(3);
+        var transport = new Fake(hub);
+        var guest = new OnlineLobbyService(transport);
+        await guest.JoinRoomAsync(hub.Id, "참가자");
+        var pending = new Fake(hub);
+        await pending.JoinAsync(hub.Id, default);
+        int hostReceives = 0, guestReceives = 0;
+        var packet = new OnlineMatchPacket { kind = OnlineMatchKind.Pick, a = 101 };
+        host.MatchReceived += (sender, p) => { if (sender == guest.LocalPlayerId && p == packet) hostReceives++; };
+        guest.MatchReceived += (_, p) => { if (p == packet) guestReceives++; };
+        guest.SendMatch(packet);
+        host.SendMatch(packet);
+        pending.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Match, match = packet });
+        transport.Receive(guest.LocalPlayerId, false, new LobbyMessage { kind = LobbyMessageKind.Match, match = packet });
+        Check(hostReceives == 1 && guestReceives == 1);
     }
     private static Task NoAutomaticConnection()
     {
@@ -348,7 +401,7 @@ internal static class Program
             if (HoldSnapshots && message.kind == LobbyMessageKind.Snapshot) return;
             MessageReceived?.Invoke(sender, host, new LobbyMessage
             { protocol = message.protocol, kind = message.kind, nickname = message.nickname, password = message.password, ready = message.ready,
-                team = message.team, error = message.error, errorCode = message.errorCode, snapshot = message.snapshot?.Copy() });
+                team = message.team, error = message.error, errorCode = message.errorCode, snapshot = message.snapshot?.Copy(), match = message.match });
         }
     }
 }
