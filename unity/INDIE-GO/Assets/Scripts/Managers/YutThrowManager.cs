@@ -28,8 +28,6 @@ namespace YutArena.Test
         [Header("Throw Points")]
         [Tooltip("윷 던지기 시작 위치")]
         [SerializeField] private Transform throwStartPoint;
-        [Tooltip("결과 표시 유지 시간")]
-        [SerializeField, Min(0f)] private float resultVisibleDuration = 5f;
 
         [Header("Board Tile Fade")]
         [Tooltip("말판 타일 검색 루트 및 미지정 시 현재 씬 전체 검색")]
@@ -101,7 +99,6 @@ namespace YutArena.Test
         private readonly List<YutVisual> visuals = new List<YutVisual>();
         private bool isThrowing;
         public bool IsThrowing => isThrowing;
-        private Coroutine resetCoroutine;
         private readonly Dictionary<Renderer, Material[]> originalTileMaterials = new Dictionary<Renderer, Material[]>();
         private readonly List<Material> temporaryTileMaterials = new List<Material>();
         private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
@@ -137,7 +134,6 @@ namespace YutArena.Test
             StopAllCoroutines();
             RestoreBoardTileMaterials();
             isThrowing = false;
-            resetCoroutine = null;
             if (yuts.Count > 0) ResetYutsToStart(true);
         }
 
@@ -178,12 +174,6 @@ namespace YutArena.Test
         public void Throw(YutResult result)
         {
             if (isThrowing || yuts.Count == 0) return;
-
-            if (resetCoroutine != null)
-            {
-                StopCoroutine(resetCoroutine);
-                resetCoroutine = null;
-            }
 
             ResetYutsToStart(false);
             SetYutsVisible(true);
@@ -341,8 +331,8 @@ namespace YutArena.Test
                 edgePadding, minimumYutSpacing, modelLongAxisIsY, enableOverlapStacking,
                 stackClearance, maximumStackTilt);
             var flights = new YutFlight[count];
-            int minTurns = Mathf.Max(1, Mathf.CeilToInt(tumbleTurns.x));
-            int maxTurns = Mathf.Max(minTurns, Mathf.FloorToInt(tumbleTurns.y));
+            float minTurns = Mathf.Max(1f, tumbleTurns.x);
+            float maxTurns = Mathf.Max(minTurns, tumbleTurns.y);
             // 인접한 착지 순서 사이의 경계를 각각 무작위 선택
             // 4개 기준 1-2-3-4부터 1234까지 총 8가지 묶음 형태
             int groupBoundaries = Random.Range(0, 1 << Mathf.Max(0, count - 1));
@@ -365,30 +355,35 @@ namespace YutArena.Test
                 controlXY = Vector2.ClampMagnitude(controlXY, available);
                 Vector3 control = origin + frame * new Vector3(controlXY.x, controlXY.y,
                     (localStart.z - pose.Height) * 0.5f);
+                Vector3 spinAxis = frame * new Vector3(1f, Random.Range(-0.55f, 0.55f),
+                    Random.Range(-0.45f, 0.45f)).normalized;
+                float turns = Random.Range(minTurns, maxTurns) * (Random.value < 0.5f ? -1f : 1f);
                 flights[order] = new YutFlight
                 {
                     Pivot = yuts[i], Start = start, Target = target, Control = control,
                     Visual = visuals[i], RockAxis = shortAxis,
                     StartRotation = yuts[i].rotation, TargetRotation = rotation,
-                    SpinAxis = frame * new Vector3(Random.Range(0.75f, 1f), Random.Range(-0.3f, 0.3f), 0f).normalized,
+                    SpinAxis = spinAxis,
+                    // 소수 바퀴를 돌아도 마지막 자세가 정확히 결과 면에 닿도록 기준 자세를 역산한다.
+                    SpinEndReference = Quaternion.AngleAxis(-360f * turns, spinAxis) * rotation,
                     Duration = throwDuration + landingGroup * Mathf.Max(landingInterval, settleDuration),
                     Height = arcHeight * Random.Range(0.85f, 1.05f),
-                    Turns = Random.Range(minTurns, maxTurns + 1)
+                    Turns = turns
                 };
             }
             yield return YutThrowAnimator.Play(flights, origin, frame, settleDuration, landingBounce, landingRockAngle);
             isThrowing = false;
             RefreshThrowButton(turnManager != null ? turnManager.CurrentTurn : null);
-            resetCoroutine = StartCoroutine(HideAndResetAfterDelay());
+            // 착지한 윷은 그대로 두고, 윷 결과 토큰이 결과 칸에 들어갈 때 HideThrownYuts 로 숨김
         }
 
-        private IEnumerator HideAndResetAfterDelay()
+        // 던진 윷을 숨기고 시작 위치로 되돌림 (YutResultSelectorUI: 윷 결과 토큰이 결과 칸에 들어갔을 때 호출)
+        public void HideThrownYuts()
         {
-            yield return new WaitForSeconds(resultVisibleDuration);
+            if (isThrowing || yuts.Count == 0) return;
             SetYutsVisible(false);
             RestoreBoardTileMaterials();
             ResetYutsToStart(false);
-            resetCoroutine = null;
         }
 
         private static bool[] CreateFaceResults(YutResult result, int count)
@@ -464,7 +459,6 @@ namespace YutArena.Test
             stackLayerHeight = Mathf.Max(0.001f, stackLayerHeight);
             stackClearance = Mathf.Max(0f, stackClearance);
             maximumStackTilt = Mathf.Clamp(maximumStackTilt, 0f, 30f);
-            resultVisibleDuration = Mathf.Max(0f, resultVisibleDuration);
             throwDuration = Mathf.Max(0.1f, throwDuration);
             tumbleTurns.y = Mathf.Max(tumbleTurns.x, tumbleTurns.y);
         }

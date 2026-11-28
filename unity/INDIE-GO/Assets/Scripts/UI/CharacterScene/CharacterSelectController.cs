@@ -13,6 +13,8 @@ namespace YutArena.UI.CharacterScene
     {
         private const int MaxPlayerCount = 8;
 
+        [SerializeField] private InGameSettingsPanel settingsPanel;
+
         [Header("Characters")]
         [Tooltip("캐릭터 데이터베이스")]
         [SerializeField] private CharacterDatabase characterDatabase;
@@ -42,24 +44,10 @@ namespace YutArena.UI.CharacterScene
         [SerializeField] private GameStartLoadingPanel gameStartLoadingPanel;
         [Tooltip("설정 버튼")]
         [SerializeField] private Button settingButton;
-        [Tooltip("설정 버튼을 누르면 열 패널")]
-        [SerializeField] private GameObject settingPanel;
         [Tooltip("도움말 버튼")]
         [SerializeField] private Button helpButton;
         [Tooltip("도움말 버튼을 누르면 열 패널")]
         [SerializeField] private GameObject helpPanel;
-
-        [Header("Lobby Settings UI")]
-        [Tooltip("게임 모드 텍스트")]
-        [SerializeField] private TMP_Text gameModeText;
-        [Tooltip("플레이어 수 텍스트")]
-        [SerializeField] private TMP_Text playerCountText;
-        [Tooltip("팀 구성 텍스트")]
-        [SerializeField] private TMP_Text teamCompositionText;
-        [Tooltip("맵 텍스트")]
-        [SerializeField] private TMP_Text mapText;
-        [Tooltip("턴 수 텍스트")]
-        [SerializeField] private TMP_Text turnCountText;
 
         [Header("Character UI")]
         [Tooltip("캐릭터 카드 목록")]
@@ -82,6 +70,11 @@ namespace YutArena.UI.CharacterScene
         private readonly int[] cursorIndexes = new int[MaxPlayerCount];
         private readonly bool[] selectedPlayers = new bool[MaxPlayerCount];
         private readonly CharacterData[] randomSelections = new CharacterData[MaxPlayerCount];
+        // 2인 1조(팀전1): 각 플레이어가 따라가는 팀 대표의 index. 대표 본인이거나 팀 규칙이 없으면 자기 자신.
+        private readonly int[] leaderIndexes = new int[MaxPlayerCount];
+        // 2대2(팀전2): 같은 팀끼리 같은 캐릭터 선택 불가
+        private bool uniqueCharacterPerTeam;
+        private readonly TeamSlot[] personTeams = new TeamSlot[MaxPlayerCount];
         private readonly List<CharacterData> runtimeCharacters = new List<CharacterData>();
 
         private int playerCount;
@@ -94,7 +87,6 @@ namespace YutArena.UI.CharacterScene
             CharacterSelectionResult.Clear();
             BuildRuntimeCharacterList();
             ResolvePlayers();
-            RefreshLobbySettingsUI();
 
             remainingTime = selectionTimeSeconds;
 
@@ -108,74 +100,11 @@ namespace YutArena.UI.CharacterScene
                 settingButton.onClick.AddListener(ToggleSettingPanel);
             if (helpButton != null)
                 helpButton.onClick.AddListener(ToggleHelpPanel);
-            SetActive(settingPanel, false);
             SetActive(helpPanel, false);
 
             InitializeCards();
             InitializePlayerMarkers();
             RefreshUI();
-        }
-
-        private void RefreshLobbySettingsUI()
-        {
-            GameStartSettings settings = GameStartSettingsHolder.Current;
-
-            if (settings == null)
-            {
-                SetText(gameModeText, "-");
-                SetText(playerCountText, $"{playerCount} Players");
-                SetText(teamCompositionText, "-");
-                SetText(mapText, "-");
-                SetText(turnCountText, "-");
-                return;
-            }
-
-            SetText(gameModeText, GetGameModeText(settings.gameMode));
-            SetText(playerCountText, $"{settings.playerCount} Players");
-            SetText(teamCompositionText, GetTeamCompositionText(settings));
-            SetText(mapText, GetMapText(settings.mapType));
-            SetText(turnCountText, $"{settings.maxTurnCount} Turns");
-        }
-
-        private static string GetGameModeText(GameMode gameMode)
-        {
-            return gameMode switch
-            {
-                GameMode.Classic => "Classic",
-                GameMode.Escape => "Escape",
-                GameMode.KillTheKing => "Kill The King",
-                _ => gameMode.ToString()
-            };
-        }
-
-        private static string GetMapText(MapType mapType)
-        {
-            return mapType switch
-            {
-                MapType.Random => "Random",
-                MapType.Basic => "Basic",
-                MapType.Grassland => "Grassland",
-                MapType.Korean => "Korean",
-                _ => mapType.ToString()
-            };
-        }
-
-        private static string GetTeamCompositionText(GameStartSettings settings)
-        {
-            if (!settings.isTeamMode)
-            {
-                return "Solo";
-            }
-
-            return settings.matchComposition switch
-            {
-                MatchComposition.TwoVsTwo => "2:2",
-                MatchComposition.ThreeVsThree => "3:3",
-                MatchComposition.FourVsFour => "4:4",
-                MatchComposition.TwoVsTwoVsTwo => "2:2:2",
-                MatchComposition.TwoVsTwoVsTwoVsTwo => "2:2:2:2",
-                _ => "Team"
-            };
         }
 
         private static void SetText(TMP_Text target, string value)
@@ -202,21 +131,23 @@ namespace YutArena.UI.CharacterScene
 
         public void ToggleSettingPanel()
         {
-            if (settingPanel == null) return;
-            bool shouldOpen = !settingPanel.activeSelf;
             SetActive(helpPanel, false);
-            SetActive(settingPanel, shouldOpen);
+            if (InGameSettingsPanel.IsOpen) return;
+            if (settingsPanel != null) settingsPanel.Open();
         }
 
         public void ToggleHelpPanel()
         {
             if (helpPanel == null) return;
             bool shouldOpen = !helpPanel.activeSelf;
-            SetActive(settingPanel, false);
             SetActive(helpPanel, shouldOpen);
         }
 
-        public void CloseSettingPanel() => SetActive(settingPanel, false);
+        public void CloseSettingPanel()
+        {
+            if (!InGameSettingsPanel.IsOpen) return;
+            if (settingsPanel != null) settingsPanel.Close();
+        }
 
         public void CloseHelpPanel() => SetActive(helpPanel, false);
 
@@ -228,6 +159,7 @@ namespace YutArena.UI.CharacterScene
 
         private void Update()
         {
+            if (YutArena.UI.SettingsPanel.IsBlockingInput) return;
             if (isFinalized || runtimeCharacters.Count == 0)
             {
                 return;
@@ -253,7 +185,6 @@ namespace YutArena.UI.CharacterScene
         }
 
         private bool IsInfoPanelOpen =>
-            (settingPanel != null && settingPanel.activeInHierarchy) ||
             (helpPanel != null && helpPanel.activeInHierarchy);
 
         public void BackToLocalLobby()
@@ -307,6 +238,73 @@ namespace YutArena.UI.CharacterScene
                 ? Mathf.Clamp(settings.playerCount, 1, MaxPlayerCount)
                 : Mathf.Clamp(fallbackPlayerCount, 1, MaxPlayerCount);
 
+            // 2인 1조(팀전1)는 팀마다 index가 가장 앞인 플레이어가 대표로 선택하고, 팀원은 대표의 선택을 따라간다.
+            bool sharedTeamCharacter = MatchCompositionRule.UsesSharedTeamCharacter(settings);
+            for (int i = 0; i < MaxPlayerCount; i++)
+            {
+                leaderIndexes[i] = i;
+                if (!sharedTeamCharacter || i >= playerCount) continue;
+
+                TeamSlot team = MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)(i + 1));
+                if (team == TeamSlot.None) continue;
+                for (int other = 0; other < i; other++)
+                {
+                    if (MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)(other + 1)) == team)
+                    {
+                        leaderIndexes[i] = other;
+                        break;
+                    }
+                }
+            }
+
+            // 2대2(팀전2)는 같은 팀끼리 같은 캐릭터를 고를 수 없다. 사람마다 팀을 기억해 둔다.
+            uniqueCharacterPerTeam = settings != null && settings.isTeamMode && settings.teamMode == TeamMode.TeamMode2;
+            for (int i = 0; i < MaxPlayerCount; i++)
+                personTeams[i] = uniqueCharacterPerTeam && i < playerCount
+                    ? MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)(i + 1))
+                    : TeamSlot.None;
+        }
+
+        private bool AreTeammates(int a, int b) =>
+            uniqueCharacterPerTeam && a != b && personTeams[a] != TeamSlot.None && personTeams[a] == personTeams[b];
+
+        // 선택을 확정한 플레이어의 캐릭터 (랜덤은 뽑힌 캐릭터). 아직 확정 전이거나 모르면 null
+        private CharacterData GetConfirmedCharacter(int playerIndex)
+        {
+            if (!selectedPlayers[playerIndex]) return null;
+            if (randomSelections[playerIndex] != null) return randomSelections[playerIndex];
+            int option = cursorIndexes[playerIndex];
+            if (IsRandomOption(option)) return null;
+            int index = GetCharacterIndex(option);
+            return index >= 0 && index < runtimeCharacters.Count ? runtimeCharacters[index] : null;
+        }
+
+        // 같은 팀이 이미 확정한 캐릭터 목록
+        private HashSet<CharacterData> GetTeammateCharacters(int playerIndex)
+        {
+            var result = new HashSet<CharacterData>();
+            for (int i = 0; i < playerCount; i++)
+            {
+                if (!AreTeammates(playerIndex, i)) continue;
+                CharacterData character = GetConfirmedCharacter(i);
+                if (character != null) result.Add(character);
+            }
+            return result;
+        }
+
+        private bool IsFollower(int playerIndex) => leaderIndexes[playerIndex] != playerIndex;
+
+        // 팀원은 대표의 커서·선택 상태를 그대로 복사한다.
+        private void SyncFollowers()
+        {
+            for (int i = 0; i < playerCount; i++)
+            {
+                if (!IsFollower(i)) continue;
+                int leader = leaderIndexes[i];
+                cursorIndexes[i] = cursorIndexes[leader];
+                selectedPlayers[i] = selectedPlayers[leader];
+                randomSelections[i] = randomSelections[leader];
+            }
         }
 
         private void InitializeCards()
@@ -351,7 +349,7 @@ namespace YutArena.UI.CharacterScene
                 int teamIndex = isTeamMode && settings.playerTeams != null && playerIndex < settings.playerTeams.Length
                     ? settings.playerTeams[playerIndex] : 0;
                 marker.SetTeamImage(isTeamMode, teamIndex, redTeamMarkerSprite, blueTeamMarkerSprite);
-                marker.gameObject.SetActive(playerIndex < playerCount);
+                marker.gameObject.SetActive(playerIndex < playerCount && !IsFollower(playerIndex));
             }
         }
 
@@ -362,6 +360,8 @@ namespace YutArena.UI.CharacterScene
             int lastSharedPlayer = -1;
             for (int i = 0; i < playerCount; i++)
             {
+                // 팀원은 직접 선택하지 않는다 (대표 선택을 따라감).
+                if (IsFollower(i)) continue;
                 Gamepad assignedPad = LocalSelectionInput.GetGamepad(i);
                 if (assignedPad != null)
                 {
@@ -381,13 +381,13 @@ namespace YutArena.UI.CharacterScene
                 return;
             }
             Keyboard keyboard = Keyboard.current;
-            if ((keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ||
-                (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame))
+            if ((keyboard != null && GameInput.UiPressed(UiAction.Cancel, keyboard)) ||
+                (Mouse.current != null && GameInput.UiPressed(UiAction.SecondaryClick, Mouse.current)))
             {
                 if (!selectedPlayers[keyboardPlayerIndex])
                 {
                     for (int i = keyboardPlayerIndex - 1; i >= 0; i--)
-                        if (LocalSelectionInput.GetGamepad(i) == null)
+                        if (!IsFollower(i) && LocalSelectionInput.GetGamepad(i) == null)
                         {
                             keyboardPlayerIndex = i;
                             break;
@@ -401,10 +401,10 @@ namespace YutArena.UI.CharacterScene
 
         private void ProcessKeyboardInput(int playerIndex)
         {
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame &&
+            if (Mouse.current != null && GameInput.UiPressed(UiAction.Click, Mouse.current) &&
                 !selectedPlayers[playerIndex])
             {
-                Vector2 pointer = Mouse.current.position.ReadValue();
+                Vector2 pointer = GameInput.PointerPosition;
                 for (int i = 0; i < OptionCount; i++)
                 {
                     CharacterCardView card = GetCard(i);
@@ -425,17 +425,17 @@ namespace YutArena.UI.CharacterScene
 
             if (!selectedPlayers[playerIndex])
             {
-                if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame) MoveCursor(playerIndex, -1, 0);
-                if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame) MoveCursor(playerIndex, 1, 0);
-                if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame) MoveCursor(playerIndex, 0, -1);
-                if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame) MoveCursor(playerIndex, 0, 1);
+                if (GameInput.UiPressed(UiAction.Left, keyboard)) MoveCursor(playerIndex, -1, 0);
+                if (GameInput.UiPressed(UiAction.Right, keyboard)) MoveCursor(playerIndex, 1, 0);
+                if (GameInput.UiPressed(UiAction.Up, keyboard)) MoveCursor(playerIndex, 0, -1);
+                if (GameInput.UiPressed(UiAction.Down, keyboard)) MoveCursor(playerIndex, 0, 1);
 
-                if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+                if (GameInput.UiPressed(UiAction.Submit, keyboard))
                 {
                     ConfirmSelection(playerIndex);
                 }
             }
-            else if (keyboard.escapeKey.wasPressedThisFrame)
+            else if (GameInput.UiPressed(UiAction.Cancel, keyboard))
             {
                 CancelSelection(playerIndex);
             }
@@ -447,21 +447,6 @@ namespace YutArena.UI.CharacterScene
                 BeginGameStart(false);
         }
 
-        private void OnGUI()
-        {
-            if (isFinalized) return;
-            GUI.Label(new Rect(16, 16, 800, 28),
-                $"{(LocalSelectionInput.SharedGamepadSelected ? "Shared Gamepad" : "Keyboard")} P{keyboardPlayerIndex + 1}: Select / Confirm / Cancel | Extra gamepads: A to join");
-            string devices = string.Empty;
-            for (int i = 0; i < playerCount; i++)
-            {
-                string device = LocalSelectionInput.GetGamepad(i) != null ? "Gamepad" :
-                    LocalSelectionInput.SharedGamepadSelected ? "Shared Gamepad" : "Keyboard";
-                devices += $"P{i + 1}: {device}  ";
-            }
-            GUI.Label(new Rect(16, 46, 800, 28), devices);
-        }
-
         private void ProcessGamepadInput(int playerIndex, Gamepad gamepad)
         {
             if (gamepad == null)
@@ -471,17 +456,17 @@ namespace YutArena.UI.CharacterScene
 
             if (!selectedPlayers[playerIndex])
             {
-                if (gamepad.dpad.left.wasPressedThisFrame || gamepad.leftStick.left.wasPressedThisFrame) MoveCursor(playerIndex, -1, 0);
-                if (gamepad.dpad.right.wasPressedThisFrame || gamepad.leftStick.right.wasPressedThisFrame) MoveCursor(playerIndex, 1, 0);
-                if (gamepad.dpad.up.wasPressedThisFrame || gamepad.leftStick.up.wasPressedThisFrame) MoveCursor(playerIndex, 0, -1);
-                if (gamepad.dpad.down.wasPressedThisFrame || gamepad.leftStick.down.wasPressedThisFrame) MoveCursor(playerIndex, 0, 1);
+                if (GameInput.UiPressed(UiAction.Left, gamepad)) MoveCursor(playerIndex, -1, 0);
+                if (GameInput.UiPressed(UiAction.Right, gamepad)) MoveCursor(playerIndex, 1, 0);
+                if (GameInput.UiPressed(UiAction.Up, gamepad)) MoveCursor(playerIndex, 0, -1);
+                if (GameInput.UiPressed(UiAction.Down, gamepad)) MoveCursor(playerIndex, 0, 1);
 
-                if (gamepad.buttonSouth.wasPressedThisFrame)
+                if (GameInput.UiPressed(UiAction.Submit, gamepad))
                 {
                     ConfirmSelection(playerIndex);
                 }
             }
-            else if (gamepad.buttonEast.wasPressedThisFrame)
+            else if (GameInput.UiPressed(UiAction.Cancel, gamepad))
             {
                 CancelSelection(playerIndex);
             }
@@ -513,6 +498,7 @@ namespace YutArena.UI.CharacterScene
 
         private void RefreshUI()
         {
+            SyncFollowers();
             if (remainingTimeText != null)
             {
                 remainingTimeText.text = $"남은 시간 {Mathf.CeilToInt(remainingTime)}";
@@ -540,7 +526,7 @@ namespace YutArena.UI.CharacterScene
                 PlayerSelectionMarkerView marker = playerMarkerViews[playerIndex];
                 if (marker == null) continue;
 
-                if (playerIndex >= playerCount || cursorIndexes[playerIndex] >= OptionCount)
+                if (playerIndex >= playerCount || IsFollower(playerIndex) || cursorIndexes[playerIndex] >= OptionCount)
                 {
                     marker.gameObject.SetActive(false);
                     continue;
@@ -563,7 +549,8 @@ namespace YutArena.UI.CharacterScene
             // 낮은 P 번호부터 원래 위치를 차지하고, 이후 플레이어는 오른쪽으로 이동한다.
             for (int otherPlayerIndex = 0; otherPlayerIndex < playerIndex; otherPlayerIndex++)
             {
-                if (otherPlayerIndex < playerCount && cursorIndexes[otherPlayerIndex] == cardIndex)
+                if (otherPlayerIndex < playerCount && !IsFollower(otherPlayerIndex) &&
+                    cursorIndexes[otherPlayerIndex] == cardIndex)
                 {
                     order++;
                 }
@@ -615,15 +602,26 @@ namespace YutArena.UI.CharacterScene
 
             for (int playerIndex = 0; playerIndex < playerCount; playerIndex++)
             {
+                // 팀원은 대표가 최종 확정한 챔피언을 그대로 받는다 (대표 index가 항상 더 앞이라 이미 확정됨).
+                if (IsFollower(playerIndex))
+                {
+                    int leader = leaderIndexes[playerIndex];
+                    selectedPlayers[playerIndex] = true;
+                    randomSelections[playerIndex] = selectedCharacters[leader];
+                    selectedIds[playerIndex] = selectedIds[leader];
+                    selectedCharacters[playerIndex] = selectedCharacters[leader];
+                    continue;
+                }
+
                 if (randomizeUnselectedPlayers && !selectedPlayers[playerIndex])
                 {
-                    randomSelections[playerIndex] = DrawRandomCharacter();
+                    randomSelections[playerIndex] = DrawRandomCharacter(GetTeammateCharacters(playerIndex));
                     selectedPlayers[playerIndex] = true;
                 }
 
                 CharacterData selectedCharacter = randomSelections[playerIndex];
                 if (selectedCharacter == null && IsRandomOption(cursorIndexes[playerIndex]))
-                    selectedCharacter = randomSelections[playerIndex] = DrawRandomCharacter();
+                    selectedCharacter = randomSelections[playerIndex] = DrawRandomCharacter(GetTeammateCharacters(playerIndex));
                 if (selectedCharacter == null)
                     selectedCharacter = runtimeCharacters[GetCharacterIndex(cursorIndexes[playerIndex])];
                 // 기존 구현: selectedIds[playerIndex] = runtimeCharacters[cursorIndexes[playerIndex]].char_ID;
@@ -684,9 +682,29 @@ namespace YutArena.UI.CharacterScene
 
         private CharacterData DrawRandomCharacter() => runtimeCharacters[UnityEngine.Random.Range(0, runtimeCharacters.Count)];
 
+        // excluded 에 없는 캐릭터 중에서 랜덤 (남은 게 없으면 전체에서)
+        private CharacterData DrawRandomCharacter(HashSet<CharacterData> excluded)
+        {
+            if (excluded == null || excluded.Count == 0) return DrawRandomCharacter();
+            var candidates = runtimeCharacters.FindAll(c => !excluded.Contains(c));
+            return candidates.Count > 0 ? candidates[UnityEngine.Random.Range(0, candidates.Count)] : DrawRandomCharacter();
+        }
+
         private void ConfirmSelection(int playerIndex)
         {
-            randomSelections[playerIndex] = IsRandomOption(cursorIndexes[playerIndex]) ? DrawRandomCharacter() : null;
+            HashSet<CharacterData> teammateCharacters = GetTeammateCharacters(playerIndex);
+            if (IsRandomOption(cursorIndexes[playerIndex]))
+            {
+                randomSelections[playerIndex] = DrawRandomCharacter(teammateCharacters);
+            }
+            else
+            {
+                // 2대2: 같은 팀이 이미 고른 캐릭터는 확정 불가
+                int index = GetCharacterIndex(cursorIndexes[playerIndex]);
+                if (index >= 0 && index < runtimeCharacters.Count && teammateCharacters.Contains(runtimeCharacters[index]))
+                    return;
+                randomSelections[playerIndex] = null;
+            }
             selectedPlayers[playerIndex] = true;
         }
 
