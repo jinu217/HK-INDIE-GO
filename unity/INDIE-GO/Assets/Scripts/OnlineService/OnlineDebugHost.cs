@@ -74,6 +74,10 @@ namespace YutArena.Online
                     try
                     {
                         await view.HostRoomAsync(CreateRoom(), cancellation);
+                        // Only announce the room after the shared lobby has loaded and connected its controls.
+                        while (view != null && view.ConnectionState == OnlineState.InLobby && !view.IsLobbyReady)
+                            await Task.Delay(100, cancellation);
+                        if (view == null || !view.IsLobbyReady) return;
                         Debug.Log("[OnlineDebugHost] Public room ready: " + view.Room?.sessionId);
                     }
                     catch (Exception error) when (!cancellation.IsCancellationRequested &&
@@ -108,6 +112,7 @@ namespace YutArena.Online
             {
                 if (match.CanSelect && match.Picks[match.LocalSlot - 1] == OnlinePickAuthority.Empty)
                     match.ChangePick(OnlinePickAuthority.Empty, false);
+                if (match.CanMarkPickReady) match.MarkPickReady();
                 return;
             }
 

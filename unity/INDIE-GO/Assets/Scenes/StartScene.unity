@@ -159,7 +159,7 @@ MonoBehaviour:
   onlineJoinPanel: {fileID: 648914399}
   helpPanel: {fileID: 3641107238020377830}
   settingsPanel: {fileID: 1158843097}
-  localLobbySceneName: LocalLobbyScene
+  localLobbySceneName: LobbyScene
   showMissingReferenceWarnings: 1
 --- !u!4 &68747667
 Transform:

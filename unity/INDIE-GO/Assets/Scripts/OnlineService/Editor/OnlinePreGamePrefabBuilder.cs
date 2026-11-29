@@ -80,7 +80,6 @@ namespace YutArena.Online.Editor
                 BuildCreate(so, stage);
                 BuildList(so, stage);
                 BuildPassword(so, stage);
-                BuildLobby(so, stage);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 foreach (Transform panel in stage)
                     panel.gameObject.SetActive(panel.name == "02_MultiplayerMenu");
@@ -275,42 +274,6 @@ namespace YutArena.Online.Editor
             Art("BottomDivider", panel, "divider", 240, 382, 360, 12);
             Set(so, "passwordSubmit", Click("Join", panel, "button_primary", "입장", 94, 425, 300, 80, true));
             Set(so, "passwordBack", Click("Back", panel, "button_cancel", "취소", 446, 425, 300, 80, true));
-        }
-
-        private static void BuildLobby(SerializedObject so, Transform stage)
-        {
-            var panel = Art("06_WaitingRoom", stage, "main", 180, 90, 1560, 900).rectTransform;
-            Set(so, "lobbyPanel", panel.gameObject);
-            Label("Title", panel, "온라인 대기실", 85, 56, 700, 75, 52, TextAlignmentOptions.MidlineLeft);
-            Set(so, "lobbyTitle", Label("RoomName", panel, "새 윷 아레나 방", 86, 136, 700, 62, 35, TextAlignmentOptions.MidlineLeft));
-            var bar = Art("RoomCodeBar", panel, "lobby_code_bar", 792, 67, 696, 75).rectTransform;
-            Set(so, "lobbyCode", Label("RoomCode", bar, "방 코드", 19, 6, 305, 62, 21, TextAlignmentOptions.MidlineLeft));
-            Set(so, "copy", Click("Copy", bar, "lobby_copy", "복사", 332, 16, 104, 45));
-            var invite = Click("Invite", bar, "lobby_invite", "친구 초대", 470, 14, 201, 49, true);
-            AddLabelInset(invite, 39);
-            Art("InviteIcon", invite.transform, "lobby_invite_icon", 16, 10, 32, 27, true);
-            Set(so, "invite", invite);
-            Label("RulesTitle", panel, "방 설정", 83, 217, 380, 48, 33, TextAlignmentOptions.MidlineLeft);
-            Set(so, "modeOption", Click("Mode", panel, "public_normal", "클래식", 80, 271, 340, 68, false, "modeText", so));
-            Set(so, "mapOption", Click("Map", panel, "public_normal", "랜덤", 427, 271, 340, 68, false, "mapText", so));
-            Set(so, "lobbyCompositionOption", Click("Composition", panel, "public_normal", "개인전", 775, 271, 390, 68, false, "lobbyCompositionText", so));
-            Set(so, "lobbyConditions", Label("RulesSummary", panel, "정원 4명", 1170, 271, 320, 68, 25));
-            var seats = so.FindProperty("seats");
-            seats.arraySize = 4;
-            for (int i = 0; i < 4; i++)
-            {
-                var seat = Art("PlayerSeat" + (i + 1), panel, "card_normal", 80 + 351 * i, 385, 344, 260).rectTransform;
-                Label("SeatNumber", seat, (i + 1) + "P", 21, 33, 300, 56, 43);
-                var element = seats.GetArrayElementAtIndex(i);
-                element.FindPropertyRelative("nameLabel").objectReferenceValue = Label("Nickname", seat, "참가자 대기 중", 23, 106, 296, 59, 28);
-                element.FindPropertyRelative("statusLabel").objectReferenceValue = Label("ReadyState", seat, "—", 23, 174, 296, 53, 23);
-            }
-            Set(so, "teamOne", Click("JoinTeam1", panel, "public_normal", "1팀", 81, 660, 164, 55));
-            Set(so, "teamTwo", Click("JoinTeam2", panel, "public_normal", "2팀", 262, 660, 164, 55));
-            Set(so, "lobbyMessage", Label("Status", panel, "", 439, 650, 1040, 69, 25));
-            Set(so, "quit", Click("Leave", panel, "button_cancel", "나가기", 82, 779, 350, 80, true));
-            Set(so, "ready", Click("Ready", panel, "button_primary", "준비", 1130, 779, 350, 80, true, "readyText", so));
-            Set(so, "start", Click("Start", panel, "button_primary", "게임 시작", 1130, 779, 350, 80, true));
         }
 
         private static Sprite Sprite(string name) => Sprites[name];

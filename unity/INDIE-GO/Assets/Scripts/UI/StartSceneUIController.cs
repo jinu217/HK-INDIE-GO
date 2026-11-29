@@ -43,7 +43,7 @@ namespace YutArena.UI
 
         [Header("Scene")]
         [Tooltip("로컬 대기실 씬 이름")]
-        [SerializeField] private string localLobbySceneName = "LocalLobbyScene";
+        [SerializeField] private string localLobbySceneName = "LobbyScene";
 
         [Header("Debug")]
         [Tooltip("연결 누락 경고")]

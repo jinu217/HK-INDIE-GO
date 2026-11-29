@@ -30,7 +30,7 @@ namespace YutArena.UI.CharacterScene
         [Tooltip("인게임 씬 이름")]
         [SerializeField] private string inGameSceneName = "InGameScene";
         [Tooltip("로컬 로비 씬 이름")]
-        [SerializeField] private string localLobbySceneName = "LocalLobbyScene";
+        [SerializeField] private string localLobbySceneName = "LobbyScene";
 
         [Header("Common UI")]
         [Tooltip("남은 시간 텍스트")]
@@ -41,6 +41,9 @@ namespace YutArena.UI.CharacterScene
         [SerializeField] private Button backButton;
         [Tooltip("모든 플레이어가 선택을 마치면 누를 수 있는 게임 시작 버튼")]
         [SerializeField] private Button startGameButton;
+        [Tooltip("온라인 챔피언 픽에서 자기 준비 상태를 변경하는 버튼")]
+        [SerializeField] private Button onlineReadyButton;
+        [SerializeField] private TMP_Text onlineReadyLabel;
         [Tooltip("게임 시작 시 표시할 이미지 게이지 로딩 패널")]
         [SerializeField] private GameStartLoadingPanel gameStartLoadingPanel;
         [Tooltip("설정 버튼")]
@@ -97,6 +100,11 @@ namespace YutArena.UI.CharacterScene
             }
             if (startGameButton != null)
                 startGameButton.onClick.AddListener(StartGame);
+            if (onlineReadyButton != null)
+            {
+                onlineReadyButton.gameObject.SetActive(OnlineMatchSession.Current != null);
+                onlineReadyButton.onClick.AddListener(MarkOnlineReady);
+            }
             if (settingButton != null)
                 settingButton.onClick.AddListener(ToggleSettingPanel);
             if (helpButton != null)
@@ -125,6 +133,8 @@ namespace YutArena.UI.CharacterScene
             }
             if (startGameButton != null)
                 startGameButton.onClick.RemoveListener(StartGame);
+            if (onlineReadyButton != null)
+                onlineReadyButton.onClick.RemoveListener(MarkOnlineReady);
             if (settingButton != null)
                 settingButton.onClick.RemoveListener(ToggleSettingPanel);
             if (helpButton != null)
@@ -314,7 +324,7 @@ namespace YutArena.UI.CharacterScene
                 if (!IsFollower(i)) continue;
                 int leader = leaderIndexes[i];
                 cursorIndexes[i] = cursorIndexes[leader];
-                selectedPlayers[i] = selectedPlayers[leader];
+                if (OnlineMatchSession.Current == null) selectedPlayers[i] = selectedPlayers[leader];
                 randomSelections[i] = randomSelections[leader];
             }
         }
@@ -411,7 +421,7 @@ namespace YutArena.UI.CharacterScene
             ProcessKeyboardInput(keyboardPlayerIndex);
         }
 
-        private void ProcessKeyboardInput(int playerIndex)
+        private void ProcessKeyboardInput(int playerIndex, bool confirmOnClick = true)
         {
             if (Mouse.current != null && GameInput.UiPressed(UiAction.Click, Mouse.current) &&
                 !selectedPlayers[playerIndex])
@@ -427,11 +437,12 @@ namespace YutArena.UI.CharacterScene
                         card.transform as RectTransform, pointer, camera))
                     {
                         cursorIndexes[playerIndex] = i;
-                        ConfirmSelection(playerIndex);
+                        if (confirmOnClick) ConfirmSelection(playerIndex);
                         return;
                     }
                 }
             }
+
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
 
@@ -709,8 +720,9 @@ namespace YutArena.UI.CharacterScene
             {
                 int option = cursorIndexes[playerIndex];
                 int index = GetCharacterIndex(option);
-                if (IsRandomOption(option)) match.ChangePick(OnlinePickAuthority.Empty, false);
-                else if (index >= 0 && index < runtimeCharacters.Count) match.ChangePick(runtimeCharacters[index].char_ID, false);
+                if (IsRandomOption(option)) match.ConfirmPickAndReady(OnlinePickAuthority.Empty);
+                else if (index >= 0 && index < runtimeCharacters.Count)
+                    match.ConfirmPickAndReady(runtimeCharacters[index].char_ID);
                 return;
             }
             HashSet<CharacterData> teammateCharacters = GetTeammateCharacters(playerIndex);
@@ -744,14 +756,16 @@ namespace YutArena.UI.CharacterScene
         {
             if (isFinalized || runtimeCharacters.Count == 0) return;
             remainingTime = match.PickSeconds;
+            int local = match.LocalSlot - 1;
             CharacterData[] final = match.StartedGame ? new CharacterData[playerCount] : null;
             for (int i = 0; i < playerCount; i++)
             {
                 int id = match.Picks[i];
                 int index = runtimeCharacters.FindIndex(c => c.char_ID == id);
-                selectedPlayers[i] = index >= 0;
+                selectedPlayers[i] = match.IsPickReady(i);
                 randomSelections[i] = index >= 0 ? runtimeCharacters[index] : null;
-                if (index >= 0) cursorIndexes[i] = index + (RandomPickEnabled ? 1 : 0);
+                if (index >= 0 && (i != local || !match.CanSelect))
+                    cursorIndexes[i] = index + (RandomPickEnabled ? 1 : 0);
                 if (final != null)
                 {
                     if (index < 0) { match.End("다른 참가자와 캐릭터 데이터가 일치하지 않습니다."); return; }
@@ -761,6 +775,7 @@ namespace YutArena.UI.CharacterScene
             if (final != null)
             {
                 isFinalized = true;
+                if (onlineReadyButton != null) onlineReadyButton.interactable = false;
                 CharacterSelectionResult.Set(match.Picks, final, playerCount);
                 RefreshUI();
                 if (gameStartLoadingPanel != null)
@@ -771,14 +786,33 @@ namespace YutArena.UI.CharacterScene
                 else SceneManager.LoadScene(inGameSceneName);
                 return;
             }
-            int local = match.LocalSlot - 1;
-            if (match.CanSelect && !IsFollower(local) && !IsInfoPanelOpen && !YutArena.UI.SettingsPanel.IsBlockingInput)
+            bool canPreview = match.CanSelect && !IsFollower(local);
+            bool inputAvailable = !IsInfoPanelOpen && !YutArena.UI.SettingsPanel.IsBlockingInput && !match.PickReadyPending;
+            if (canPreview && inputAvailable)
             {
-                ProcessKeyboardInput(local);
+                ProcessKeyboardInput(local, confirmOnClick: false);
                 ProcessGamepadInput(local, Gamepad.current);
             }
             RefreshUI();
-            if (!string.IsNullOrEmpty(match.PickFeedback)) SetText(selectionCompletedText, match.PickFeedback);
+            if (onlineReadyButton != null)
+                onlineReadyButton.interactable = inputAvailable && (canPreview ? OptionCount > 0 : match.CanMarkPickReady);
+            SetText(onlineReadyLabel, match.LocalPickReady ? "준비 완료됨" : match.PickReadyPending ? "준비 확인 중" : "준비 완료");
+            SetText(remainingTimeText, match.PickCountdownActive
+                ? $"게임 시작까지 {Mathf.CeilToInt(match.PickCountdownSeconds)}초"
+                : remainingTime > 0 ? $"선택 시간 {Mathf.CeilToInt(remainingTime)}" : "플레이어 준비 대기");
+            SetText(selectionCompletedText, !string.IsNullOrEmpty(match.PickFeedback)
+                ? match.PickFeedback : $"준비 {match.PickReadyCount}/{playerCount}");
+        }
+
+        private void MarkOnlineReady()
+        {
+            if (isFinalized || IsInfoPanelOpen || YutArena.UI.SettingsPanel.IsBlockingInput) return;
+            if (OnlineMatchSession.Current is OnlineMatchSession match)
+            {
+                int local = match.LocalSlot - 1;
+                if (match.CanSelect && !IsFollower(local)) ConfirmSelection(local);
+                else match.MarkPickReady();
+            }
         }
 
         private static void SetActive(GameObject target, bool active)

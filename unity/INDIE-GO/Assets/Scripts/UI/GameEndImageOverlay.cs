@@ -9,7 +9,7 @@ namespace YutArena.UI
     {
         public void ReturnToLobby()
         {
-            LoadMenuScene("LocalLobbyScene");
+            LoadMenuScene("LobbyScene");
         }
 
         public void ReturnToStart()

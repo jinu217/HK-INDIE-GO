@@ -21,6 +21,8 @@ internal static class Program
             ("All guests must ready before CanStart", Ready),
             ("Guest settings edits and forged snapshots rejected", Authority),
             ("Ready affects only authenticated sender", SenderIdentity),
+            ("Input device syncs per sender without clearing readiness", InputDeviceSync),
+            ("Invalid and unregistered input device requests cannot change the lobby", InputDeviceAuthority),
             ("Settings changes reset readiness", SettingsReset),
             ("Both team modes preserve custom game mapping", TeamModes),
             ("Team capacity rejects overbooking", TeamCapacity),
@@ -44,6 +46,8 @@ internal static class Program
             ("Unregistered peers receive no lobby snapshots", PrivateSnapshot),
             ("Shared team: only leaders pick and followers mirror", SharedTeamPicks),
             ("Two versus two: duplicate ally pick is rejected", UniqueTeamPicks),
+            ("Every player including host must ready; locking in starts one five-second countdown", PickReadyCountdown),
+            ("Timed-out picks do not mark players ready; team followers ready individually", PickReadyTeamAndTimeout),
             ("Unregistered and forged match packets are discarded", MatchPacketAuthority)
         };
         int failed = 0;
@@ -91,6 +95,38 @@ internal static class Program
         Check(!picks.Change(3, 101, false, _ => 0));
         picks.Fill(_ => 0);
         Check(picks.Snapshot().SequenceEqual(new[] { 101, 101, 102, 102 }));
+        return Task.CompletedTask;
+    }
+
+    private static Task PickReadyCountdown()
+    {
+        var picks = new OnlinePickAuthority(LobbyRules.DefaultSettings(2).ToGameStartSettings(), new[] { 101, 102 });
+        Check(!picks.MarkReady(1, 1));
+        Check(picks.Change(1, 101, false, _ => 0) && picks.Change(2, 102, false, _ => 0));
+        Check(!picks.CanStart(1000));
+        Check(picks.MarkReady(2, 10) && picks.StartAt == null);
+        Check(!picks.Change(2, -1, true, _ => 0));
+        Check(picks.MarkReady(1, 12) && picks.StartAt == 17 && !picks.CanStart(16.999));
+        Check(picks.MarkReady(1, 13) && picks.StartAt == 17);
+        Check(!picks.Change(1, -1, true, _ => 0) && picks.ReadyMask == 3);
+        Check(picks.CanStart(17));
+        return Task.CompletedTask;
+    }
+
+    private static Task PickReadyTeamAndTimeout()
+    {
+        var settings = LobbyRules.DefaultSettings(4, true).ToGameStartSettings();
+        settings.teamMode = TeamMode.TeamMode1;
+        settings.playerTeams = new[] { 1, 2, 1, 2 };
+        var picks = new OnlinePickAuthority(settings, new[] { 101, 102 });
+        Check(picks.Change(1, 101, false, _ => 0));
+        Check(picks.MarkReady(3, 2) && picks.ReadyMask == 4);
+        Check(!picks.Change(1, -1, true, _ => 0) && picks.ReadyMask == 4);
+        picks.Fill(_ => 0);
+        Check(picks.AllPicked && picks.ReadyMask == 4 && !picks.CanStart(1000));
+        for (int slot = 1; slot <= 4; slot++)
+            Check(picks.MarkReady(slot, 30));
+        Check(!picks.CanStart(34.999) && picks.CanStart(35));
         return Task.CompletedTask;
     }
 
@@ -164,6 +200,42 @@ internal static class Program
         var next = host.Lobby.settings; next.mapType = (int)MapType.Grassland; host.UpdateRoomSettings(next);
         Check(!host.Lobby.CanStart && g.Lobby.settings.mapType == (int)MapType.Grassland);
         next.playerCount = 3; Throws(() => host.UpdateRoomSettings(next));
+    }
+
+    private static async Task InputDeviceSync()
+    {
+        var (h, host) = await Host(2);
+        var guest = await Join(h);
+        guest.SetReady(true);
+        guest.SetInputDevice(OnlineInputDevice.Gamepad);
+        Check(host.Lobby.players[0].inputDevice == OnlineInputDevice.Keyboard);
+        Check(host.Lobby.players[1].inputDevice == OnlineInputDevice.Gamepad);
+        Check(guest.Lobby.players[1].inputDevice == OnlineInputDevice.Gamepad);
+        host.SetInputDevice(OnlineInputDevice.Gamepad);
+        guest.SetInputDevice(OnlineInputDevice.Keyboard);
+        Check(guest.Lobby.players[0].inputDevice == OnlineInputDevice.Gamepad);
+        Check(host.Lobby.players[1].inputDevice == OnlineInputDevice.Keyboard);
+        Check(host.Lobby.CanStart && guest.Lobby.CanStart);
+        await guest.LeaveAsync();
+        var replacement = await Join(h);
+        Check(replacement.Lobby.players[1].slot == 2 && replacement.Lobby.players[1].inputDevice == OnlineInputDevice.Keyboard);
+    }
+
+    private static async Task InputDeviceAuthority()
+    {
+        var (h, host) = await Host(3);
+        var guest = await Join(h);
+        var pending = new Fake(h);
+        await pending.JoinAsync(h.Id, default);
+        int revision = host.Lobby.revision;
+        pending.SendToHost(new LobbyMessage { kind = LobbyMessageKind.InputDevice, inputDevice = OnlineInputDevice.Gamepad });
+        h.Guests[0].SendToHost(new LobbyMessage { kind = LobbyMessageKind.InputDevice, inputDevice = (OnlineInputDevice)99 });
+        Check(host.Lobby.revision == revision && host.Lobby.players.All(p => p.inputDevice == OnlineInputDevice.Keyboard));
+        var invalid = guest.Lobby;
+        invalid.revision++;
+        invalid.players[0].inputDevice = (OnlineInputDevice)99;
+        h.Guests[0].Receive(host.LocalPlayerId, true, new LobbyMessage { kind = LobbyMessageKind.Snapshot, snapshot = invalid });
+        Check(guest.Lobby.players[0].inputDevice == OnlineInputDevice.Keyboard);
     }
     private static async Task TeamModes()
     {
@@ -401,7 +473,8 @@ internal static class Program
             if (HoldSnapshots && message.kind == LobbyMessageKind.Snapshot) return;
             MessageReceived?.Invoke(sender, host, new LobbyMessage
             { protocol = message.protocol, kind = message.kind, nickname = message.nickname, password = message.password, ready = message.ready,
-                team = message.team, error = message.error, errorCode = message.errorCode, snapshot = message.snapshot?.Copy(), match = message.match });
+                team = message.team, inputDevice = message.inputDevice, error = message.error, errorCode = message.errorCode,
+                snapshot = message.snapshot?.Copy(), match = message.match });
         }
     }
 }

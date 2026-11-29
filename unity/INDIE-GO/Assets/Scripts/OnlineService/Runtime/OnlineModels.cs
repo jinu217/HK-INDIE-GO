@@ -5,6 +5,7 @@ using YutArena.Common;
 namespace YutArena.Online
 {
     public enum OnlineState { Offline, Connecting, BrowsingRooms, CreatingRoom, JoiningRoom, InLobby, Leaving }
+    public enum OnlineInputDevice { Keyboard, Gamepad }
     public enum OnlineErrorCode { InvalidRequest, InvalidState, Busy, ConnectionFailed, Disconnected, ProtocolError, Rejected, PasswordRequired, InvalidPassword }
 
     public sealed class OnlineServiceException : Exception
@@ -76,6 +77,7 @@ namespace YutArena.Online
         public bool isRegistered;
         public bool isReady;
         public int team;
+        public OnlineInputDevice inputDevice;
         public OnlineLobbyPlayer Copy() => (OnlineLobbyPlayer)MemberwiseClone();
     }
 
@@ -107,9 +109,9 @@ namespace YutArena.Online
         }
     }
 
-    public enum LobbyMessageKind { Hello = 1, Ready = 2, Team = 3, Sync = 4, Snapshot = 5, Rejection = 6, Match = 7 }
+    public enum LobbyMessageKind { Hello = 1, Ready = 2, Team = 3, Sync = 4, Snapshot = 5, Rejection = 6, Match = 7, InputDevice = 8 }
 
-    public enum OnlineMatchKind { StartPick = 1, PickReady, PickState, Pick, Unpick, StartGame, GameReady, GameState, Throw, Move, Skill, End, ForcedMove, Feedback }
+    public enum OnlineMatchKind { StartPick = 1, PickReady, PickState, Pick, Unpick, StartGame, GameReady, GameState, Throw, Move, Skill, End, ForcedMove, Feedback, SetPickReady }
 
     [Serializable]
     public sealed class OnlineMatchPacket
@@ -129,13 +131,14 @@ namespace YutArena.Online
     [Serializable]
     public sealed class LobbyMessage
     {
-        public const int Protocol = 3;
+        public const int Protocol = 4;
         public int protocol = Protocol;
         public LobbyMessageKind kind;
         public string nickname;
         public string password;
         public bool ready;
         public int team;
+        public OnlineInputDevice inputDevice;
         public OnlineLobbySnapshot snapshot;
         public string error;
         public OnlineErrorCode errorCode;

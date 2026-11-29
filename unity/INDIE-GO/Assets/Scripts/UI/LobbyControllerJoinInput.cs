@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using YutArena.Common;
+using YutArena.Online;
 
 namespace YutArena.UI
 {
@@ -18,6 +19,16 @@ namespace YutArena.UI
         [Tooltip("키보드 플레이어")]
         [SerializeField] private bool showKeyboardPlayerOnStart = true;
         private readonly bool[] connectedPlayers = new bool[4];
+
+        internal void SetOnlineDevice(int index, OnlineInputDevice? device)
+        {
+            if (playerControllerImages == null || index < 0 || index >= playerControllerImages.Length) return;
+            var image = playerControllerImages[index];
+            if (image == null) return;
+            image.sprite = device == null ? null : device == OnlineInputDevice.Gamepad ? padSprite : keyboardSprite;
+            image.enabled = image.sprite != null;
+            image.gameObject.SetActive(image.enabled);
+        }
 
         private void Awake()
         {

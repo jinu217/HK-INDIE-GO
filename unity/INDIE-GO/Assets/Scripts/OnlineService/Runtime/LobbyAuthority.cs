@@ -74,6 +74,16 @@ namespace YutArena.Online
             state.revision++;
         }
 
+        public void SetInputDevice(int id, OnlineInputDevice inputDevice)
+        {
+            var p = Find(id);
+            LobbyRules.Require(p.isRegistered, "대기실 등록이 완료되지 않았습니다.");
+            LobbyRules.ValidateInputDevice(inputDevice);
+            if (p.inputDevice == inputDevice) return;
+            p.inputDevice = inputDevice;
+            state.revision++;
+        }
+
         public void SetTeam(int id, int team)
         {
             var p = Find(id);

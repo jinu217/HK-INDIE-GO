@@ -80,7 +80,7 @@ internal static class QaStartFlowVerification
         monitor.PollNow();
         string snapshot = monitor.CurrentSnapshot;
         var sections = snapshot.Replace("\r\n", "\n").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
-        checks["Traversed lobby and character selection"] = scenes.Contains("LocalLobbyScene") && scenes.Contains("ChampionPickScene");
+        checks["Traversed lobby and character selection"] = scenes.Contains("LobbyScene") && scenes.Contains("ChampionPickScene");
         checks["In-game settings match the lobby selection"] = lobbySettings != null && lobbySettings == JsonUtility.ToJson(settings) &&
             lobbySettings == JsonUtility.ToJson(turns.Settings);
         checks["Player count matches the saved lobby setting"] = players.ActivePlayers.Count == settings.playerCount;

@@ -88,9 +88,14 @@ namespace YutArena.Online
             foreach (var p in s.players)
             {
                 Nickname(p.nickname);
+                ValidateInputDevice(p.inputDevice);
                 Require(p.team == (settings.isTeamMode ? settings.playerTeams[p.slot - 1] : p.slot), "팀 배정이 일치하지 않습니다.");
             }
             Require(!settings.isTeamMode || (s.players.Count(p => p.team == 1) <= 2 && s.players.Count(p => p.team == 2) <= 2), "팀 정원을 초과했습니다.");
         }
+
+        internal static void ValidateInputDevice(OnlineInputDevice inputDevice) =>
+            Require(inputDevice == OnlineInputDevice.Keyboard || inputDevice == OnlineInputDevice.Gamepad,
+                "지원하지 않는 입력 기기입니다.");
     }
 }

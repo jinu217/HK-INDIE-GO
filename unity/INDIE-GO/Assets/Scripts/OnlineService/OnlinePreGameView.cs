@@ -15,20 +15,16 @@ namespace YutArena.Online
 {
     public sealed class OnlinePreGameView : MonoBehaviour
     {
+        private const string TitleScene = "StartScene";
+        private const string WaitingScene = "LobbyScene";
         private enum Screen { Closed, Connect, Menu, Create, List, Password, Lobby }
-        [Serializable]
-        private sealed class Seat
-        {
-            public TMP_Text nameLabel;
-            public TMP_Text statusLabel;
-        }
 
         [Header("Connection")]
         [SerializeField] private NetworkRunner runnerPrefab;
         [SerializeField] private string region = "kr";
-        [SerializeField] private GameObject connectPanel, menuPanel, createPanel, listPanel, passwordPanel, lobbyPanel;
+        [SerializeField] private GameObject connectPanel, menuPanel, createPanel, listPanel, passwordPanel;
         [SerializeField] private GameObject backdrop;
-        [SerializeField] private TMP_Text connectionText, listMessage, createMessage, passwordMessage, lobbyMessage;
+        [SerializeField] private TMP_Text connectionText, listMessage, createMessage, passwordMessage;
         [SerializeField] private Image[] connectionDiamonds;
         [SerializeField] private Sprite activeDiamond, emptyDiamond;
         [SerializeField] private Button connectCancel, menuBack, createMenu, listMenu;
@@ -46,16 +42,15 @@ namespace YutArena.Online
         [SerializeField] private OnlinePreGameRow rowTemplate;
         [SerializeField] private TMP_Text emptyList, passwordRoomName;
         [SerializeField] private Button refresh, joinSelected, joinCode, listBack, passwordEye, passwordSubmit, passwordBack;
-        [Header("Waiting room")]
-        [SerializeField] private TMP_Text lobbyTitle, lobbyCode, lobbyConditions, readyText, modeText, mapText, lobbyCompositionText;
-        [SerializeField] private Button copy, invite, ready, start, quit, modeOption, mapOption, lobbyCompositionOption, teamOne, teamTwo;
-        [SerializeField] private Seat[] seats;
 
         private readonly List<OnlinePreGameRow> renderedRows = new();
         private PhotonFusionTransport transport;
         private OnlineLobbyService service;
         private OnlineMatchSession match;
         private bool endingMatch;
+        private bool loadingWaitingScene;
+        private YutArena.UI.LobbySceneUIController sharedLobby;
+        private OnlineLobbyDetails lobbyDetails;
         private bool enterPick;
         private string matchEnd;
         private CancellationTokenSource operation;
@@ -111,16 +106,6 @@ namespace YutArena.Online
             listBack.onClick.AddListener(() => GoBack(Screen.Menu));
             passwordSubmit.onClick.AddListener(() => Join(targetId, joinPassword.text));
             passwordBack.onClick.AddListener(() => GoBack(Screen.List));
-            quit.onClick.AddListener(LeaveRoom);
-            copy.onClick.AddListener(() => CopyCode(false));
-            invite.onClick.AddListener(() => CopyCode(true));
-            ready.onClick.AddListener(ToggleReady);
-            start.onClick.AddListener(ShowStartBoundary);
-            modeOption.onClick.AddListener(() => ChangeSettings(s => s.gameMode = (s.gameMode + 1) % 3));
-            mapOption.onClick.AddListener(() => ChangeSettings(s => s.mapType = s.mapType == (int)MapType.Korean ? (int)MapType.Random : s.mapType + 1));
-            lobbyCompositionOption.onClick.AddListener(() => ChangeSettings(s => { if (s.isTeamMode) s.teamMode = s.teamMode == TeamMode.TeamMode1 ? TeamMode.TeamMode2 : TeamMode.TeamMode1; }));
-            teamOne.onClick.AddListener(() => ApplyLobbyAction(() => service.SetTeam(1)));
-            teamTwo.onClick.AddListener(() => ApplyLobbyAction(() => service.SetTeam(2)));
             RenderCreateOptions();
             Show(Screen.Closed);
         }
@@ -143,13 +128,12 @@ namespace YutArena.Online
             if (destroyed || (closing && next != Screen.Closed)) return;
             screen = next;
             bool showTitle = next == Screen.Menu || next == Screen.List;
-            backdrop.SetActive(next != Screen.Closed);
+            backdrop.SetActive(next != Screen.Closed && next != Screen.Lobby);
             connectPanel.SetActive(next == Screen.Connect);
             menuPanel.SetActive(next == Screen.Menu);
             createPanel.SetActive(next == Screen.Create);
             listPanel.SetActive(next == Screen.List || next == Screen.Password);
             passwordPanel.SetActive(next == Screen.Password);
-            lobbyPanel.SetActive(next == Screen.Lobby);
             if (next == Screen.List) RenderRooms(service.Rooms);
             if (next == Screen.Lobby) RenderLobby(service.Lobby);
             if (showTitle && UnityEngine.EventSystems.EventSystem.current != null)
@@ -158,17 +142,26 @@ namespace YutArena.Online
 
         internal OnlineState ConnectionState => service.State;
         internal OnlineLobbySnapshot Room => service.Lobby;
+        internal bool IsLobbyReady => screen == Screen.Lobby && !loadingWaitingScene && sharedLobby != null && lobbyDetails != null;
 
         internal async Task HostRoomAsync(CreateOnlineRoom request, CancellationToken cancellationToken)
         {
             await service.CreateRoomAsync(request, cancellationToken);
-            lobbyMessage.text = string.Empty;
+            cancellationToken.ThrowIfCancellationRequested();
+            OpenWaitingScene();
+        }
+
+        private void OpenWaitingScene()
+        {
+            DontDestroyOnLoad(gameObject);
+            loadingWaitingScene = SceneManager.GetActiveScene().name != WaitingScene;
             Show(Screen.Lobby);
+            if (loadingWaitingScene) SceneManager.LoadScene(WaitingScene);
         }
 
         private void Update()
         {
-            if (endingMatch) return;
+            if (endingMatch || loadingWaitingScene) return;
             if (matchEnd != null)
             {
                 FinishMatch();
@@ -215,7 +208,7 @@ namespace YutArena.Online
             catch (Exception error) { if (!destroyed) Debug.LogWarning(error.Message); }
             if (destroyed) return;
             Destroy(gameObject);
-            if (SceneManager.GetActiveScene().name != "StartScene") SceneManager.LoadScene("StartScene");
+            if (SceneManager.GetActiveScene().name != TitleScene) SceneManager.LoadScene(TitleScene);
         }
 
         private void GoBack(Screen destination)
@@ -238,7 +231,16 @@ namespace YutArena.Online
         {
             try { if (!destroyed && service.State != OnlineState.Offline) await service.LeaveAsync(); }
             catch (Exception exception) { if (!destroyed) Debug.LogWarning(exception.Message); }
-            finally { Show(Screen.Closed); closing = false; }
+            finally
+            {
+                Show(Screen.Closed);
+                closing = false;
+                if (!destroyed && SceneManager.GetActiveScene().name == WaitingScene)
+                {
+                    Destroy(gameObject);
+                    SceneManager.LoadScene(TitleScene);
+                }
+            }
         }
 
         private async void Run(Func<CancellationToken, Task> action, TMP_Text feedback, Action<Exception> failed = null)
@@ -408,10 +410,10 @@ namespace YutArena.Online
             Run(async token =>
             {
                 await service.JoinRoomAsync(id, joinNickname.text, password, token);
+                token.ThrowIfCancellationRequested();
                 joinPassword.SetTextWithoutNotify(string.Empty);
                 feedback.text = string.Empty;
-                lobbyMessage.text = string.Empty;
-                Show(Screen.Lobby);
+                OpenWaitingScene();
             }, feedback, error =>
             {
                 if (!prompted && error is OnlineServiceException online && online.Code == OnlineErrorCode.PasswordRequired)
@@ -421,40 +423,17 @@ namespace YutArena.Online
 
         private void RenderLobby(OnlineLobbySnapshot snapshot)
         {
-            if (destroyed || snapshot == null) return;
-            lobbyTitle.text = snapshot.roomName;
-            lobbyCode.text = snapshot.sessionId;
-            bool host = service.IsHost;
-            bool teams = snapshot.settings.isTeamMode;
-            modeText.text = OnlineLobbyLabels.Mode(snapshot.settings.gameMode);
-            mapText.text = OnlineLobbyLabels.Map(snapshot.settings.mapType);
-            lobbyCompositionText.text = OnlineLobbyLabels.Composition(snapshot.settings);
-            lobbyConditions.text = $"정원 {snapshot.capacity}명  ·  {snapshot.settings.turnTimeSeconds}초/턴";
-            modeOption.interactable = host;
-            mapOption.interactable = host;
-            lobbyCompositionOption.interactable = host && teams;
-            teamOne.gameObject.SetActive(teams);
-            teamTwo.gameObject.SetActive(teams);
-            ready.gameObject.SetActive(!host);
-            start.gameObject.SetActive(host);
-            start.interactable = snapshot.CanStart;
-            var me = snapshot.players.FirstOrDefault(p => p.connectionId == service.LocalPlayerId);
-            readyText.text = me != null && me.isReady ? "준비 취소" : "준비";
-            for (int i = 0; i < seats.Length; i++)
-            {
-                var person = snapshot.players.FirstOrDefault(p => p.slot == i + 1 && p.isRegistered);
-                seats[i].nameLabel.text = person?.nickname ?? (i < snapshot.capacity ? "참가자 대기 중" : "사용하지 않는 자리");
-                seats[i].statusLabel.text = person == null ? "—" : (person.isHost ? "방장" : person.isReady ? "준비 완료" : "준비 대기")
-                    + (teams ? $"  ·  {person.team}팀" : string.Empty) + (person == me ? "  ·  나" : string.Empty);
-            }
+            if (destroyed || snapshot == null || !IsLobbyReady) return;
+            sharedLobby.RenderOnline(snapshot, service.LocalPlayerId, service.IsHost);
+            lobbyDetails.Render(snapshot);
         }
 
         private void ApplyLobbyAction(Action action)
         {
-            if (operation != null) return;
-            lobbyMessage.text = string.Empty;
+            if (operation != null || !IsLobbyReady) return;
+            lobbyDetails.SetMessage(string.Empty);
             try { action(); }
-            catch (OnlineServiceException exception) { lobbyMessage.text = exception.Message; }
+            catch (OnlineServiceException exception) { lobbyDetails.SetMessage(exception.Message); }
         }
 
         private void ToggleReady() => ApplyLobbyAction(() =>
@@ -463,10 +442,30 @@ namespace YutArena.Online
             if (local != null) service.SetReady(!local.isReady);
         });
 
-        private void ChangeSettings(Action<RoomSettingsData> change) => ApplyLobbyAction(() =>
+        internal void ToggleInputDevice() => ApplyLobbyAction(() =>
+        {
+            if (screen != Screen.Lobby) return;
+            var local = service.Lobby?.players.FirstOrDefault(p => p.connectionId == service.LocalPlayerId && p.isRegistered);
+            if (local != null)
+                service.SetInputDevice(local.inputDevice == OnlineInputDevice.Keyboard ? OnlineInputDevice.Gamepad : OnlineInputDevice.Keyboard);
+        });
+
+        internal void ActivateLobbyPrimary()
+        {
+            if (screen != Screen.Lobby) return;
+            if (service.IsHost) ShowStartBoundary();
+            else ToggleReady();
+        }
+
+        internal void SelectLobbyTeam(int team)
+        {
+            if (screen == Screen.Lobby) ApplyLobbyAction(() => service.SetTeam(team));
+        }
+
+        internal void ChangeSettings(Action<RoomSettingsData> change) => ApplyLobbyAction(() =>
         {
             var settings = service.Lobby?.settings;
-            if (settings == null || !service.IsHost) return;
+            if (screen != Screen.Lobby || settings == null || !service.IsHost) return;
             change(settings);
             service.UpdateRoomSettings(settings);
         });
@@ -475,13 +474,14 @@ namespace YutArena.Online
 
         internal void StartMatch()
         {
-            if (match != null || endingMatch || !service.IsHost || service.State != OnlineState.InLobby) return;
+            if (match != null || endingMatch || !IsLobbyReady ||
+                !service.IsHost || service.State != OnlineState.InLobby) return;
             // Only the current authoritative readiness snapshot can start a match.
             var lobby = Room;
             if (lobby?.CanStart != true) return;
             if ((YutArena.Common.GameMode)lobby.settings.gameMode == YutArena.Common.GameMode.KillTheKing)
             {
-                lobbyMessage.text = "킬 더 킹은 현재 온라인에서 지원하지 않습니다. 클래식 또는 이스케이프를 선택해 주세요.";
+                lobbyDetails.SetMessage("킬 더 킹은 현재 온라인에서 지원하지 않습니다. 클래식 또는 이스케이프를 선택해 주세요.");
                 return;
             }
             var map = (MapType)lobby.settings.mapType;
@@ -522,19 +522,41 @@ namespace YutArena.Online
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (match != null && (scene.name == "StartScene" || scene.name == "LocalLobbyScene"))
+            if (scene.name == WaitingScene && loadingWaitingScene && screen == Screen.Lobby)
+            {
+                loadingWaitingScene = false;
+                sharedLobby = scene.GetRootGameObjects()
+                    .Select(root => root.GetComponentInChildren<YutArena.UI.LobbySceneUIController>(true)).FirstOrDefault(view => view != null);
+                lobbyDetails = scene.GetRootGameObjects()
+                    .Select(root => root.GetComponentInChildren<OnlineLobbyDetails>(true)).FirstOrDefault(view => view != null);
+                if (sharedLobby == null || lobbyDetails == null)
+                {
+                    Debug.LogError("LobbyScene에 온라인 대기실 연결이 없습니다.", this);
+                    LeaveRoom();
+                    return;
+                }
+                var icons = scene.GetRootGameObjects()
+                    .Select(root => root.GetComponentInChildren<YutArena.UI.LobbyControllerJoinInput>(true)).FirstOrDefault(view => view != null);
+                sharedLobby.BindOnline(this, icons);
+                lobbyDetails.Bind(this);
+                Show(Screen.Lobby);
+                return;
+            }
+            if (scene.name != WaitingScene) { sharedLobby = null; lobbyDetails = null; }
+            if (match != null && (scene.name == TitleScene || scene.name == WaitingScene))
                 match.Leave();
         }
 
-        private void CopyCode(bool invitation)
+        internal void CopyCode(bool invitation)
         {
             var code = service.Lobby?.sessionId;
             if (string.IsNullOrEmpty(code)) return;
             GUIUtility.systemCopyBuffer = code;
-            lobbyMessage.text = invitation ? "방 코드를 복사했습니다. 친구에게 보내 주세요." : "방 코드를 복사했습니다.";
+            if (lobbyDetails != null)
+                lobbyDetails.SetMessage(invitation ? "방 코드를 복사했습니다. 친구에게 보내 주세요." : "방 코드를 복사했습니다.");
         }
 
-        private void LeaveRoom()
+        internal void LeaveRoom()
         {
             if (service.IsHost)
             {
@@ -545,7 +567,7 @@ namespace YutArena.Online
             Run(async token =>
             {
                 await service.LeaveAsync();
-                Show(Screen.List);
+                ReturnToRoomList();
                 await service.BrowseRoomsAsync(token);
             }, listMessage);
         }
@@ -556,10 +578,19 @@ namespace YutArena.Online
             if (error.Code == OnlineErrorCode.Disconnected)
             {
                 listMessage.text = "대기실 연결이 종료됐습니다. " + error.Message;
-                Show(Screen.List);
+                ReturnToRoomList();
                 BrowseAgain();
             }
-            else lobbyMessage.text = error.Message;
+            else if (lobbyDetails != null) lobbyDetails.SetMessage(error.Message);
+        }
+
+        private void ReturnToRoomList()
+        {
+            sharedLobby = null;
+            lobbyDetails = null;
+            loadingWaitingScene = false;
+            Show(Screen.List);
+            if (SceneManager.GetActiveScene().name == WaitingScene) SceneManager.LoadScene(TitleScene);
         }
 
         private async void OnDestroy()

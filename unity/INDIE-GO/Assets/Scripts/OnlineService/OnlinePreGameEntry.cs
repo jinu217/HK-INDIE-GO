@@ -32,7 +32,8 @@ namespace YutArena.Online
             }
             if (entry == null) return;
 
-            OnlinePreGameView panel = null;
+            // Returning from the shared waiting scene may already have a connected view.
+            OnlinePreGameView panel = Object.FindFirstObjectByType<OnlinePreGameView>();
             OnlinePreGameView GetPanel()
             {
                 if (panel == null)
@@ -47,7 +48,7 @@ namespace YutArena.Online
             }
 
             entry.onClick.AddListener(() => GetPanel()?.Open());
-            TitleReady?.Invoke(GetPanel);
+            if (panel == null) TitleReady?.Invoke(GetPanel);
         }
     }
 }

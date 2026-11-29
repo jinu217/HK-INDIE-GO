@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.Linq;
 using YutArena.Common;
 using YutArena.Online;
 
@@ -156,7 +157,94 @@ namespace YutArena.UI
         private ButtonSound startButtonSound;
         private EventSystem navigationEventSystem;
         private bool previousNavigationEvents;
-        private bool OnlineRoomSetup => OnlineSessionController.Instance != null && OnlineSessionController.Instance.IsConfiguringRoom;
+        private OnlinePreGameView onlineRoom;
+        private OnlineLobbySnapshot onlineSnapshot;
+        private OnlineLobbyPlayer onlineLocalPlayer;
+        private bool onlineHost;
+        private LobbyControllerJoinInput onlinePlayerIcons;
+        private TMP_Text onlineStartLabel;
+
+        internal void BindOnline(OnlinePreGameView room, LobbyControllerJoinInput playerIcons)
+        {
+            onlineRoom = room;
+            onlinePlayerIcons = playerIcons;
+            if (onlinePlayerIcons != null) onlinePlayerIcons.enabled = false;
+            onlineStartLabel = startGameButton?.GetComponentInChildren<TMP_Text>(true);
+            SetText(backButton?.GetComponentInChildren<TMP_Text>(true), "나가기");
+            SetActive(playerCountLeftButton?.gameObject, false);
+            SetActive(playerCountRightButton?.gameObject, false);
+            if (sharedInputLabel != null)
+            {
+                sharedInputLabel.enableAutoSizing = true;
+                sharedInputLabel.fontSizeMin = 14;
+                sharedInputLabel.fontSizeMax = 24;
+            }
+            for (int i = 0; i < GetArrayLength(playerTeamValueTexts) && i < GetArrayLength(playerRows); i++)
+            {
+                var label = playerTeamValueTexts[i];
+                if (label == null || playerRows[i] == null) continue;
+                var rect = label.rectTransform;
+                rect.SetParent(playerRows[i].transform, false);
+                rect.SetAsLastSibling();
+                rect.anchorMin = new Vector2(.07f, .20f);
+                rect.anchorMax = new Vector2(.93f, .69f);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 13;
+                label.fontSizeMax = 23;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.overflowMode = TextOverflowModes.Ellipsis;
+                label.richText = false;
+                label.raycastTarget = false;
+            }
+        }
+
+        internal void RenderOnline(OnlineLobbySnapshot snapshot, int connectionId, bool host)
+        {
+            onlineSnapshot = snapshot;
+            onlineHost = host;
+            onlineLocalPlayer = snapshot.players.FirstOrDefault(p => p.connectionId == connectionId && p.isRegistered);
+            var settings = snapshot.settings;
+            int mode = System.Array.IndexOf(gameModeOptions, (GameMode)settings.gameMode);
+            if (mode >= 0) gameModeIndex = mode;
+            int map = System.Array.FindIndex(maps, entry => entry.mapType == (MapType)settings.mapType);
+            if (map >= 0) mapIndex = map;
+            selectedPlayerCount = snapshot.capacity;
+            isTeamMode = settings.isTeamMode;
+            selectedTeamOption = settings.teamMode;
+            startPieceCount = settings.pieceCountPerPlayer;
+            targetEscapeCount = settings.targetEscapeCount;
+            turnLength = settings.maxTurnCount;
+            for (int i = 0; i < GetArrayLength(settings.playerTeams) && i < playerTeamIndexes.Length; i++)
+                playerTeamIndexes[i] = settings.playerTeams[i];
+            RefreshUI();
+            SetText(turnTimeValueText, settings.turnTimeSeconds + "초");
+            SetText(sharedInputLabel, onlineLocalPlayer?.inputDevice == OnlineInputDevice.Gamepad ? "내 입력: 게임패드" : "내 입력: 키보드");
+            SetText(onlineStartLabel, host ? "게임 시작" : onlineLocalPlayer?.isReady == true ? "준비 취소" : "준비");
+            for (int i = 0; i < GetArrayLength(gameModeButtons); i++)
+                SetInteractable(gameModeButtons[i], host);
+            SetInteractable(mapLeftButton, host && maps.Length > 1);
+            SetInteractable(mapRightButton, host && maps.Length > 1);
+            for (int i = 0; i < GetArrayLength(teamOptionButtons); i++)
+                SetInteractable(teamOptionButtons[i], host && isTeamMode);
+            foreach (var button in new[] { soloModeButton, teamModeButton, turnLengthLeftButton, turnLengthRightButton,
+                turnTimeLeftButton, turnTimeRightButton, startPieceCountLeftButton, startPieceCountRightButton,
+                escapeTargetLeftButton, escapeTargetRightButton, killTheKingHpLeftButton, killTheKingHpRightButton,
+                killTheKingPieceLeftButton, killTheKingPieceRightButton, killTheKingRoundsLeftButton, killTheKingRoundsRightButton })
+                SetInteractable(button, false);
+            SetInteractable(sharedInputLeftButton, onlineLocalPlayer != null);
+            SetInteractable(sharedInputRightButton, onlineLocalPlayer != null);
+
+            for (int i = 0; i < GetArrayLength(playerTeamValueTexts); i++)
+            {
+                var player = snapshot.players.FirstOrDefault(p => p.slot == i + 1 && p.isRegistered);
+                var status = player == null ? "참가자 대기 중"
+                    : (player.isHost ? "방장" : player.isReady ? "준비 완료" : "준비 대기")
+                      + (player == onlineLocalPlayer ? " · 나" : string.Empty);
+                SetText(playerTeamValueTexts[i], player == null ? status : $"{player.nickname}\n{status}");
+                onlinePlayerIcons?.SetOnlineDevice(i, player?.inputDevice);
+            }
+        }
 
         private GameMode SelectedGameMode
         {
@@ -183,7 +271,7 @@ namespace YutArena.UI
 
         private void Update()
         {
-            if (OnlineRoomSetup) { RefreshStartAvailability(); return; }
+            if (onlineRoom != null) return;
             LocalSelectionInput.Poll(selectedPlayerCount);
             if (sharedInputLabel != null)
                 sharedInputLabel.text = LocalSelectionInput.SharedGamepadSelected ? "게임패드" : "키보드";
@@ -193,6 +281,7 @@ namespace YutArena.UI
 
         private void ToggleSharedInput()
         {
+            if (onlineRoom != null) { onlineRoom.ToggleInputDevice(); return; }
             if (LocalSelectionInput.SharedGamepadSelected)
             {
                 LocalSelectionInput.SelectSharedKeyboard();
@@ -273,6 +362,12 @@ namespace YutArena.UI
 
         private void ChangePlayerTeam(int playerIndex)
         {
+            if (onlineRoom != null)
+            {
+                if (onlineLocalPlayer?.slot == playerIndex + 1)
+                    onlineRoom.SelectLobbyTeam(onlineLocalPlayer.team == 1 ? 2 : 1);
+                return;
+            }
             if (!isTeamMode || playerIndex < 0 || playerIndex >= playerTeamIndexes.Length) return;
             playerTeamIndexes[playerIndex] = playerTeamIndexes[playerIndex] == 1 ? 2 : 1;
             RefreshUI();
@@ -281,6 +376,7 @@ namespace YutArena.UI
         private void SelectGameMode(int index)
         {
             if (index < 0 || index >= gameModeOptions.Length) return;
+            if (onlineRoom != null) { onlineRoom.ChangeSettings(s => s.gameMode = (int)gameModeOptions[index]); return; }
             gameModeIndex = index;
             if (SelectedGameMode == GameMode.Classic) selectedTeamOption = TeamMode.TeamMode1;
             NormalizeStartPieceCount();
@@ -372,6 +468,7 @@ namespace YutArena.UI
 
         private void SelectTeamOption(TeamMode option)
         {
+            if (onlineRoom != null) { onlineRoom.ChangeSettings(s => { if (s.isTeamMode) s.teamMode = option; }); return; }
             if (SelectedGameMode == GameMode.Classic && option == TeamMode.TeamMode2) return;
             selectedTeamOption = option;
             startPieceCount = option == TeamMode.TeamMode1 ? 4 : 3;
@@ -424,14 +521,22 @@ namespace YutArena.UI
 
         private void PreviousMap()
         {
+            if (onlineRoom != null) { ChangeOnlineMap(-1); return; }
             mapIndex = WrapIndex(mapIndex - 1, maps.Length);
             RefreshUI();
         }
 
         private void NextMap()
         {
+            if (onlineRoom != null) { ChangeOnlineMap(1); return; }
             mapIndex = WrapIndex(mapIndex + 1, maps.Length);
             RefreshUI();
+        }
+
+        private void ChangeOnlineMap(int offset)
+        {
+            if (maps.Length > 1)
+                onlineRoom.ChangeSettings(s => s.mapType = (int)maps[WrapIndex(mapIndex + offset, maps.Length)].mapType);
         }
 
         private void DecreaseTurnLength()
@@ -517,7 +622,8 @@ namespace YutArena.UI
 
         private void RefreshStartAvailability()
         {
-            SetInteractable(startGameButton, CanStartGame());
+            SetInteractable(startGameButton, onlineRoom == null ? CanStartGame()
+                : onlineHost ? onlineSnapshot?.CanStart == true : onlineLocalPlayer != null);
         }
 
         private void RefreshPlayerRows()
@@ -536,8 +642,10 @@ namespace YutArena.UI
             for (int i = 0; i < GetArrayLength(playerTeamRightButtons); i++)
             {
                 Button button = playerTeamRightButtons[i];
-                SetActive(button != null ? button.gameObject : null, i < selectedPlayerCount && isTeamMode);
-                SetInteractable(button, i < selectedPlayerCount && isTeamMode);
+                bool show = i < selectedPlayerCount && isTeamMode &&
+                    (onlineRoom == null || onlineLocalPlayer?.slot == i + 1);
+                SetActive(button != null ? button.gameObject : null, show);
+                SetInteractable(button, show);
             }
 
             for (int i = 0; i < GetArrayLength(playerTabImages); i++)
@@ -560,8 +668,7 @@ namespace YutArena.UI
 
         private bool CanStartGame()
         {
-            if (OnlineRoomSetup && OnlineSessionController.Instance.Busy) return false;
-            if (!OnlineRoomSetup && !LocalSelectionInput.SharedInputAvailable)
+            if (!LocalSelectionInput.SharedInputAvailable)
                 return false;
 
             if (selectedPlayerCount < GameRuleDefine.MinDemoPlayerCount || selectedPlayerCount > GameRuleDefine.MaxDemoPlayerCount)
@@ -592,6 +699,7 @@ namespace YutArena.UI
 
         private void StartGame()
         {
+            if (onlineRoom != null) { onlineRoom.ActivateLobbyPrimary(); return; }
             if (!CanStartGame())
             {
                 PlayInvalidStartSound();
@@ -599,11 +707,6 @@ namespace YutArena.UI
             }
 
             RoomSettingsData roomSettings = CreateRoomSettingsData();
-            if (OnlineRoomSetup)
-            {
-                OnlineSessionController.Instance.CreateRoom(roomSettings);
-                return;
-            }
             GameStartSettingsHolder.CurrentRoomSettings = roomSettings;
             GameStartSettingsHolder.Current = roomSettings.ToGameStartSettings();
 
@@ -690,7 +793,7 @@ namespace YutArena.UI
 
         private void BackToStartScene()
         {
-            if (OnlineRoomSetup) { OnlineSessionController.Instance.LeaveToTitle(); return; }
+            if (onlineRoom != null) { onlineRoom.LeaveRoom(); return; }
             if (string.IsNullOrWhiteSpace(startSceneName))
             {
                 Debug.LogWarning("Start scene name is empty.");

@@ -174,6 +174,14 @@ namespace YutArena.Online
             else transport.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Ready, ready = ready });
         }
 
+        public void SetInputDevice(OnlineInputDevice inputDevice)
+        {
+            RequireLobby();
+            LobbyRules.ValidateInputDevice(inputDevice);
+            if (IsHost) { authority.SetInputDevice(LocalPlayerId, inputDevice); Broadcast(); }
+            else transport.SendToHost(new LobbyMessage { kind = LobbyMessageKind.InputDevice, inputDevice = inputDevice });
+        }
+
         public void SetTeam(int team)
         {
             RequireLobby();
@@ -345,6 +353,7 @@ namespace YutArena.Online
                             break;
                         case LobbyMessageKind.Ready: authority.SetReady(sender, message.ready); break;
                         case LobbyMessageKind.Team: authority.SetTeam(sender, message.team); break;
+                        case LobbyMessageKind.InputDevice: authority.SetInputDevice(sender, message.inputDevice); break;
                         case LobbyMessageKind.Sync: break;
                         default: throw new OnlineServiceException(OnlineErrorCode.ProtocolError, "허용되지 않는 대기실 요청입니다.");
                     }
