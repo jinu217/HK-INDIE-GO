@@ -15,11 +15,9 @@ namespace YutArena.Online
     {
         private const string LaunchArgument = "-onlineDebugHost";
         private const string RoomName = "[DEBUG] 이스케이프 2인";
-        private const double GuestSettleSeconds = 2;
         private const double ActionDelaySeconds = 0.85;
         private const double ResultGraceSeconds = 10;
-        private int? guestConnection;
-        private double startAfter, nextAction;
+        private double nextAction;
         private double? resultShownAt;
         private TestTurnManager turns;
         private PlayerManager players;
@@ -69,17 +67,13 @@ namespace YutArena.Online
                 else if (matchSeen)
                     return; // The old view is leaving; StartScene will bind a new one.
                 else if (view.ConnectionState == OnlineState.InLobby)
-                {
-                    var lobby = TryGetStartLobby(view.Room, now);
-                    if (lobby != null) view.StartMatch(lobby);
-                }
+                    view.StartMatch();
                 else if (view.ConnectionState == OnlineState.Offline ||
                          view.ConnectionState == OnlineState.BrowsingRooms)
                 {
                     try
                     {
                         await view.HostRoomAsync(CreateRoom(), cancellation);
-                        guestConnection = null;
                         Debug.Log("[OnlineDebugHost] Public room ready: " + view.Room?.sessionId);
                     }
                     catch (Exception error) when (!cancellation.IsCancellationRequested &&
@@ -105,33 +99,6 @@ namespace YutArena.Online
             {
                 RoomName = RoomName, Nickname = "DEBUG BOT", IsVisible = true, Settings = settings
             };
-        }
-
-        private OnlineLobbySnapshot TryGetStartLobby(OnlineLobbySnapshot lobby, double now)
-        {
-            if (lobby?.settings == null || lobby.capacity != 2 || lobby.players.Length != 2 ||
-                lobby.settings.isTeamMode || lobby.settings.gameMode != (int)GameMode.Escape)
-            {
-                guestConnection = null;
-                return null;
-            }
-            var guest = Array.Find(lobby.players, player => player.isRegistered && !player.isHost);
-            if (guest == null)
-            {
-                guestConnection = null;
-                return null;
-            }
-            if (guestConnection != guest.connectionId)
-            {
-                guestConnection = guest.connectionId;
-                // Let the other process finish registration and open its waiting-room UI first.
-                startAfter = now + GuestSettleSeconds;
-            }
-            if (now < startAfter) return null;
-
-            // The caller supplied a defensive snapshot. Do not modify the normal lobby readiness rules.
-            guest.isReady = true;
-            return lobby.CanStart ? lobby : null;
         }
 
         private void Tick(OnlineMatchSession match, double now)

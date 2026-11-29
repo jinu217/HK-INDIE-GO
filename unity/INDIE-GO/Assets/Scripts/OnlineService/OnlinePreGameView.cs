@@ -471,12 +471,14 @@ namespace YutArena.Online
             service.UpdateRoomSettings(settings);
         });
 
-        private void ShowStartBoundary() => ApplyLobbyAction(() => StartMatch(Room));
+        private void ShowStartBoundary() => ApplyLobbyAction(StartMatch);
 
-        internal void StartMatch(OnlineLobbySnapshot lobby)
+        internal void StartMatch()
         {
-            if (match != null || endingMatch || !service.IsHost || lobby?.CanStart != true ||
-                lobby.sessionId != Room?.sessionId) return;
+            if (match != null || endingMatch || !service.IsHost || service.State != OnlineState.InLobby) return;
+            // Only the current authoritative readiness snapshot can start a match.
+            var lobby = Room;
+            if (lobby?.CanStart != true) return;
             if ((YutArena.Common.GameMode)lobby.settings.gameMode == YutArena.Common.GameMode.KillTheKing)
             {
                 lobbyMessage.text = "킬 더 킹은 현재 온라인에서 지원하지 않습니다. 클래식 또는 이스케이프를 선택해 주세요.";
