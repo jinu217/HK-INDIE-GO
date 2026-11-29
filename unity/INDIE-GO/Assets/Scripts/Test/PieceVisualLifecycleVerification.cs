@@ -130,14 +130,25 @@ public sealed class PieceVisualLifecycleVerification : MonoBehaviour
         positions.Add(BoardTileId.Outer16, new Vector3(2, -1, -3));
         PieceVisualLifecycleProbe.CreatedAt.Clear();
         Call(controller, "InitializePieceRuntimes");
-        movement.OnVisualMoveResolved += (owner, ids, path) =>
-            Call(controller, "HandleVisualMoveResolved", owner, ids, path);
+        movement.OnVisualMoveResolved += step =>
+            Call(controller, "HandleVisualMoveResolved", step);
         var views = (List<DebugPieceView>)typeof(InGamePieceDebugController)
             .GetField("pieceViews", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(controller);
         DebugPieceView View(int owner, int id = 0) => views.Find(v => v.PlayerId == owner && v.PieceId == id);
         PlayerRuntimeData.PieceRuntimeData Piece(int owner, int id = 0) => active[owner - 1].RuntimeData.Pieces[id];
         int Renderers(int owner) => active[owner - 1].GetComponentsInChildren<Renderer>(true).Length;
         int Colliders(int owner) => active[owner - 1].GetComponentsInChildren<Collider>(true).Length;
+        IEnumerator FinishPresentation()
+        {
+            var move = typeof(InGamePieceDebugController).GetField("activeMove", BindingFlags.Instance | BindingFlags.NonPublic);
+            float deadline = Time.realtimeSinceStartup + 3f;
+            while (move.GetValue(controller) != null && Time.realtimeSinceStartup < deadline)
+            {
+                Call(controller, "RefreshPiecePositions");
+                yield return null;
+            }
+            Check("Movement presentation completed", move.GetValue(controller) == null);
+        }
 
         Check("Waiting status-prefab pieces have no model or foothold objects", Renderers(1) == 0 && Colliders(1) == 0);
         Check("Waiting direct-model prefabs have not been instantiated", Renderers(2) == 0 && Colliders(2) == 0 &&
@@ -165,24 +176,26 @@ public sealed class PieceVisualLifecycleVerification : MonoBehaviour
 
         Piece(2).MoveTo(BoardTileId.Outer02);
         Check("Enemy captures deployed piece", movement.TryMovePiece(2, 0, -1) && Piece(1).State == PieceState.Waiting);
-        Call(controller, "RefreshPiecePositions");
-        yield return null;
+        Check("Captured model stays visible until the attacker's landing", firstModel != null && Renderers(1) == 2);
+        var capture = FinishPresentation();
+        while (capture.MoveNext()) yield return capture.Current;
         Check("Capture destroys model and foothold instead of storing or hiding them", firstModel == null &&
             Renderers(1) == 0 && Colliders(1) == 0 && status.transform.childCount == 0);
         Check("Captured piece keeps data and its registered skill component", CharacterSkillRegistry.TryGet(1, 0, out current) && current == status);
         Check("Direct-model prefab is instantiated only when on board", Renderers(2) == 2 && Colliders(2) == 2);
 
         Check("Captured piece can deploy again", movement.TryMovePiece(1, 0, 1));
-        Call(controller, "RefreshPiecePositions");
-        yield return null;
+        var redeploy = FinishPresentation();
+        while (redeploy.MoveNext()) yield return redeploy.Current;
         Check("Re-deployment creates a fresh model at Start, not from storage", firstModel == null && Renderers(1) == 2 &&
             Vector3.Distance(View(1).transform.position, home.position) > 10f);
         Check("Captured direct-model prefab is really destroyed", Renderers(2) == 0 && Colliders(2) == 0);
         var goalModel = status.GetComponentInChildren<MeshRenderer>().gameObject;
         Piece(1).MoveTo(BoardTileId.Outer16);
         Check("Goal movement succeeds", movement.TryMovePiece(1, 0, 2) && Piece(1).State == PieceState.Goal);
-        Call(controller, "RefreshPiecePositions");
-        yield return null;
+        Check("Finisher stays visible for the final path", goalModel != null && Renderers(1) == 2);
+        var finish = FinishPresentation();
+        while (finish.MoveNext()) yield return finish.Current;
         Check("Goal destroys model and foothold instead of parking them outside", goalModel == null &&
             Renderers(1) == 0 && Colliders(1) == 0 && status.transform.childCount == 0);
         Check("Goal does not remove skill data", CharacterSkillRegistry.TryGet(1, 0, out current) && current == status);
@@ -191,6 +204,8 @@ public sealed class PieceVisualLifecycleVerification : MonoBehaviour
         Check("Escape return to waiting still has no 3D objects", Renderers(1) == 0 && Colliders(1) == 0);
         Check("Re-entry after goal spawns at Start again", movement.TryMovePiece(1, 0, 1) &&
             Vector3.Distance(View(1).transform.position, start) < 0.001f && Renderers(1) == 2);
+        var reentry = FinishPresentation();
+        while (reentry.MoveNext()) yield return reentry.Current;
         Piece(1, 1).MoveTo(BoardTileId.Outer01);
         Call(controller, "RefreshPiecePositions");
         Piece(1).SetStackGroup(0, Piece(1));

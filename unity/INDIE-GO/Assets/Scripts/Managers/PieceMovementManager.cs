@@ -12,7 +12,7 @@ public sealed class PieceMovementManager : MonoBehaviour
     [SerializeField] private PlayerManager playerManager;
     private MapManager mapManager;
 
-    public event System.Action<int, IReadOnlyList<int>, IReadOnlyList<BoardTileId>> OnVisualMoveResolved;
+    internal event System.Action<BoardMovePresentation> OnVisualMoveResolved;
 
     /// <summary>
     /// Read-only geometric distance: stop at junctions to take shortcuts, then pass the shared start to finish.
@@ -218,6 +218,7 @@ public sealed class PieceMovementManager : MonoBehaviour
 
         List<PlayerRuntimeData.PieceRuntimeData> movingPieces = GetMovingPieces(player, selectedPiece);
         BoardTileId startingTile = selectedPiece.CurrentTileId;
+        var beforeMove = CaptureVisualBoard();
         //수정: 경로 기반 패시브에 전달할 실제 이동 타일을 기록합니다.
         var path = new List<BoardTileId>();
         bool isBackward = moveCount < 0;
@@ -254,7 +255,7 @@ public sealed class PieceMovementManager : MonoBehaviour
         // Goal pieces have been removed from the board and cannot interact.
         if (selectedPiece.State == PieceState.Goal)
         {
-            NotifyVisualMoveResolved(playerId, movingPieces, path);
+            PublishVisualMove(selectedPiece, startingTile, path, beforeMove);
             //수정: 완주한 이동도 이동 완료 이벤트에서 누락되지 않도록 전달합니다.
             NotifyMoveCompleted(playerId, movingPieces, startingTile, path);
             QaDebugLog.Event($"[완주] {QaDebugLog.Piece(playerId, pieceId)} | 실제 말 수={movingPieces.Count}", this);
@@ -270,7 +271,7 @@ public sealed class PieceMovementManager : MonoBehaviour
             UsesTeamStacking(CurrentSettings) ? captureMoveCount : moveCount);
         ResolveStacking(player, movingPieces, selectedPiece.CurrentTileId);
         BoardTileId landingTile = selectedPiece.CurrentTileId;
-        NotifyVisualMoveResolved(playerId, movingPieces, path);
+        PublishVisualMove(selectedPiece, startingTile, path, beforeMove);
         //수정: 잡기와 업기 처리가 끝난 뒤 최종 이동 결과를 Player 시스템에 알립니다.
         NotifyMoveCompleted(playerId, movingPieces, startingTile, path);
 
@@ -283,21 +284,19 @@ public sealed class PieceMovementManager : MonoBehaviour
         return true;
     }
 
-    private void NotifyVisualMoveResolved(
-        int playerId,
-        IReadOnlyList<PlayerRuntimeData.PieceRuntimeData> movingPieces,
-        IReadOnlyList<BoardTileId> path)
+    internal BoardPiecePose[] CaptureVisualBoard() =>
+        OnVisualMoveResolved != null ? BoardPiecePose.Capture(playerManager) : null;
+
+    internal void PublishVisualMove(PlayerRuntimeData.PieceRuntimeData mover, BoardTileId start,
+        IReadOnlyList<BoardTileId> path, BoardPiecePose[] before)
     {
-        if (OnVisualMoveResolved == null || path.Count == 0) return;
-        var piecesByOwner = new Dictionary<int, List<int>>();
-        foreach (var piece in movingPieces)
+        if (OnVisualMoveResolved == null || before == null || path.Count == 0) return;
+        OnVisualMoveResolved.Invoke(new BoardMovePresentation
         {
-            if (!piecesByOwner.TryGetValue(piece.OwnerPlayerId, out var ids))
-                piecesByOwner.Add(piece.OwnerPlayerId, ids = new List<int>());
-            ids.Add(piece.PieceId);
-        }
-        foreach (var entry in piecesByOwner)
-            OnVisualMoveResolved.Invoke(entry.Key, entry.Value, path);
+            player = mover.OwnerPlayerId, pieces = new[] { mover.PieceId },
+            path = new List<BoardTileId>(path).ToArray(), start = start, before = before,
+            landed = BoardPiecePose.Capture(playerManager), hasPoses = true, finished = mover.State == PieceState.Goal
+        });
     }
 
     //수정: 이동한 모든 말에 출발지, 도착지, 전체 경로를 전달하는 공통 알림입니다.

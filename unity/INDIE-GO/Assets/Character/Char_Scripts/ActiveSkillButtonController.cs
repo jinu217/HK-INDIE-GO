@@ -456,8 +456,8 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
         skillButton.interactable = canUse;
     }
 
-    private static bool AllowsLocalInput =>
-        YutArena.Online.OnlineMatchSession.Current?.CanLocalAct ?? LocalSelectionInput.SharedInputAvailable;
+    private bool AllowsLocalInput => turnManager?.BoardVisuals?.HasPendingMoves != true &&
+        (YutArena.Online.OnlineMatchSession.Current?.CanLocalAct ?? LocalSelectionInput.SharedInputAvailable);
 
     private void ResetTurnSelection()
     {

@@ -46,5 +46,6 @@ namespace YutArena.Managers.GameProgress
         public YutResult result;              // 결과가 뭐였는지 (도/개/걸/윷/모/뒷도/낙)
         public int throwIndexInTurn;          // 이번 턴에서 몇 번째로 던진 결과인지 (0, 1, 2...)
         public bool isBonusThrowFromCapture;  // 잡기로 얻은 보너스 던지기에서 나온 결과인지 여부
+        public int moveMultiplier;            // 0/1은 일반 이동, 2 이상은 이 결과에 예약된 이동 배율
     }
 }

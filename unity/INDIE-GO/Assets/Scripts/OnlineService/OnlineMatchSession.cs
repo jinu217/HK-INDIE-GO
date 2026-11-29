@@ -26,7 +26,7 @@ namespace YutArena.Online
         internal int PickReadyCount { get; private set; }
         internal bool PickCountdownActive => pickReadyMask == (1 << Picks.Length) - 1;
         internal float PickCountdownSeconds => Mathf.Max(0, (float)(pickStartAt - Time.realtimeSinceStartupAsDouble));
-        internal bool CanLocalAct => Board != null && Board.Actor == LocalSlot &&
+        internal bool CanLocalAct => Board != null && !Board.IsPresenting && Board.Actor == LocalSlot &&
             !YutArena.UI.SettingsPanel.IsBlockingInput;
         internal bool CanLocalThrow => CanLocalAct && Board.CanThrow;
         internal string PickFeedback { get; private set; }
@@ -143,7 +143,11 @@ namespace YutArena.Online
                 End("일부 참가자가 로딩을 완료하지 않아 경기를 종료했습니다.");
                 return;
             }
-            if (!IsHost) return;
+            if (!IsHost)
+            {
+                Board?.PresentReceivedFrames();
+                return;
+            }
             if (!StartedGame && pickAuthority != null)
             {
                 if (!pickOpen && loadedSlots.Count == slots.Count)

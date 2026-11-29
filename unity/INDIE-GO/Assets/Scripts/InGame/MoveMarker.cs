@@ -23,6 +23,7 @@ namespace YutArena.InGame
         public MoveMarkerRole Role { get; private set; }
         public int PieceId { get; private set; }
         public YutResult Result { get; private set; }
+        public int ThrowIndex { get; private set; } = -1;
 
         private static Sprite sharedArrowSprite;
 
@@ -100,12 +101,14 @@ namespace YutArena.InGame
             float arrowHeightLocalY, bool pieceOnTile, Transform tileAnchor,
             bool diagonalTile,
             float tileOutlineSize, float angleDeg, float borderThickness01, float cornerRadius01,
-            Color arrowColor, Color outlineColorBase, Color outlineColorHover, float scale)
+            Color arrowColor, Color outlineColorBase, Color outlineColorHover, float scale,
+            int throwIndex = -1, int moveMultiplier = 0)
         {
             outlineIsDiagonal = diagonalTile;
             Role = MoveMarkerRole.Destination;
             PieceId = pieceId;
             Result = result;
+            ThrowIndex = throwIndex;
             followTarget = null;
             screenClamper = null;
             hasPieceOnTile = pieceOnTile;
@@ -117,7 +120,7 @@ namespace YutArena.InGame
             gameObject.name = $"MoveMarker_Dest_{result}_p{pieceId}";
 
             EnsureArrow(arrowColor, showLabel: true);
-            label.text = GetDisplayName(result);
+            label.text = moveMultiplier > 1 ? $"{GetDisplayName(result)} ×{moveMultiplier}" : GetDisplayName(result);
             EnsureOutline(tileAnchor, Mathf.Max(0.1f, tileOutlineSize), angleDeg, borderThickness01, cornerRadius01);   // 축 기준 + 평면 내 Z 회전
             // 칸 바닥 ~ ▼ 까지 잡는 콜라이더. 폭을 칸보다 좁게(0.9) 잡아 옆 칸 마커와 안 겹치게.
             float tall = arrowLocalY + 0.3f;
@@ -332,7 +335,6 @@ namespace YutArena.InGame
             Material overlayMat = GetOverlaySpriteMaterial(arrowRenderer.sprite);
             if (overlayMat != null) arrowRenderer.sharedMaterial = overlayMat;
             // 깃발 자체가 "탈출" 표시라 글자는 결과 이름만 짧게 (탈출 깃발 여러 개가 촘촘히 서도 안 겹치게)
-            if (label != null) label.text = GetDisplayName(Result);
         }
 
         // 임시 탈출 깃발 (흰 깃대 + 빨간 제비꼬리 깃발). 기준점 = 깃대 아래 끝, 높이 1.

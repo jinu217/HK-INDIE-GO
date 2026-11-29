@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using YutArena.Common;
 using YutArena.Managers;
+using YutArena.Managers.GameProgress;
 
 namespace YutArena.InGame
 {
@@ -114,11 +115,11 @@ namespace YutArena.InGame
         public readonly struct DestinationHint
         {
             public readonly int PieceId;
-            public readonly YutResult Result;
+            public readonly YutThrowData Roll;
             public readonly BoardTileId Tile;
             public readonly bool ReachesFinish;
-            public DestinationHint(int pieceId, YutResult result, BoardTileId tile, bool reachesFinish)
-            { PieceId = pieceId; Result = result; Tile = tile; ReachesFinish = reachesFinish; }
+            public DestinationHint(int pieceId, YutThrowData roll, BoardTileId tile, bool reachesFinish)
+            { PieceId = pieceId; Roll = roll; Tile = tile; ReachesFinish = reachesFinish; }
         }
 
         private void Start()
@@ -292,12 +293,12 @@ namespace YutArena.InGame
         private bool TryCreateDestinationMarker(DestinationHint destination, List<Vector3> placed)
         {
             int selectedPieceId = destination.PieceId;
-            YutResult result = destination.Result;
+            YutThrowData roll = destination.Roll;
             BoardTileId landingTile = destination.Tile;
             bool reachesFinish = destination.ReachesFinish;
             if (!TryResolveWorldPosition(landingTile, reachesFinish, out Vector3 tilePos))
             {
-                if (verboseLog) Debug.LogWarning($"[MoveSelector]   {result}: {landingTile} 좌표 해석 실패", this);
+                if (verboseLog) Debug.LogWarning($"[MoveSelector]   {roll.result}: {landingTile} 좌표 해석 실패", this);
                 return false;
             }
 
@@ -363,10 +364,11 @@ namespace YutArena.InGame
             obj.transform.SetParent(transform, false);
             var marker = obj.AddComponent<MoveMarker>();
             marker.ConfigureAsDestination(
-                result, selectedPieceId, tilePos, arrowLocalY, pieceOnTile,
+                roll.result, selectedPieceId, tilePos, arrowLocalY, pieceOnTile,
                 tileAnchor, diagonalTile,
                 outlineTileSize, tileAngle, outlineThickness, outlineCornerRadius,
-                destColor, outlineColor, outlineHoverColor, destScale * markerSizeMultiplier);
+                destColor, outlineColor, outlineHoverColor, destScale * markerSizeMultiplier,
+                roll.throwIndexInTurn, roll.moveMultiplier);
             ApplyLabelSize(obj);
             FitDestinationCollider(obj, arrowLocalY);
             if (reachesFinish)

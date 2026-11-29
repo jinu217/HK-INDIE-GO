@@ -140,19 +140,19 @@ namespace YutArena.Online
             }
             int owner = (int)turns.CurrentTurn.currentPlayer;
             if (!players.TryGetPlayer(owner, out var player)) return;
-            var moves = new List<(int pieceId, List<YutResult> results)>();
+            var moves = new List<(int pieceId, List<YutArena.Managers.GameProgress.YutThrowData> results)>();
             foreach (var piece in player.RuntimeData.Pieces)
             {
-                var results = new List<YutResult>();
+                var results = new List<YutArena.Managers.GameProgress.YutThrowData>();
                 foreach (var roll in turns.PendingResults)
-                    if (!results.Contains(roll.result) && turns.CanRequestOnlineMove(piece.PieceId, roll.result) &&
+                    if (turns.CanRequestOnlineMove(piece.PieceId, roll.result, roll.throwIndexInTurn) &&
                         CanLand(turns.OnlineMovement, piece, roll))
-                        results.Add(roll.result);
+                        results.Add(roll);
                 if (results.Count > 0) moves.Add((piece.PieceId, results));
             }
             if (moves.Count == 0) return; // The existing turn rules handle unusable results and timeout.
             var move = DrawMove(moves);
-            board.Request(OnlineMatchKind.Move, move.pieceId, (int)move.result);
+            board.Request(OnlineMatchKind.Move, move.pieceId, (int)move.roll.result, move.roll.throwIndexInTurn + 1);
         }
 
         // Match the actual player navigation's move preview, including passive move modifiers.
@@ -169,7 +169,8 @@ namespace YutArena.Online
             return movement.TryPreviewLanding(piece.OwnerPlayerId, piece.PieceId, count, out _, out _);
         }
 
-        private static (int pieceId, YutResult result) DrawMove(List<(int pieceId, List<YutResult> results)> moves)
+        private static (int pieceId, YutArena.Managers.GameProgress.YutThrowData roll) DrawMove(
+            List<(int pieceId, List<YutArena.Managers.GameProgress.YutThrowData> results)> moves)
         {
             // Pick the piece uniformly, then its legal result; don't favor pieces with more results.
             var pick = moves[UnityEngine.Random.Range(0, moves.Count)];

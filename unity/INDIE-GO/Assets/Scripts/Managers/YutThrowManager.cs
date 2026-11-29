@@ -165,6 +165,16 @@ namespace YutArena.Test
         {
             if (throwButton == null) return;
 
+            var visuals = turnManager?.BoardVisuals;
+            if (visuals?.HasPendingMoves == true)
+            {
+                throwButton.interactable = false;
+                visuals.AfterPendingMoves(() =>
+                {
+                    if (this != null && isActiveAndEnabled) RefreshThrowButton(turnManager.CurrentTurn);
+                });
+                return;
+            }
             throwButton.interactable =
                 !isThrowing &&
                 turn != null &&

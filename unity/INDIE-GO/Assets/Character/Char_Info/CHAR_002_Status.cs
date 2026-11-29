@@ -9,13 +9,15 @@ public sealed class CHAR_002_Status : CharacterStatusBehaviour
     private sealed class DoubleMoveReservation
     {
         public readonly HashSet<YutThrowData> KnownResults;
+        public readonly int MoveMultiplier;
         public YutThrowData TargetResult;
         public bool AwaitingThrow = true;
         public bool ApplyOnNextMove;
 
-        public DoubleMoveReservation(IReadOnlyList<YutThrowData> pendingResults)
+        public DoubleMoveReservation(IReadOnlyList<YutThrowData> pendingResults, int moveMultiplier)
         {
             KnownResults = new HashSet<YutThrowData>(pendingResults);
+            MoveMultiplier = moveMultiplier;
         }
     }
 
@@ -107,9 +109,7 @@ public sealed class CHAR_002_Status : CharacterStatusBehaviour
 
     public override int PreviewMoveCount(int moveCount, YutThrowData result)
     {
-        return observedTurns == Turns && DoubleMoves.TryGetValue(PlayerId, out var reservation) &&
-            ReferenceEquals(reservation.TargetResult, result) && ActiveEffect() != null
-            ? moveCount * ActiveEffect().amount : base.PreviewMoveCount(moveCount, result);
+        return IsDoubledResult(result) ? moveCount * result.moveMultiplier : base.PreviewMoveCount(moveCount, result);
     }
 
     public override void OnOwnerTurnEnded()
@@ -118,12 +118,7 @@ public sealed class CHAR_002_Status : CharacterStatusBehaviour
     }
 
     // 이 윷 결과가 축지법(이동 2배) 대상인지 (윷 결과 토큰 ×2 표시용, 읽기 전용)
-    public static bool IsDoubledResult(YutThrowData result)
-    {
-        foreach (DoubleMoveReservation reservation in DoubleMoves.Values)
-            if (ReferenceEquals(reservation.TargetResult, result)) return true;
-        return false;
-    }
+    public static bool IsDoubledResult(YutThrowData result) => result != null && result.moveMultiplier > 1;
 
     protected override CharacterActiveResult ExecuteActive(
         CharacterActiveRequest request,
@@ -135,7 +130,7 @@ public sealed class CHAR_002_Status : CharacterStatusBehaviour
             return CharacterActiveResult.Failure("Next-throw movement effect settings are missing.");
 
         ObserveTurnManager(Turns);
-        DoubleMoves[PlayerId] = new DoubleMoveReservation(Turns.PendingResults);
+        DoubleMoves[PlayerId] = new DoubleMoveReservation(Turns.PendingResults, ActiveEffect().amount);
         return CharacterActiveResult.Success($"The next throw result's move count will be multiplied by {ActiveEffect().amount}.");
     }
 
@@ -162,6 +157,7 @@ public sealed class CHAR_002_Status : CharacterStatusBehaviour
                         reservation.KnownResults.Contains(result)) continue;
                     reservation.TargetResult = result;
                     reservation.AwaitingThrow = false;
+                    result.moveMultiplier = reservation.MoveMultiplier;
                     break;
                 }
             }

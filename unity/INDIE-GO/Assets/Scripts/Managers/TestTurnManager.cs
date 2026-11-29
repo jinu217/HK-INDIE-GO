@@ -257,7 +257,7 @@ namespace YutArena.Managers
             }
             var first = pendingResults[0];
             QaDebugLog.Event("이동 요청 보냄: " + first.result);
-            RequestMovePiece(0, first.result); //  테스트용 pieceId를 0으로 (영서 코드는 pieceId가 0부터 시작함)
+            RequestMovePiece(0, first.result, first.throwIndexInTurn);
             QaDebugLog.Event("이동 요청 처리 끝, 현재 단계: " + CurrentTurn.currentPhase);
         }
         [ContextMenu("테스트: 현재 상태 보기")]
@@ -275,7 +275,7 @@ namespace YutArena.Managers
                 match.Board?.Request(OnlineMatchKind.Throw);
                 return;
             }
-            if (match == null && !LocalSelectionInput.SharedInputAvailable) return;
+            if (match == null && (!LocalSelectionInput.SharedInputAvailable || BoardVisuals?.HasPendingMoves == true)) return;
             // 턴 수 도달 후 타이브레이커 중이면, 일반 던지기 대신 타이브레이커 던지기로 보냄
             // (던지기 버튼을 그대로 같이 씀. 한 화면에서 하니까 아직 안 던진 사람이 순서대로 한 명씩 던짐)
             // 확률은 RequestTieBreakerThrow 안에서 타이브레이커 전용표(낙 없음)를 씀
@@ -357,15 +357,16 @@ namespace YutArena.Managers
         // UI에서 플레이어가 [결과 묶음] 중 하나를 골라(chosenResult), 어떤 말을 옮길지(pieceId) 정하면 호출됨
         // pieceId, chosenResult는 이 함수의 매개변수 - UI가 호출할 때 직접 넣어주는 값
         // 이 함수 안에서 검사 -> 이동요청 -> 결과 확인 -> 다음 단계 결정까지 한번에 처리함
-        public void RequestMovePiece(int pieceId, YutResult chosenResult)
+        public void RequestMovePiece(int pieceId, YutResult chosenResult, int throwIndex = -1)
         {
             var match = OnlineMatchSession.Current;
             if (match != null && !match.ExecutingAuthority)
             {
-                match.Board?.Request(OnlineMatchKind.Move, pieceId, (int)chosenResult);
+                // Zero preserves a legacy request for the first matching roll.
+                match.Board?.Request(OnlineMatchKind.Move, pieceId, (int)chosenResult, throwIndex + 1);
                 return;
             }
-            if (match == null && !LocalSelectionInput.SharedInputAvailable) return;
+            if (match == null && (!LocalSelectionInput.SharedInputAvailable || BoardVisuals?.HasPendingMoves == true)) return;
             if (EndTurnIfCurrentPlayerOutOfTurnOrder()) return; // 스킬로 순위 확정돼 빠진 사람이면 턴 종료
             // 검사 1: 지금 말 이동 가능한 단계(WaitAction)가 맞는지
             if (CurrentTurn.currentPhase != TurnPhase.WaitAction)
@@ -379,7 +380,7 @@ namespace YutArena.Managers
                 return;
             }
             // 검사 2: chosenResult가 실제로 던져서 얻은 결과(pendingResults 안)가 맞는지 찾음
-            var matched = pendingResults.Find(r => r.result == chosenResult);
+            var matched = FindPendingResult(chosenResult, throwIndex);
             if (matched == null)
             {
                 Debug.LogWarning("결과 묶음에 없는 결과를 사용하려 함: " + chosenResult);
@@ -572,11 +573,15 @@ namespace YutArena.Managers
         }
 
         internal PieceMovementManager OnlineMovement => pieceMovementManager;
+        internal InGamePieceDebugController BoardVisuals { get; set; }
 
-        internal bool CanRequestOnlineMove(int pieceId, YutResult result) =>
+        private YutThrowData FindPendingResult(YutResult result, int throwIndex) =>
+            pendingResults.Find(r => r.result == result && (throwIndex == -1 || r.throwIndexInTurn == throwIndex));
+
+        internal bool CanRequestOnlineMove(int pieceId, YutResult result, int throwIndex = -1) =>
             CurrentTurn.currentPhase == TurnPhase.WaitAction &&
             !TryGetPendingForcedMove(out _) &&
-            pendingResults.Exists(r => r.result == result) &&
+            FindPendingResult(result, throwIndex) != null &&
             CanPieceMove((int)CurrentTurn.currentPlayer, pieceId);
 
         internal OnlineTurnState CaptureOnlineTurn() => new OnlineTurnState
@@ -602,15 +607,21 @@ namespace YutArena.Managers
 
             // Preserve references for existing UI components which key throw widgets by YutThrowData.
             var previousPending = pendingResults.ToArray();
+            bool changedModifier = false;
             pendingResults.Clear();
             foreach (var pending in snapshot.pending)
             {
                 var existing = !changedTurn ? previousPending.FirstOrDefault(old =>
                     old.throwIndexInTurn == pending.throwIndexInTurn && old.result == pending.result) : null;
+                if (existing != null && existing.moveMultiplier != pending.moveMultiplier)
+                {
+                    existing.moveMultiplier = pending.moveMultiplier;
+                    changedModifier = true;
+                }
                 pendingResults.Add(existing ?? pending);
             }
             if (changedTurn && CurrentTurn.currentPlayer != PlayerSlot.None) OnTurnStarted?.Invoke(CurrentTurn.currentPlayer);
-            if (!previousPending.SequenceEqual(pendingResults))
+            if (changedModifier || !previousPending.SequenceEqual(pendingResults))
                 OnPendingResultsChanged?.Invoke(new List<YutThrowData>(pendingResults));
             foreach (var notice in notices) OnTurnNotice?.Invoke(notice.ToNotice());
             foreach (var roll in rolls)

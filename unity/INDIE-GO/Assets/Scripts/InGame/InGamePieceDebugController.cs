@@ -11,6 +11,39 @@ using YutArena.Online;
 
 namespace YutArena.InGame
 {
+    [System.Serializable]
+    internal struct BoardPiecePose
+    {
+        public int player, piece;
+        public BoardTileId tile;
+
+        internal static BoardPiecePose[] Capture(PlayerManager players)
+        {
+            var poses = new List<BoardPiecePose>();
+            if (players != null)
+                foreach (var owner in players.ActivePlayers)
+                    foreach (var piece in owner.RuntimeData.Pieces)
+                        if (piece.State == PieceState.InBoard && piece.IsStackLeader)
+                            poses.Add(new BoardPiecePose
+                            {
+                                player = owner.PlayerId, piece = piece.PieceId,
+                                tile = piece.CurrentTileId
+                            });
+            return poses.ToArray();
+        }
+    }
+
+    [System.Serializable]
+    internal sealed class BoardMovePresentation
+    {
+        public int player;
+        public int[] pieces;
+        public BoardTileId[] path;
+        public BoardTileId start;
+        public BoardPiecePose[] before, landed;
+        public bool hasPoses, finished;
+    }
+
     /// <summary>Temporary visible board and piece selection layer for InGameScene.</summary>
     public sealed class InGamePieceDebugController : MonoBehaviour
     {
@@ -40,7 +73,8 @@ namespace YutArena.InGame
 
         private sealed class VisualMove
         {
-            public readonly List<BoardTileId> Waypoints = new List<BoardTileId>();
+            public BoardMovePresentation Step;
+            public DebugPieceView Mover;
             public Vector3 SegmentStart;
             public int NextWaypoint;
             public float Elapsed;
@@ -127,7 +161,11 @@ namespace YutArena.InGame
         private readonly List<DebugPieceView> pieceViews = new List<DebugPieceView>();
         private readonly Dictionary<DebugPieceView, PieceVisualRuntime> pieceVisuals =
             new Dictionary<DebugPieceView, PieceVisualRuntime>();
-        private readonly Dictionary<DebugPieceView, VisualMove> visualMoves = new Dictionary<DebugPieceView, VisualMove>();
+        private readonly Queue<BoardMovePresentation> visualMoves = new Queue<BoardMovePresentation>();
+        private readonly Queue<System.Action> afterMoves = new Queue<System.Action>();
+        private readonly Dictionary<DebugPieceView, BoardTileId> displayedTiles = new Dictionary<DebugPieceView, BoardTileId>();
+        private VisualMove activeMove;
+        internal bool HasPendingMoves => isActiveAndEnabled && (activeMove != null || visualMoves.Count > 0);
         private readonly List<YutThrowData> pendingResults = new List<YutThrowData>();
         private PlayerManager playerManager;
         private TestTurnManager turnManager;
@@ -157,6 +195,7 @@ namespace YutArena.InGame
             if (mapManager == null || !mapManager.HasMapVisual)
                 BuildBoard();
             InitializePieceRuntimes();
+            turnManager.BoardVisuals = this;
 
             turnManager.OnPendingResultsChanged += HandlePendingResultsChanged;
             if (pieceMovementManager != null)
@@ -206,7 +245,7 @@ namespace YutArena.InGame
                     pieceViews.Add(view);
                     pieceVisuals.Add(view, new PieceVisualRuntime { Prefab = player.JobPiecePrefab, Status = status });
                     if (piece.State == PieceState.InBoard && !IsCarriedPiece(piece))
-                        EnsurePieceVisual(view, piece, false);
+                        EnsurePieceVisual(view, piece.CurrentTileId);
                 }
             }
             finally { CharacterStatusBehaviour.ReleaseBoardVisual(setupRoot); }
@@ -230,12 +269,10 @@ namespace YutArena.InGame
             return foothold;
         }
 
-        private void EnsurePieceVisual(DebugPieceView view, PlayerRuntimeData.PieceRuntimeData piece, bool enteringAtStart)
+        private void EnsurePieceVisual(DebugPieceView view, BoardTileId tile)
         {
             if (!pieceVisuals.TryGetValue(view, out var visual) || visual.IsVisible) return;
-            BoardTileId tile = enteringAtStart || piece.CurrentTileId == BoardTileId.None
-                ? BoardTileId.Start : piece.CurrentTileId;
-            if (!TryGetTileWorldPosition(tile, out Vector3 position)) return;
+            if (!TryGetTileWorldPosition(DisplayTile(tile), out Vector3 position)) return;
             // 모델의 Awake/OnEnable 이전에 Start에 배치하여 외곽에서 날아오는 프레임을 없앱니다.
             view.transform.position = position;
             if (TryGetHomeAnchor(view.PlayerId, out Transform home)) view.transform.rotation = home.rotation;
@@ -250,19 +287,14 @@ namespace YutArena.InGame
             visual.Foothold = AttachFixedFoothold(view, view.transform, view.PlayerId);
             visual.IsVisible = true;
             view.gameObject.name = $"Piece_P{view.PlayerId}_{view.PieceId + 1}";
-            if (visual.Status != null && piece.Cc.Has(CcDefine.Stack_fake) &&
-                playerManager.TryGetPlayer(view.PlayerId, out var owner))
+            if (visual.Status != null && playerManager.TryGetPlayer(view.PlayerId, out var owner) &&
+                owner.TryGetPieceData(view.PieceId, out var piece) && piece.Cc.Has(CcDefine.Stack_fake))
                 CcBoardEffects.RefreshClones(owner, piece);
         }
 
         private void RemovePieceVisual(DebugPieceView view)
         {
-            if (!pieceVisuals.TryGetValue(view, out var visual)) return;
-            if (!visual.IsVisible)
-            {
-                visualMoves.Remove(view);
-                return;
-            }
+            if (!pieceVisuals.TryGetValue(view, out var visual) || !visual.IsVisible) return;
             if (visual.Status != null) visual.Status.SetBoardVisualActive(false);
             CharacterStatusBehaviour.ReleaseBoardVisual(visual.Model);
             CharacterStatusBehaviour.ReleaseBoardVisual(visual.Foothold);
@@ -270,7 +302,6 @@ namespace YutArena.InGame
             visual.Model = null;
             visual.Foothold = null;
             visual.IsVisible = false;
-            visualMoves.Remove(view);
             // 외형 없는 스킬 처리 루트만 남깁니다. 화면 밖에 3D 말을 보관하지 않습니다.
             view.transform.localPosition = Vector3.zero;
             view.gameObject.name = $"PieceRuntime_P{view.PlayerId}_{view.PieceId + 1}";
@@ -278,8 +309,8 @@ namespace YutArena.InGame
 
         private void Update()
         {
-            if (YutArena.UI.SettingsPanel.IsBlockingInput) { RefreshPiecePositions(); return; }
             if (playerManager == null || turnManager == null) return;
+            if (YutArena.UI.SettingsPanel.IsBlockingInput || HasPendingMoves) { RefreshPiecePositions(); return; }
             if (OnlineMatchSession.Current is OnlineMatchSession match)
             {
                 if (match.CanLocalThrow &&
@@ -319,6 +350,13 @@ namespace YutArena.InGame
                 pieceMovementManager.OnVisualMoveResolved -= HandleVisualMoveResolved;
         }
 
+        private void OnDisable()
+        {
+            visualMoves.Clear();
+            activeMove = null;
+            CompleteMoveCallbacks();
+        }
+
         // [수정] WaitAction 단계의 말 클릭 → 목적지 선택은 MoveDestinationSelector 가 담당한다.
         // 이 핸들러는 WaitAction 이 아닌 단계에서만 도달하며(Update 의 단계 가드), 현재는 no-op 이다.
         private void HandlePieceClicked(DebugPieceView view)
@@ -345,40 +383,42 @@ namespace YutArena.InGame
             pendingResults.AddRange(results);
         }
 
-        private void HandleVisualMoveResolved(
-            int playerId,
-            IReadOnlyList<int> pieceIds,
-            IReadOnlyList<BoardTileId> path)
+        private void HandleVisualMoveResolved(BoardMovePresentation step)
         {
-            foreach (DebugPieceView view in pieceViews)
-            {
-                if (view == null || view.PlayerId != playerId || !pieceIds.Contains(view.PieceId)) continue;
-                if (!playerManager.TryGetPlayer(playerId, out PlayerController player) ||
-                    !player.TryGetPieceData(view.PieceId, out PlayerRuntimeData.PieceRuntimeData piece)) continue;
-                if (piece.State != PieceState.InBoard || IsCarriedPiece(piece))
-                {
-                    RemovePieceVisual(view);
-                    continue;
-                }
-                EnsurePieceVisual(view, piece, true);
-
-                if (!visualMoves.TryGetValue(view, out VisualMove move))
-                {
-                    move = new VisualMove { SegmentStart = view.transform.position };
-                    visualMoves.Add(view, move);
-                }
-
-                foreach (BoardTileId tile in path)
-                {
-                    BoardTileId visualTile = tile == BoardTileId.None ? BoardTileId.Start : tile;
-                    if (TryGetTileWorldPosition(visualTile, out _))
-                        move.Waypoints.Add(visualTile);
-                }
-            }
+            visualMoves.Enqueue(step);
+            if (activeMove == null) BeginNextMove();
         }
 
-        internal void PlayOnlineMove(int playerId, IReadOnlyList<int> pieceIds, IReadOnlyList<BoardTileId> path) =>
-            HandleVisualMoveResolved(playerId, pieceIds, path);
+        internal void PlayOnlineMove(BoardMovePresentation step)
+        {
+            if (isActiveAndEnabled) HandleVisualMoveResolved(step);
+        }
+
+        internal void AfterPendingMoves(System.Action callback)
+        {
+            if (HasPendingMoves) afterMoves.Enqueue(callback);
+            else callback();
+        }
+
+        private void CompleteMoveCallbacks()
+        {
+            while (!HasPendingMoves && afterMoves.Count > 0) afterMoves.Dequeue()();
+        }
+
+        private void BeginNextMove()
+        {
+            while (activeMove == null && visualMoves.Count > 0)
+            {
+                var step = visualMoves.Dequeue();
+                var mover = pieceViews.Find(view => view != null && view.PlayerId == step.player &&
+                    step.pieces.Contains(view.PieceId));
+                if (mover == null || step.path.Length == 0) continue;
+                DrawBoard(step.before);
+                EnsurePieceVisual(mover, step.start);
+                if (!pieceVisuals[mover].IsVisible) continue;
+                activeMove = new VisualMove { Step = step, Mover = mover, SegmentStart = mover.transform.position };
+            }
+        }
 
         private void BuildBoard()
         {
@@ -424,54 +464,80 @@ namespace YutArena.InGame
 
         private void RefreshPiecePositions()
         {
-            foreach (DebugPieceView view in pieceViews)
+            if (activeMove == null) BeginNextMove();
+            if (activeMove != null)
             {
-                if (view == null || !playerManager.TryGetPlayer(view.PlayerId, out var owner) ||
-                    !owner.TryGetPieceData(view.PieceId, out var piece)) continue;
-                if (piece.State != PieceState.InBoard || IsCarriedPiece(piece)) RemovePieceVisual(view);
-                else EnsurePieceVisual(view, piece, false);
+                if (!AdvanceVisualMove(activeMove)) return;
+                DrawBoard(activeMove.Step.landed);
+                activeMove = null;
+                CompleteMoveCallbacks();
+                return;
             }
-            BuildTileFormationOffsets();
+            DrawBoard(null);
+            CompleteMoveCallbacks();
+        }
 
-            foreach (DebugPieceView view in pieceViews)
+        // An in-flight move is presented against its own board, not a live state
+        // that may already include a later capture, stack or finish.
+        private void DrawBoard(BoardPiecePose[] poses)
+        {
+            displayedTiles.Clear();
+            foreach (var view in pieceViews)
             {
-                if (!playerManager.TryGetPlayer(view.PlayerId, out PlayerController player) ||
-                    !player.TryGetPieceData(view.PieceId, out PlayerRuntimeData.PieceRuntimeData piece)) continue;
-                if (piece.State != PieceState.InBoard || IsCarriedPiece(piece) ||
-                    !pieceVisuals.TryGetValue(view, out var visual) || !visual.IsVisible) continue;
-                Vector3 formationOffset = tileFormationOffsets.TryGetValue(view, out Vector3 offset)
-                    ? offset
-                    : Vector3.zero;
-                Vector3 target = GetDisplayPosition(piece, view.PlayerId, view.PieceId) + formationOffset;
-                if (visualMoves.TryGetValue(view, out VisualMove move))
-                    AdvanceVisualMove(view, move, target);
-                else
+                if (view == null) continue;
+                if (poses != null)
                 {
-                    visualMoves.Remove(view);
-                    view.transform.position = target;
+                    foreach (var pose in poses)
+                        if (pose.player == view.PlayerId && pose.piece == view.PieceId)
+                        {
+                            displayedTiles.Add(view, DisplayTile(pose.tile));
+                            break;
+                        }
                 }
+                else if (playerManager.TryGetPlayer(view.PlayerId, out var owner) &&
+                         owner.TryGetPieceData(view.PieceId, out var piece) &&
+                         piece.State == PieceState.InBoard && !IsCarriedPiece(piece))
+                    displayedTiles.Add(view, DisplayTile(piece.CurrentTileId));
+
+                if (displayedTiles.TryGetValue(view, out var tile)) EnsurePieceVisual(view, tile);
+                else RemovePieceVisual(view);
+            }
+
+            BuildTileFormationOffsets();
+            foreach (var entry in displayedTiles)
+            {
+                var view = entry.Key;
+                if (!pieceVisuals[view].IsVisible || !TryGetTileWorldPosition(entry.Value, out var position)) continue;
+                view.transform.position = position + tileFormationOffsets[view];
                 if (TryGetHomeAnchor(view.PlayerId, out Transform homeAnchor))
                     view.transform.rotation = homeAnchor.rotation;
-                bool canSelect = turnManager.CurrentTurn.currentPhase == TurnPhase.WaitAction &&
+                bool canSelect = poses == null && turnManager.CurrentTurn.currentPhase == TurnPhase.WaitAction &&
                                  view.PlayerId == (int)turnManager.CurrentTurn.currentPlayer;
                 view.SetSelected(canSelect);
             }
         }
 
-        private void AdvanceVisualMove(DebugPieceView view, VisualMove move, Vector3 finalTarget)
+        private static BoardTileId DisplayTile(BoardTileId tile) =>
+            tile == BoardTileId.None ? BoardTileId.Start : tile;
+
+        private bool AdvanceVisualMove(VisualMove move)
         {
-            float remaining = Time.deltaTime * GeneralSettingsManager.PresentationSpeedMultiplier;
-            while (remaining > 0f && move.NextWaypoint < move.Waypoints.Count)
+            var path = move.Step.path;
+            float dt = OnlineMatchSession.Current != null ? Time.unscaledDeltaTime : Time.deltaTime;
+            float remaining = dt * GeneralSettingsManager.PresentationSpeedMultiplier;
+            while (remaining > 0f && move.NextWaypoint < path.Length)
             {
                 float slice = Mathf.Min(remaining, NormalMoveSecondsPerTile - move.Elapsed);
                 remaining -= slice;
                 move.Elapsed += slice;
                 // 고정 좌표 대신 현재 Anchor를 조회하여 이동 중 칸 위치 변경도 반영합니다.
-                bool isFinalWaypoint = move.NextWaypoint == move.Waypoints.Count - 1;
-                Vector3 waypoint = finalTarget;
-                if (!isFinalWaypoint && !TryGetTileWorldPosition(move.Waypoints[move.NextWaypoint], out waypoint))
-                    waypoint = finalTarget;
-                view.transform.position = Vector3.Lerp(
+                var tile = DisplayTile(path[move.NextWaypoint]);
+                if (!TryGetTileWorldPosition(tile, out var waypoint)) waypoint = move.SegmentStart;
+                if (move.Step.finished && move.NextWaypoint == path.Length - 1 &&
+                    TryGetTileWorldPosition(BoardTileId.Start, out var start) &&
+                    TryGetTileWorldPosition(BoardTileId.Outer01, out var beyond))
+                    waypoint = Vector3.Lerp(start, beyond, 0.3f);
+                move.Mover.transform.position = Vector3.Lerp(
                     move.SegmentStart, waypoint, Mathf.Clamp01(move.Elapsed / NormalMoveSecondsPerTile));
                 if (move.Elapsed < NormalMoveSecondsPerTile) break;
                 move.SegmentStart = waypoint;
@@ -479,9 +545,7 @@ namespace YutArena.InGame
                 move.Elapsed = 0f;
             }
 
-            if (move.NextWaypoint < move.Waypoints.Count) return;
-            visualMoves.Remove(view);
-            view.transform.position = finalTarget;
+            return move.NextWaypoint == path.Length;
         }
 
         private void BuildTileFormationOffsets()
@@ -490,26 +554,16 @@ namespace YutArena.InGame
             foreach (List<DebugPieceView> tileViews in visiblePieceViewsByTile.Values)
                 tileViews.Clear();
 
-            foreach (DebugPieceView view in pieceViews)
+            foreach (var entry in displayedTiles)
             {
-                if (!playerManager.TryGetPlayer(view.PlayerId, out PlayerController player) ||
-                    !player.TryGetPieceData(view.PieceId, out PlayerRuntimeData.PieceRuntimeData piece) ||
-                    piece.State != PieceState.InBoard ||
-                    IsCarriedPiece(piece))
-                {
-                    continue;
-                }
-
-                BoardTileId tile = piece.CurrentTileId == BoardTileId.None
-                    ? BoardTileId.Start
-                    : piece.CurrentTileId;
+                var tile = entry.Value;
                 if (!visiblePieceViewsByTile.TryGetValue(tile, out List<DebugPieceView> tileViews))
                 {
                     tileViews = new List<DebugPieceView>();
                     visiblePieceViewsByTile.Add(tile, tileViews);
                 }
 
-                tileViews.Add(view);
+                tileViews.Add(entry.Key);
             }
 
             foreach (KeyValuePair<BoardTileId, List<DebugPieceView>> pair in visiblePieceViewsByTile)
@@ -624,14 +678,6 @@ namespace YutArena.InGame
             }
 
             return false;
-        }
-
-        private Vector3 GetDisplayPosition(PlayerRuntimeData.PieceRuntimeData piece, int playerId, int pieceId)
-        {
-            if (piece.State != PieceState.InBoard || IsCarriedPiece(piece)) return Vector3.zero;
-            BoardTileId tile = piece.CurrentTileId == BoardTileId.None ? BoardTileId.Start : piece.CurrentTileId;
-            // 경유점/하이라이트와 동일한 중심점을 사용하고, 말별 분산 오프셋은 호출부에서 더합니다.
-            return TryGetTileWorldPosition(tile, out Vector3 position) ? position : Vector3.zero;
         }
 
         private Vector3 GetCarriedPieceStoragePosition(int playerId, int pieceId)

@@ -406,8 +406,12 @@ public static class CcBoardEffects
         var movingPieces = CcEffectService.StackMembers(caster);
 
         if (!CcEffectService.CanMove(caster)) return;
+        var movement = UnityEngine.Object.FindFirstObjectByType<PieceMovementManager>();
+        var beforeMove = movement?.CaptureVisualBoard();
+        var traversed = beforeMove != null ? new List<BoardTileId>(path.Count) : null;
         foreach (BoardTileId tile in path)
         {
+            traversed?.Add(tile);
             if (caster.State == PieceState.InBoard && caster.CurrentTileId == BoardTileId.None &&
                 tile == BoardTileId.None)
             {
@@ -420,6 +424,9 @@ public static class CcBoardEffects
 
         if (path.Count > 0 && caster.State != PieceState.Goal)
             ResolveFriendlyStack(owner, movingPieces, path[path.Count - 1]);
+
+        if (traversed != null)
+            movement.PublishVisualMove(caster, startingTile, traversed, beforeMove);
 
         foreach (PlayerRuntimeData.PieceRuntimeData piece in movingPieces)
         {

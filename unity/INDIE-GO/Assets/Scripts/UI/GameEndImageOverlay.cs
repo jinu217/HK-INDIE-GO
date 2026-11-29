@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using YutArena.Common;
+using YutArena.InGame;
 using YutArena.Managers;
 using YutArena.Managers.GameProgress;
 
@@ -92,6 +93,15 @@ namespace YutArena.UI
         }
 
         private void HandleGameEnded(GameResultData result)
+        {
+            var board = FindFirstObjectByType<InGamePieceDebugController>();
+            if (board != null && board.HasPendingMoves)
+                board.AfterPendingMoves(() => { if (this != null && isActiveAndEnabled) PresentGameResult(result); });
+            else
+                PresentGameResult(result);
+        }
+
+        private void PresentGameResult(GameResultData result)
         {
             if (winningTeamText != null)
                 winningTeamText.text = result != null && result.winningTeam == TeamSlot.TeamA

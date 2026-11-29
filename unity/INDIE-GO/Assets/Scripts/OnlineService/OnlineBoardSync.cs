@@ -30,14 +30,6 @@ namespace YutArena.Online
     }
 
     [Serializable]
-    internal sealed class OnlineMoveView
-    {
-        public int player;
-        public int[] pieces;
-        public BoardTileId[] path;
-    }
-
-    [Serializable]
     internal sealed class OnlineBoardState
     {
         public OnlineTurnState turn;
@@ -74,7 +66,7 @@ namespace YutArena.Online
     internal sealed class OnlineBoardFrame
     {
         public OnlineBoardState board;
-        public OnlineMoveView[] moves;
+        public BoardMovePresentation[] moves;
         public YutResult[] throws;
         public OnlineNotice[] notices;
         public string[] skills;
@@ -89,11 +81,13 @@ namespace YutArena.Online
         private readonly PlayerManager players;
         private readonly TestWinConditionManager win;
         private readonly PieceMovementManager movement;
-        private readonly List<OnlineMoveView> moves = new List<OnlineMoveView>();
+        private readonly List<BoardMovePresentation> moves = new List<BoardMovePresentation>();
         private readonly List<YutResult> throws = new List<YutResult>();
         private readonly List<OnlineNotice> notices = new List<OnlineNotice>();
         private readonly List<string> skills = new List<string>();
         private readonly SortedDictionary<int, OnlineMatchPacket> received = new SortedDictionary<int, OnlineMatchPacket>();
+        private readonly Queue<OnlineBoardFrame> presentationQueue = new Queue<OnlineBoardFrame>();
+        private OnlineBoardFrame presentingFrame;
         private GameResultData result;
         private string lastState;
         private OnlineBoardState remote;
@@ -124,6 +118,8 @@ namespace YutArena.Online
             ? TieBreaker != 0 ? TieBreaker : turns.CurrentTurn.isGameEnded || result != null ? 0 : (int)turns.CurrentPerson
             : remote?.actor ?? 0;
         internal bool CanThrow => TieBreaker != 0 || turns.CurrentTurn.currentPhase == TurnPhase.WaitThrow;
+        internal bool IsPresenting => turns.BoardVisuals?.HasPendingMoves == true ||
+            presentingFrame != null || presentationQueue.Count > 0 || received.Count > 0;
         internal bool Finished => match.IsHost ? result != null : remote?.finished == true;
         internal int EscapeScore(TeamSlot team) =>
             (int)team > 0 && (int)team <= (remote?.escape.Length ?? 0) ? remote.escape[(int)team - 1] : 0;
@@ -179,15 +175,65 @@ namespace YutArena.Online
             while (received.TryGetValue(stateVersion + 1, out var next))
             {
                 received.Remove(next.revision);
-                Apply(next);
+                var frame = JsonUtility.FromJson<OnlineBoardFrame>(next.payload);
+                if (frame?.board?.turn != null) presentationQueue.Enqueue(frame);
                 stateVersion = next.revision;
             }
         }
 
-        private void Apply(OnlineMatchPacket packet)
+        internal void PresentReceivedFrames()
         {
-            var frame = JsonUtility.FromJson<OnlineBoardFrame>(packet.payload);
-            if (frame?.board?.turn == null) return;
+            var visuals = turns.BoardVisuals;
+            if (visuals?.HasPendingMoves == true) return;
+            if (presentingFrame != null)
+                CommitPresentedFrame(presentingFrame);
+
+            while (presentationQueue.Count > 0)
+            {
+                var frame = presentationQueue.Dequeue();
+                if (visuals != null && frame.moves?.Length > 0)
+                {
+                    // v4 hosts built before this fix still send player/pieces/path.
+                    // They lack landing poses, so their final board is the best fallback.
+                    BoardPiecePose[] legacyBefore = null;
+                    foreach (var move in frame.moves)
+                    {
+                        if (!move.hasPoses)
+                        {
+                            legacyBefore ??= BoardPiecePose.Capture(players);
+                            var origin = legacyBefore.FirstOrDefault(p =>
+                                p.player == move.player && move.pieces.Contains(p.piece));
+                            move.before = legacyBefore;
+                            move.start = origin.tile;
+                            move.landed = frame.board.pieces.Where(p => p.state == PieceState.InBoard &&
+                                (p.group < 0 || (p.owner == p.leaderOwner && p.id == p.leaderId)))
+                                .Select(p => new BoardPiecePose { player = p.owner, piece = p.id, tile = p.tile }).ToArray();
+                            legacyBefore = move.landed;
+                        }
+                        visuals.PlayOnlineMove(move);
+                    }
+                    if (visuals.HasPendingMoves)
+                    {
+                        presentingFrame = frame;
+                        // Install the landing state in the same update as the visual
+                        // finishes, so a refresh can't redraw the pre-move board.
+                        visuals.AfterPendingMoves(() => CommitPresentedFrame(frame));
+                        return;
+                    }
+                }
+                Apply(frame);
+            }
+        }
+
+        private void CommitPresentedFrame(OnlineBoardFrame frame)
+        {
+            if (presentingFrame != frame) return;
+            presentingFrame = null;
+            Apply(frame);
+        }
+
+        private void Apply(OnlineBoardFrame frame)
+        {
             remote = frame.board;
             if (pendingAction != remote.actionVersion) pendingAction = -1;
             foreach (var p in remote.pieces)
@@ -202,10 +248,6 @@ namespace YutArena.Online
                 CharacterSkillRegistry.ApplyOnlineResources(p.PlayerId, p.SelectedCharacter,
                     remote.sp[p.PlayerId - 1], remote.cooldown[p.PlayerId - 1]);
             turns.ApplyOnlineTurn(remote.turn, frame.throws, frame.notices);
-            var visuals = UnityEngine.Object.FindFirstObjectByType<InGamePieceDebugController>();
-            if (visuals != null)
-                foreach (var move in frame.moves)
-                    visuals.PlayOnlineMove(move.player, move.pieces, move.path);
             foreach (var skill in frame.skills) ShowSkill(skill);
             if (remote.finished && remote.result != null && game.Session.phase != GamePhase.Result) game.EndGame(remote.result);
         }
@@ -249,9 +291,10 @@ namespace YutArena.Online
             else if (packet.kind == OnlineMatchKind.Move && phase == TurnPhase.WaitAction &&
                 Enum.IsDefined(typeof(YutResult), packet.b))
             {
-                if (!turns.CanRequestOnlineMove(packet.a, (YutResult)packet.b))
+                int throwIndex = packet.c - 1;
+                if (packet.c < 0 || !turns.CanRequestOnlineMove(packet.a, (YutResult)packet.b, throwIndex))
                     return "그 말과 윷 결과로는 이동할 수 없습니다.";
-                turns.RequestMovePiece(packet.a, (YutResult)packet.b);
+                turns.RequestMovePiece(packet.a, (YutResult)packet.b, throwIndex);
             }
             else if (packet.kind == OnlineMatchKind.ForcedMove && phase == TurnPhase.WaitAction)
             {
@@ -283,8 +326,7 @@ namespace YutArena.Online
             return null;
         }
 
-        private void RecordMove(int player, IReadOnlyList<int> pieces, IReadOnlyList<BoardTileId> path) =>
-            moves.Add(new OnlineMoveView { player = player, pieces = pieces.ToArray(), path = path.ToArray() });
+        private void RecordMove(BoardMovePresentation move) => moves.Add(move);
         private void RecordThrow(TurnContext turn)
         {
             if (!starting && turn.currentPhase == TurnPhase.SaveThrowResult) throws.Add(turn.lastYutResult);
@@ -302,6 +344,9 @@ namespace YutArena.Online
 
         public void Dispose()
         {
+            presentingFrame = null;
+            presentationQueue.Clear();
+            received.Clear();
             if (!match.IsHost) return;
             movement.OnVisualMoveResolved -= RecordMove;
             turns.OnTurnPhaseChanged -= RecordThrow;

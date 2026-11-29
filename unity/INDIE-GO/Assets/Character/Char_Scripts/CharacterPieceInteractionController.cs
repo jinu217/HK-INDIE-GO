@@ -104,6 +104,7 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
 
     private bool CanAcceptInput => navigation != null && navigation.isActiveAndEnabled &&
         turns != null && turns.CurrentTurn != null && !turns.CurrentTurn.isGameEnded &&
+        turns.BoardVisuals?.HasPendingMoves != true &&
         (YutArena.Online.OnlineMatchSession.Current?.CanLocalAct ?? LocalSelectionInput.SharedInputAvailable) &&
         (turns.CurrentTurn.currentPhase == TurnPhase.WaitThrow ||
          turns.CurrentTurn.currentPhase == TurnPhase.WaitAction);
@@ -153,7 +154,7 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
                  destination.PieceId == selectedPieceId && CanMovePiece(selectedPieceId))
         {
             // Do not implement turn completion, capture rewards or passive movement here.
-            turns.RequestMovePiece(selectedPieceId, destination.Result);
+            turns.RequestMovePiece(selectedPieceId, destination.Result, destination.ThrowIndex);
             ClearPieceSelection();
             activeButton?.ClearCasterPiece();
         }
@@ -304,17 +305,23 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
                 if (!SkillSelectionActive && selectedPieceId >= 0 && CanMovePiece(selectedPieceId) &&
                     players.TryGetPlayer(ownerId, out var owner) && owner.TryGetPieceData(selectedPieceId, out var selected))
                 {
-                    var seen = new HashSet<YutResult>();
+                    var seen = new HashSet<(YutResult, int)>();
                     var results = new List<YutThrowData>(turns.PendingResults);
-                    results.Sort((a, b) => YutResultRule.GetMoveCount(a.result).CompareTo(YutResultRule.GetMoveCount(b.result)));
+                    results.Sort((a, b) =>
+                    {
+                        int order = YutResultRule.GetMoveCount(a.result).CompareTo(YutResultRule.GetMoveCount(b.result));
+                        return order != 0 ? order : a.throwIndexInTurn.CompareTo(b.throwIndexInTurn);
+                    });
                     foreach (var result in results)
                     {
-                        if (!seen.Add(result.result)) continue;
+                        int multiplier = Mathf.Max(1, result.moveMultiplier);
+                        if (!seen.Add((result.result, multiplier))) continue;
                         int count = PreviewMoveCount(selected, result);
                         if (count == 0 || (selected.State == PieceState.Waiting && count < 0) ||
                             !movement.TryPreviewLanding(ownerId, selectedPieceId, count, out var tile, out bool finished)) continue;
-                        destinations.Add(new MoveDestinationSelector.DestinationHint(selectedPieceId, result.result, tile, finished));
-                        key.Append('>').Append(result.result).Append(':').Append(tile).Append(':').Append(finished);
+                        destinations.Add(new MoveDestinationSelector.DestinationHint(selectedPieceId, result, tile, finished));
+                        key.Append('>').Append(result.throwIndexInTurn).Append(':').Append(result.result)
+                            .Append(':').Append(multiplier).Append(':').Append(tile).Append(':').Append(finished);
                     }
                 }
             }

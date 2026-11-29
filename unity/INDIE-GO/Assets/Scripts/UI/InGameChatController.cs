@@ -140,7 +140,13 @@ namespace YutArena.UI
         private void HandleTurnNotice(TurnNotice notice)
         {
             if (notice.type != TurnNoticeType.ExtraThrow) return;
-            // 윷·모로 생긴 추가 던지기는 방금 던진 결과의 연출이 끝난 뒤 표시. 잡기·스킬 보너스는 바로 표시
+            // 잡기 보너스는 공격 말이 착지한 뒤, 윷·모 보너스는 윷 연출이 끝난 뒤 표시.
+            var board = turnManager.BoardVisuals;
+            if (notice.reason == ExtraThrowReason.Capture && board != null && board.HasPendingMoves)
+            {
+                board.AfterPendingMoves(() => { if (this != null && isActiveAndEnabled) AddSystemMessage(ExtraThrowMessage); });
+                return;
+            }
             if (notice.reason == ExtraThrowReason.YutMo && lastThrow != null && resultPresenter != null && resultPresenter.isActiveAndEnabled)
                 extraThrowAfter.Add(lastThrow);
             else
