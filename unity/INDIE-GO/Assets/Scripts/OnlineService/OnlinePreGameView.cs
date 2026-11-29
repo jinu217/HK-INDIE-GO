@@ -55,6 +55,7 @@ namespace YutArena.Online
         private PhotonFusionTransport transport;
         private OnlineLobbyService service;
         private OnlineMatchSession match;
+        private bool endingMatch;
         private bool enterPick;
         private string matchEnd;
         private CancellationTokenSource operation;
@@ -155,20 +156,22 @@ namespace YutArena.Online
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
         }
 
+        internal OnlineState ConnectionState => service.State;
+        internal OnlineLobbySnapshot Room => service.Lobby;
+
+        internal async Task HostRoomAsync(CreateOnlineRoom request, CancellationToken cancellationToken)
+        {
+            await service.CreateRoomAsync(request, cancellationToken);
+            lobbyMessage.text = string.Empty;
+            Show(Screen.Lobby);
+        }
+
         private void Update()
         {
+            if (endingMatch) return;
             if (matchEnd != null)
             {
-                Debug.LogWarning(matchEnd);
-                matchEnd = null;
-                match?.Dispose();
-                GameStartSettingsHolder.Current = null;
-                GameStartSettingsHolder.CurrentRoomSettings = null;
-                CharacterSelectionResult.Clear();
-                Time.timeScale = 1;
-                if (SceneManager.GetActiveScene().name != "StartScene")
-                    SceneManager.LoadScene("StartScene");
-                Destroy(gameObject);
+                FinishMatch();
                 return;
             }
             if (enterPick)
@@ -195,6 +198,24 @@ namespace YutArena.Online
                 case Screen.Password: GoBack(Screen.List); break;
                 case Screen.Lobby: LeaveRoom(); break;
             }
+        }
+
+        private async void FinishMatch()
+        {
+            endingMatch = true;
+            Debug.Log(matchEnd);
+            match?.Dispose();
+            match = null;
+            GameStartSettingsHolder.Current = null;
+            GameStartSettingsHolder.CurrentRoomSettings = null;
+            CharacterSelectionResult.Clear();
+            Time.timeScale = 1;
+            // Complete the old Runner shutdown before the next title view can open a room.
+            try { await service.LeaveAsync(); }
+            catch (Exception error) { if (!destroyed) Debug.LogWarning(error.Message); }
+            if (destroyed) return;
+            Destroy(gameObject);
+            if (SceneManager.GetActiveScene().name != "StartScene") SceneManager.LoadScene("StartScene");
         }
 
         private void GoBack(Screen destination)
@@ -278,11 +299,9 @@ namespace YutArena.Online
             createMessage.text = "방을 만드는 중입니다…";
             Run(async token =>
             {
-                await service.CreateRoomAsync(request, token);
+                await HostRoomAsync(request, token);
                 createPassword.SetTextWithoutNotify(string.Empty);
                 createMessage.text = string.Empty;
-                lobbyMessage.text = string.Empty;
-                Show(Screen.Lobby);
             }, createMessage);
         }
 
@@ -452,10 +471,12 @@ namespace YutArena.Online
             service.UpdateRoomSettings(settings);
         });
 
-        private void ShowStartBoundary() => ApplyLobbyAction(() =>
+        private void ShowStartBoundary() => ApplyLobbyAction(() => StartMatch(Room));
+
+        internal void StartMatch(OnlineLobbySnapshot lobby)
         {
-            var lobby = service.Lobby;
-            if (match != null || !service.IsHost || lobby?.CanStart != true) return;
+            if (match != null || endingMatch || !service.IsHost || lobby?.CanStart != true ||
+                lobby.sessionId != Room?.sessionId) return;
             if ((YutArena.Common.GameMode)lobby.settings.gameMode == YutArena.Common.GameMode.KillTheKing)
             {
                 lobbyMessage.text = "킬 더 킹은 현재 온라인에서 지원하지 않습니다. 클래식 또는 이스케이프를 선택해 주세요.";
@@ -470,7 +491,7 @@ namespace YutArena.Online
                 kind = OnlineMatchKind.StartPick, matchId = id, a = (int)map, payload = JsonUtility.ToJson(lobby)
             });
             EnterPick(lobby, id, map);
-        });
+        }
 
         private void ReceiveMatch(int sender, OnlineMatchPacket packet)
         {

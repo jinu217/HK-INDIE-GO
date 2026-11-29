@@ -6,6 +6,9 @@ namespace YutArena.Online
     // The title scene owns its local menus. Attach only to its online entry at runtime.
     public static class OnlinePreGameEntry
     {
+        // Optional application entry points can use the same view factory as the title button.
+        internal static event System.Action<System.Func<OnlinePreGameView>> TitleReady;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install()
         {
@@ -30,18 +33,21 @@ namespace YutArena.Online
             if (entry == null) return;
 
             OnlinePreGameView panel = null;
-            entry.onClick.AddListener(() =>
+            OnlinePreGameView GetPanel()
             {
                 if (panel == null)
                 {
                     var prefab = Resources.Load<GameObject>("OnlinePreGame");
-                    if (prefab == null) { Debug.LogError("OnlinePreGame 프리팹을 찾을 수 없습니다."); return; }
+                    if (prefab == null) { Debug.LogError("OnlinePreGame 프리팹을 찾을 수 없습니다."); return null; }
                     panel = Object.Instantiate(prefab).GetComponent<OnlinePreGameView>();
                     SceneManager.MoveGameObjectToScene(panel.gameObject, scene);
                 }
                 if (oldPanel != null) oldPanel.SetActive(false);
-                panel.Open();
-            });
+                return panel;
+            }
+
+            entry.onClick.AddListener(() => GetPanel()?.Open());
+            TitleReady?.Invoke(GetPanel);
         }
     }
 }
