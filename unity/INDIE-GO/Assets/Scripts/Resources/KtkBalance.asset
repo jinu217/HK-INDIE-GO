@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb79980cc8444ffa91cad1e5c0264fe0, type: 3}
+  m_Name: KtkBalance
+  m_EditorClassIdentifier: Assembly-CSharp::YutArena.Managers.KtkBalanceSettings
+  firstItemRound: 2
+  swordEmptyRounds: 2
+  shieldEmptyRounds: 4
+  suddenDeathSwordEmptyRounds: 1

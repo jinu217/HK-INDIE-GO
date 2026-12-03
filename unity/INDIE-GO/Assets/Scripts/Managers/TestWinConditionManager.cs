@@ -97,6 +97,8 @@ namespace YutArena.Managers
                         killTheKing.RecordCapture(MatchCompositionRule.GetPersonTeamSlot(settings, notice.person));
                 };
             }
+            // 칼·방패 생성 라운드 밸런스 칸 (Resources/KtkBalance). 인스펙터에서 바꾼 값이 다음 라운드부터 바로 적용됨
+            killTheKing.Balance = Resources.Load<KtkBalanceSettings>(KtkBalanceSettings.ResourcePath);
             killTheKing.Initialize(settings, activeTeams);
             var boardItems = GetComponent<KtkBoardItemController>();
             if (settings.gameMode == GameMode.KillTheKing && boardItems == null)
