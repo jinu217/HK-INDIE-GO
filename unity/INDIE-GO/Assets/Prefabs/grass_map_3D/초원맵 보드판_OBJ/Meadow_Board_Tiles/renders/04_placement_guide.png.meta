@@ -1,0 +1,2717 @@
+fileFormatVersion: 2
+guid: 67fc860866317ff4084710957e1906a5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5463564279013338641
+    second: 04_placement_guide_0
+  - first:
+      213: -1931062749506947281
+    second: 04_placement_guide_1
+  - first:
+      213: -1696792975712385407
+    second: 04_placement_guide_2
+  - first:
+      213: -3853055155245882803
+    second: 04_placement_guide_3
+  - first:
+      213: -3873286881937416569
+    second: 04_placement_guide_4
+  - first:
+      213: -5414886279314729896
+    second: 04_placement_guide_5
+  - first:
+      213: 8231622978119190467
+    second: 04_placement_guide_6
+  - first:
+      213: -1346262456765370665
+    second: 04_placement_guide_7
+  - first:
+      213: 6389445897405737270
+    second: 04_placement_guide_8
+  - first:
+      213: 2613937905787597853
+    second: 04_placement_guide_9
+  - first:
+      213: -6425892642721311070
+    second: 04_placement_guide_10
+  - first:
+      213: -7242450534131974227
+    second: 04_placement_guide_11
+  - first:
+      213: 8847853471852905680
+    second: 04_placement_guide_12
+  - first:
+      213: -644396349501463896
+    second: 04_placement_guide_13
+  - first:
+      213: -1161094552660469785
+    second: 04_placement_guide_14
+  - first:
+      213: 9160457915648500143
+    second: 04_placement_guide_15
+  - first:
+      213: 5250487615554402981
+    second: 04_placement_guide_16
+  - first:
+      213: 1273904684663079316
+    second: 04_placement_guide_17
+  - first:
+      213: -32712743029117214
+    second: 04_placement_guide_18
+  - first:
+      213: 2611764536547771007
+    second: 04_placement_guide_19
+  - first:
+      213: -6991359155912240696
+    second: 04_placement_guide_20
+  - first:
+      213: 2647259718622881420
+    second: 04_placement_guide_21
+  - first:
+      213: -3524481521390745911
+    second: 04_placement_guide_22
+  - first:
+      213: -8001715207361807614
+    second: 04_placement_guide_23
+  - first:
+      213: 8524394829398871828
+    second: 04_placement_guide_24
+  - first:
+      213: 3093824607268794024
+    second: 04_placement_guide_25
+  - first:
+      213: 7312851640866058280
+    second: 04_placement_guide_26
+  - first:
+      213: -7435668535634748193
+    second: 04_placement_guide_27
+  - first:
+      213: -3721320896919758385
+    second: 04_placement_guide_28
+  - first:
+      213: -5464395914482809618
+    second: 04_placement_guide_29
+  - first:
+      213: 3476956828883174394
+    second: 04_placement_guide_30
+  - first:
+      213: 8564819478269154689
+    second: 04_placement_guide_31
+  - first:
+      213: 8878309756978430825
+    second: 04_placement_guide_32
+  - first:
+      213: -5909774748722044452
+    second: 04_placement_guide_33
+  - first:
+      213: 4176472398279189648
+    second: 04_placement_guide_34
+  - first:
+      213: 9069470551797004806
+    second: 04_placement_guide_35
+  - first:
+      213: -79777149348035852
+    second: 04_placement_guide_36
+  - first:
+      213: -1812973885494974861
+    second: 04_placement_guide_37
+  - first:
+      213: -6443103220887386752
+    second: 04_placement_guide_38
+  - first:
+      213: 9063965203260270387
+    second: 04_placement_guide_39
+  - first:
+      213: -8257997556141231678
+    second: 04_placement_guide_40
+  - first:
+      213: -1950003438142871708
+    second: 04_placement_guide_41
+  - first:
+      213: -697831340462162515
+    second: 04_placement_guide_42
+  - first:
+      213: 8887745465508508291
+    second: 04_placement_guide_43
+  - first:
+      213: -6837063074791221594
+    second: 04_placement_guide_44
+  - first:
+      213: 4796059602270937743
+    second: 04_placement_guide_45
+  - first:
+      213: 2750895173637222535
+    second: 04_placement_guide_46
+  - first:
+      213: 4684352992150137565
+    second: 04_placement_guide_47
+  - first:
+      213: -325551818091391465
+    second: 04_placement_guide_48
+  - first:
+      213: -5067321493160894165
+    second: 04_placement_guide_49
+  - first:
+      213: 5589441390150249549
+    second: 04_placement_guide_50
+  - first:
+      213: -6765900635878670966
+    second: 04_placement_guide_51
+  - first:
+      213: 1059957430112740003
+    second: 04_placement_guide_52
+  - first:
+      213: -2468848945346296266
+    second: 04_placement_guide_53
+  - first:
+      213: 7729574065293538499
+    second: 04_placement_guide_54
+  - first:
+      213: -4251566607229419760
+    second: 04_placement_guide_55
+  - first:
+      213: 2423803433576662503
+    second: 04_placement_guide_56
+  - first:
+      213: 2950294782137433712
+    second: 04_placement_guide_57
+  - first:
+      213: 2010390660691738257
+    second: 04_placement_guide_58
+  - first:
+      213: -8767225885453975204
+    second: 04_placement_guide_59
+  - first:
+      213: 7483364939851921673
+    second: 04_placement_guide_60
+  - first:
+      213: 8925386899343921557
+    second: 04_placement_guide_61
+  - first:
+      213: -2757226742574563173
+    second: 04_placement_guide_62
+  - first:
+      213: -7408791124494452734
+    second: 04_placement_guide_63
+  - first:
+      213: -6095824764630040705
+    second: 04_placement_guide_64
+  - first:
+      213: 257923584161093028
+    second: 04_placement_guide_65
+  - first:
+      213: -5745720732198207826
+    second: 04_placement_guide_66
+  - first:
+      213: -1743764474740640535
+    second: 04_placement_guide_67
+  - first:
+      213: -5013709384706015951
+    second: 04_placement_guide_68
+  - first:
+      213: 325110178318285761
+    second: 04_placement_guide_69
+  - first:
+      213: 6731696625762222919
+    second: 04_placement_guide_70
+  - first:
+      213: 8397582533740551547
+    second: 04_placement_guide_71
+  - first:
+      213: -3914529194348632525
+    second: 04_placement_guide_72
+  - first:
+      213: 6161818569243075069
+    second: 04_placement_guide_73
+  - first:
+      213: 2424429227458435263
+    second: 04_placement_guide_74
+  - first:
+      213: -6893186094381758470
+    second: 04_placement_guide_75
+  - first:
+      213: 8560585661393210858
+    second: 04_placement_guide_76
+  - first:
+      213: 6859312170984194992
+    second: 04_placement_guide_77
+  - first:
+      213: -7400197670918498541
+    second: 04_placement_guide_78
+  - first:
+      213: 308055373078658569
+    second: 04_placement_guide_79
+  - first:
+      213: -3917612426773622863
+    second: 04_placement_guide_80
+  - first:
+      213: 5729000014045690227
+    second: 04_placement_guide_81
+  - first:
+      213: -8634497636977839396
+    second: 04_placement_guide_82
+  - first:
+      213: 3281885726222400826
+    second: 04_placement_guide_83
+  - first:
+      213: -4416711490041903934
+    second: 04_placement_guide_84
+  - first:
+      213: -3470414110020734790
+    second: 04_placement_guide_85
+  - first:
+      213: 2377206816008677534
+    second: 04_placement_guide_86
+  - first:
+      213: -474553732533595355
+    second: 04_placement_guide_87
+  - first:
+      213: -8754733207238209432
+    second: 04_placement_guide_88
+  - first:
+      213: -6314848926372184623
+    second: 04_placement_guide_89
+  - first:
+      213: -7628257476822730016
+    second: 04_placement_guide_90
+  - first:
+      213: -7259883200435505853
+    second: 04_placement_guide_91
+  - first:
+      213: 3882403663436373173
+    second: 04_placement_guide_92
+  - first:
+      213: 1147083024951206095
+    second: 04_placement_guide_93
+  - first:
+      213: -7099829199389587122
+    second: 04_placement_guide_94
+  - first:
+      213: -6219674929692749514
+    second: 04_placement_guide_95
+  - first:
+      213: 3865235650535728716
+    second: 04_placement_guide_96
+  - first:
+      213: -1289283699903780883
+    second: 04_placement_guide_97
+  - first:
+      213: 8647067212886693811
+    second: 04_placement_guide_98
+  - first:
+      213: 2462542126901967707
+    second: 04_placement_guide_99
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 04_placement_guide_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe195e54c358d24b0800000000000000
+      internalID: -5463564279013338641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_1
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2736a819ac7335e0800000000000000
+      internalID: -1931062749506947281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_2
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 186094157c7c378e0800000000000000
+      internalID: -1696792975712385407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_3
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d42e49b20c2378ac0800000000000000
+      internalID: -3853055155245882803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_4
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78e90f83a125f3ac0800000000000000
+      internalID: -3873286881937416569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_5
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1593
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8541f464e957ad4b0800000000000000
+      internalID: -5414886279314729896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_6
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c7ccbf4c799c3270800000000000000
+      internalID: 8231622978119190467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_7
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7de2e0aad6d115de0800000000000000
+      internalID: -1346262456765370665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_8
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 1593
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6392272e03fdba850800000000000000
+      internalID: 6389445897405737270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_9
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d14f5631da2964420800000000000000
+      internalID: 2613937905787597853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_10
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a6dcc1ffa4a2d6a0800000000000000
+      internalID: -6425892642721311070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_11
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dafb9b18c95ad7b90800000000000000
+      internalID: -7242450534131974227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_12
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d4cf7ecad3e9ca70800000000000000
+      internalID: 8847853471852905680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_13
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a2286d2fe4ae07f0800000000000000
+      internalID: -644396349501463896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_14
+      rect:
+        serializedVersion: 2
+        x: 893
+        y: 1593
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e71806f7a6f2efe0800000000000000
+      internalID: -1161094552660469785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_15
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa1e42aa0fb702f70800000000000000
+      internalID: 9160457915648500143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_16
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aa35b60baa7dd840800000000000000
+      internalID: 5250487615554402981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_17
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4918c0faf81dda110800000000000000
+      internalID: 1273904684663079316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_18
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eeee1cfee7cb8ff0800000000000000
+      internalID: -32712743029117214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_19
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7284ed120ade3420800000000000000
+      internalID: 2611764536547771007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_20
+      rect:
+        serializedVersion: 2
+        x: 1276
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c11da6b3e3b9fe90800000000000000
+      internalID: -6991359155912240696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_21
+      rect:
+        serializedVersion: 2
+        x: 1339
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c86a7b430b4fcb420800000000000000
+      internalID: 2647259718622881420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_22
+      rect:
+        serializedVersion: 2
+        x: 1403
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c68314dab6861fc0800000000000000
+      internalID: -3524481521390745911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_23
+      rect:
+        serializedVersion: 2
+        x: 1466
+        y: 1593
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20bbb5fe96234f090800000000000000
+      internalID: -8001715207361807614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_24
+      rect:
+        serializedVersion: 2
+        x: 1530
+        y: 1593
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41f0f73eeebbc4670800000000000000
+      internalID: 8524394829398871828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_25
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1530
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ae6e99a6197fea20800000000000000
+      internalID: 3093824607268794024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_26
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 51
+        width: 1498
+        height: 1498
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82034fc72d77c7560800000000000000
+      internalID: 7312851640866058280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_27
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1530
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdc11f9dcd23fc890800000000000000
+      internalID: -7435668535634748193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_28
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1467
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc91cd35c563b5cc0800000000000000
+      internalID: -3721320896919758385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_29
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1467
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee4082d0ed09a24b0800000000000000
+      internalID: -5464395914482809618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_30
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1403
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af343fc60d1a04030800000000000000
+      internalID: 3476956828883174394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_31
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1403
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1855497efe95cd670800000000000000
+      internalID: 8564819478269154689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_32
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1339
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96385964fa7163b70800000000000000
+      internalID: 8878309756978430825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_33
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1339
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd169d76d234cfda0800000000000000
+      internalID: -5909774748722044452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_34
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1276
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 094a7a1b48fc5f930800000000000000
+      internalID: 4176472398279189648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_35
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1276
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60af9bc2a6b3ddd70800000000000000
+      internalID: 9069470551797004806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_36
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1212
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f2cae7fa1394eef0800000000000000
+      internalID: -79777149348035852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_37
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1212
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37623005bd507d6e0800000000000000
+      internalID: -1812973885494974861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_38
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1148
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08505d3f1cf7596a0800000000000000
+      internalID: -6443103220887386752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_39
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1148
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33764d4545ca9cd70800000000000000
+      internalID: 9063965203260270387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_40
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1085
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c17826b9f2b56d80800000000000000
+      internalID: -8257997556141231678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_41
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1085
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46724be543230f4e0800000000000000
+      internalID: -1950003438142871708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_42
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1021
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dad3e96d71ec056f0800000000000000
+      internalID: -697831340462162515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_43
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 1021
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38239bd596d975b70800000000000000
+      internalID: 8887745465508508291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_44
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 957
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a611289b5fdd11a0800000000000000
+      internalID: -6837063074791221594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_45
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 957
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f82e5f23cc60f8240800000000000000
+      internalID: 4796059602270937743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_46
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 893
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 780bbf6e5942d2620800000000000000
+      internalID: 2750895173637222535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_47
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 893
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddaa5a34a3a220140800000000000000
+      internalID: 4684352992150137565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_48
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 830
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7161ea6a8586b7bf0800000000000000
+      internalID: -325551818091391465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_49
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 830
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b21617523f14da9b0800000000000000
+      internalID: -5067321493160894165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_50
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 766
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4c65c8845fa19d40800000000000000
+      internalID: 5589441390150249549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_51
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 766
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8dbcdc0831ba12a0800000000000000
+      internalID: -6765900635878670966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_52
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 702
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a2e7e2baa9b5be00800000000000000
+      internalID: 1059957430112740003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_53
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 702
+        width: 6
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6364988f6f2ecbdd0800000000000000
+      internalID: -2468848945346296266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_54
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 639
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c4b4eac8a6f44b60800000000000000
+      internalID: 7729574065293538499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_55
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 639
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01f7d2d42b66ff4c0800000000000000
+      internalID: -4251566607229419760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_56
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 575
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e585b7816413a120800000000000000
+      internalID: 2423803433576662503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_57
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 575
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07e7df7197d81f820800000000000000
+      internalID: 2950294782137433712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_58
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 511
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19e3b4687a756eb10800000000000000
+      internalID: 2010390660691738257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_59
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 511
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5108e7028e845680800000000000000
+      internalID: -8767225885453975204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_60
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 448
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9097c74a3c04ad760800000000000000
+      internalID: 7483364939851921673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_61
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 448
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 591d152a8185ddb70800000000000000
+      internalID: 8925386899343921557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_62
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 384
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b90c2a3d2ec5cb9d0800000000000000
+      internalID: -2757226742574563173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_63
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 384
+        width: 6
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 208f079c9bfae2990800000000000000
+      internalID: -7408791124494452734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_64
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 320
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7f72337ca7476ba0800000000000000
+      internalID: -6095824764630040705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_65
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 320
+        width: 6
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a51e1d1224549300800000000000000
+      internalID: 257923584161093028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_66
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 257
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eae7abaaf691340b0800000000000000
+      internalID: -5745720732198207826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_67
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 257
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e47327f277ecc7e0800000000000000
+      internalID: -1743764474740640535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_68
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 193
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13d3e8dd0e9bb6ab0800000000000000
+      internalID: -5013709384706015951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_69
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 193
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cb76831cf5038400800000000000000
+      internalID: 325110178318285761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_70
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 129
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 743c0424a6acb6d50800000000000000
+      internalID: 6731696625762222919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_71
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 129
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7d51a772d43a8470800000000000000
+      internalID: 8397582533740551547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_72
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 66
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33624f3107ccca9c0800000000000000
+      internalID: -3914529194348632525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_73
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 66
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df1a32e875d238550800000000000000
+      internalID: 6161818569243075069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_74
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1
+        width: 40
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb81cb5898d45a120800000000000000
+      internalID: 2424429227458435263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_75
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af786b1d4cb7650a0800000000000000
+      internalID: -6893186094381758470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_76
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aed05a89d4f4dc670800000000000000
+      internalID: 8560585661393210858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_77
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b3c60bc31c213f50800000000000000
+      internalID: 6859312170984194992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_78
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 317da3d1d673d4990800000000000000
+      internalID: -7400197670918498541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_79
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 1
+        width: 38
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90ef08bcabe664400800000000000000
+      internalID: 308055373078658569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_80
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bf80861148d1a9c0800000000000000
+      internalID: -3917612426773622863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_81
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 379b663c82f718f40800000000000000
+      internalID: 5729000014045690227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_82
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd27cfd852a1c2880800000000000000
+      internalID: -8634497636977839396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_83
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3d39e80ea99b8d20800000000000000
+      internalID: 3281885726222400826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_84
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 1
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c48aa0fc40b4b2c0800000000000000
+      internalID: -4416711490041903934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_85
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 1
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab0f5b401cc96dfc0800000000000000
+      internalID: -3470414110020734790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_86
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e98a5d111098df020800000000000000
+      internalID: 2377206816008677534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_87
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 523df7105eb0a69f0800000000000000
+      internalID: -474553732533595355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_88
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 1
+        width: 38
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86010475880f08680800000000000000
+      internalID: -8754733207238209432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_89
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dd3455eb562d58a0800000000000000
+      internalID: -6314848926372184623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_90
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ea73c6bd3cf22690800000000000000
+      internalID: -7628257476822730016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_91
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 1
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 345373791b6bf3b90800000000000000
+      internalID: -7259883200435505853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_92
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bcdcc1ef8111e530800000000000000
+      internalID: 3882403663436373173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_93
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc0e8160fe14bef00800000000000000
+      internalID: 1147083024951206095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_94
+      rect:
+        serializedVersion: 2
+        x: 1276
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e49007ca5f6587d90800000000000000
+      internalID: -7099829199389587122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_95
+      rect:
+        serializedVersion: 2
+        x: 1339
+        y: 1
+        width: 40
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 631d24dca964fa9a0800000000000000
+      internalID: -6219674929692749514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_96
+      rect:
+        serializedVersion: 2
+        x: 1403
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c46ab53685314a530800000000000000
+      internalID: 3865235650535728716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_97
+      rect:
+        serializedVersion: 2
+        x: 1467
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de7a88c4e4b8b1ee0800000000000000
+      internalID: -1289283699903780883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_98
+      rect:
+        serializedVersion: 2
+        x: 1530
+        y: 1
+        width: 39
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b7d905e0dd800870800000000000000
+      internalID: 8647067212886693811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_placement_guide_99
+      rect:
+        serializedVersion: 2
+        x: 1593
+        y: 2
+        width: 6
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5b3d6e6405bc2220800000000000000
+      internalID: 2462542126901967707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      04_placement_guide_0: -5463564279013338641
+      04_placement_guide_1: -1931062749506947281
+      04_placement_guide_10: -6425892642721311070
+      04_placement_guide_11: -7242450534131974227
+      04_placement_guide_12: 8847853471852905680
+      04_placement_guide_13: -644396349501463896
+      04_placement_guide_14: -1161094552660469785
+      04_placement_guide_15: 9160457915648500143
+      04_placement_guide_16: 5250487615554402981
+      04_placement_guide_17: 1273904684663079316
+      04_placement_guide_18: -32712743029117214
+      04_placement_guide_19: 2611764536547771007
+      04_placement_guide_2: -1696792975712385407
+      04_placement_guide_20: -6991359155912240696
+      04_placement_guide_21: 2647259718622881420
+      04_placement_guide_22: -3524481521390745911
+      04_placement_guide_23: -8001715207361807614
+      04_placement_guide_24: 8524394829398871828
+      04_placement_guide_25: 3093824607268794024
+      04_placement_guide_26: 7312851640866058280
+      04_placement_guide_27: -7435668535634748193
+      04_placement_guide_28: -3721320896919758385
+      04_placement_guide_29: -5464395914482809618
+      04_placement_guide_3: -3853055155245882803
+      04_placement_guide_30: 3476956828883174394
+      04_placement_guide_31: 8564819478269154689
+      04_placement_guide_32: 8878309756978430825
+      04_placement_guide_33: -5909774748722044452
+      04_placement_guide_34: 4176472398279189648
+      04_placement_guide_35: 9069470551797004806
+      04_placement_guide_36: -79777149348035852
+      04_placement_guide_37: -1812973885494974861
+      04_placement_guide_38: -6443103220887386752
+      04_placement_guide_39: 9063965203260270387
+      04_placement_guide_4: -3873286881937416569
+      04_placement_guide_40: -8257997556141231678
+      04_placement_guide_41: -1950003438142871708
+      04_placement_guide_42: -697831340462162515
+      04_placement_guide_43: 8887745465508508291
+      04_placement_guide_44: -6837063074791221594
+      04_placement_guide_45: 4796059602270937743
+      04_placement_guide_46: 2750895173637222535
+      04_placement_guide_47: 4684352992150137565
+      04_placement_guide_48: -325551818091391465
+      04_placement_guide_49: -5067321493160894165
+      04_placement_guide_5: -5414886279314729896
+      04_placement_guide_50: 5589441390150249549
+      04_placement_guide_51: -6765900635878670966
+      04_placement_guide_52: 1059957430112740003
+      04_placement_guide_53: -2468848945346296266
+      04_placement_guide_54: 7729574065293538499
+      04_placement_guide_55: -4251566607229419760
+      04_placement_guide_56: 2423803433576662503
+      04_placement_guide_57: 2950294782137433712
+      04_placement_guide_58: 2010390660691738257
+      04_placement_guide_59: -8767225885453975204
+      04_placement_guide_6: 8231622978119190467
+      04_placement_guide_60: 7483364939851921673
+      04_placement_guide_61: 8925386899343921557
+      04_placement_guide_62: -2757226742574563173
+      04_placement_guide_63: -7408791124494452734
+      04_placement_guide_64: -6095824764630040705
+      04_placement_guide_65: 257923584161093028
+      04_placement_guide_66: -5745720732198207826
+      04_placement_guide_67: -1743764474740640535
+      04_placement_guide_68: -5013709384706015951
+      04_placement_guide_69: 325110178318285761
+      04_placement_guide_7: -1346262456765370665
+      04_placement_guide_70: 6731696625762222919
+      04_placement_guide_71: 8397582533740551547
+      04_placement_guide_72: -3914529194348632525
+      04_placement_guide_73: 6161818569243075069
+      04_placement_guide_74: 2424429227458435263
+      04_placement_guide_75: -6893186094381758470
+      04_placement_guide_76: 8560585661393210858
+      04_placement_guide_77: 6859312170984194992
+      04_placement_guide_78: -7400197670918498541
+      04_placement_guide_79: 308055373078658569
+      04_placement_guide_8: 6389445897405737270
+      04_placement_guide_80: -3917612426773622863
+      04_placement_guide_81: 5729000014045690227
+      04_placement_guide_82: -8634497636977839396
+      04_placement_guide_83: 3281885726222400826
+      04_placement_guide_84: -4416711490041903934
+      04_placement_guide_85: -3470414110020734790
+      04_placement_guide_86: 2377206816008677534
+      04_placement_guide_87: -474553732533595355
+      04_placement_guide_88: -8754733207238209432
+      04_placement_guide_89: -6314848926372184623
+      04_placement_guide_9: 2613937905787597853
+      04_placement_guide_90: -7628257476822730016
+      04_placement_guide_91: -7259883200435505853
+      04_placement_guide_92: 3882403663436373173
+      04_placement_guide_93: 1147083024951206095
+      04_placement_guide_94: -7099829199389587122
+      04_placement_guide_95: -6219674929692749514
+      04_placement_guide_96: 3865235650535728716
+      04_placement_guide_97: -1289283699903780883
+      04_placement_guide_98: 8647067212886693811
+      04_placement_guide_99: 2462542126901967707
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

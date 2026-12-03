@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: GrasslandMapDefinition
   m_EditorClassIdentifier: Assembly-CSharp::YutArena.InGame.MapDefinition
   mapType: 1
-  backgroundPrefab: {fileID: 7916582679720015828, guid: 3be5ec62a0ce9504487e7c6b7f9fb255, type: 3}
-  startTilePrefab: {fileID: 7522244609242897797, guid: f7996d340a6218f42a080d87bc3bbdda, type: 3}
-  outerTilePrefab: {fileID: 7771184377673192344, guid: 9ed98a180851ea941b5773763fdfd9c1, type: 3}
-  innerTilePrefab: {fileID: 4392859531216760846, guid: 41c66f9b6346cea44a77314b5c7a9614, type: 3}
-  corner01TilePrefab: {fileID: 0}
-  corner02TilePrefab: {fileID: 0}
-  corner03TilePrefab: {fileID: 0}
-  centerTilePrefab: {fileID: 0}
+  backgroundPrefab: {fileID: 3675715882641355725, guid: 5ddf188db74e3ff47bfcacdd6354ce82, type: 3}
+  startTilePrefab: {fileID: 66867705870265329, guid: 8e42ee25e620a7c4b9aa5b939b6ac001, type: 3}
+  outerTilePrefab: {fileID: 3255061873688501425, guid: 5ae82b3249cc36b4aac1a0ccb1f97c24, type: 3}
+  innerTilePrefab: {fileID: 3255061873688501425, guid: 5ae82b3249cc36b4aac1a0ccb1f97c24, type: 3}
+  corner01TilePrefab: {fileID: 66867705870265329, guid: 8e42ee25e620a7c4b9aa5b939b6ac001, type: 3}
+  corner02TilePrefab: {fileID: 66867705870265329, guid: 8e42ee25e620a7c4b9aa5b939b6ac001, type: 3}
+  corner03TilePrefab: {fileID: 66867705870265329, guid: 8e42ee25e620a7c4b9aa5b939b6ac001, type: 3}
+  centerTilePrefab: {fileID: 2335473094576770952, guid: 97fecd0441dd76944afb28f9dd6833d1, type: 3}
   specialTiles:
   - tileId: 6
     tileEvent: {fileID: 0}
