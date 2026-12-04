@@ -871,6 +871,31 @@ namespace YutArena.Managers
             StopTurnTimer();
             SetPhase(TurnPhase.GameEnd);
         }
+
+        // ===================================================================
+        // 이스케이프 타이브레이커 던지기 (TestWinConditionManager가 부름)
+        // 버그 수정: 타이브레이커가 시작되면 단계가 GameEnd라서 던지기 버튼·키보드(둘 다 WaitThrow에서만 켜짐)가
+        // 꺼진 채로 아무도 못 던지고 게임이 멈췄음.
+        // -> 게임 끝 표시(isGameEnded)는 그대로 둬서 말 이동·스킬·다음 턴은 막고,
+        //    던질 사람으로 차례만 바꿔서 [던지기 대기]로 둠. 던지기 버튼은 RequestThrow 맨 앞에서 타이브레이커로 감.
+        // (OnTurnStarted는 안 부름: SP +1, 쿨타임 감소 같은 턴 시작 처리가 돌면 안 돼서)
+        // ===================================================================
+        public void BeginTieBreakerThrow(PlayerSlot person)
+        {
+            if (CurrentTurn == null || person == PlayerSlot.None) return;
+            CurrentPerson = person;
+            CurrentTurn.currentPlayer = MatchCompositionRule.GetControlledCharacter(settings, person); // 2인 1조면 팀 캐릭터
+            CurrentTurn.currentTeam = MatchCompositionRule.GetTeamSlot(settings, CurrentTurn.currentPlayer);
+            SetPhase(TurnPhase.WaitThrow);
+        }
+
+        // 타이브레이커로 던진 결과를 평소처럼 [던진 결과 저장] 단계로 한 번 알림 -> 윷 던지는 연출·소리가 그대로 나옴
+        public void ShowTieBreakerThrow(YutResult result)
+        {
+            if (CurrentTurn == null) return;
+            CurrentTurn.lastYutResult = result;
+            SetPhase(TurnPhase.SaveThrowResult);
+        }
         // ===================================================================
         //  (캐릭터/스킬) : 스킬 효과로 재던지기를 부여했을 때 호출할 함수
         // (예: 기본형 [한번더] 스킬 사용 시 캐릭터 코드가 이 함수를 부름)

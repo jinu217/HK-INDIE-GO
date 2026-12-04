@@ -393,11 +393,15 @@ namespace YutArena.Managers
             OnPieceMoveResolved(turnManager.CurrentTurn.currentPlayer, turnManager.CurrentTurn.currentTeam, true, 1);
         }
 
-        // 테스트용: 20라운드를 안 기다리고 바로 제한 턴 종료 처리 (HP 동시 감소 -> 1등 or 서든데스)
-        [ContextMenu("테스트: 킬 더 킹 제한 턴 종료")]
+        // 테스트용: 제한 턴까지 안 기다리고 바로 제한 턴 종료 처리
+        // 킬 더 킹: HP 동시 감소 -> 1등 or 서든데스 / 이스케이프: 점수 -> 참먹이 거리 -> 동점이면 타이브레이커
+        // (이스케이프는 시작하자마자 누르면 전원 0점·판 위 말 없음이라 바로 타이브레이커로 감)
+        [ContextMenu("테스트: 제한 턴 종료 (킬 더 킹·이스케이프)")]
         public void TestKillTheKingTurnLimit()
         {
-            if (settings == null || settings.gameMode != GameMode.KillTheKing) return;
+            if (settings == null ||
+                (settings.gameMode != GameMode.KillTheKing && settings.gameMode != GameMode.Escape)) return;
+            if (turnManager.CurrentTurn == null || turnManager.CurrentTurn.isGameEnded) return; // 이미 끝났으면 무시
             HandleTimeLimitReached();
         }
 
@@ -597,6 +601,9 @@ namespace YutArena.Managers
             QaDebugLog.Event("[타이브레이커] " + rank + "등 결정전 시작! 대상 팀: " + string.Join(", ", tiedTeams) +
                 " / 던져야 할 사람: " + string.Join(", ", tieBreakerPendingPlayers));
             OnTieBreakerRoundStarted?.Invoke(new List<TeamSlot>(tiedTeams), new List<PlayerSlot>(tieBreakerPendingPlayers));
+            // 첫 번째로 던질 사람 차례로 바꾸고 [던지기 대기] -> 던지기 버튼이 다시 켜짐
+            if (tieBreakerPendingPlayers.Count > 0)
+                turnManager.BeginTieBreakerThrow(tieBreakerPendingPlayers[0]);
         }
 
         // 테스트용: 인스펙터 우클릭으로, 지금 타이브레이커에서 "아직 안 던진 사람 중 첫 번째"를 대신 던지게 함
@@ -635,9 +642,33 @@ namespace YutArena.Managers
             QaDebugLog.Event("[타이브레이커] " + player + " 던짐 → " + result +
                 " (남은 사람: " + tieBreakerPendingPlayers.Count + "명)");
             OnTieBreakerThrown?.Invoke(player, result);
+            turnManager.ShowTieBreakerThrow(result); // 평소처럼 윷 던지는 연출·소리
 
-            if (tieBreakerPendingPlayers.Count > 0) return; // 아직 다른 사람이 안 던졌으면 여기서 대기
+            if (tieBreakerPendingPlayers.Count > 0) // 아직 다른 사람이 안 던졌으면 다음 사람 차례로 넘기고 대기
+            {
+                turnManager.BeginTieBreakerThrow(tieBreakerPendingPlayers[0]);
+                return;
+            }
 
+            // 전원 다 던짐: 마지막 윷이 떨어지는 걸 보여준 뒤 합산 (바로 하면 연출 도중에 결과 화면이 뜸)
+            StartCoroutine(FinishTieBreakerRoundAfterLanding());
+        }
+
+        // 타이브레이커 마지막 윷이 착지할 때까지 기다림 (연출이 없거나 멈춰도 게임이 안 멈추게 최대 10초)
+        private YutArena.Test.YutThrowManager yutThrowView;
+        private const float TieBreakerLandingTimeoutSeconds = 10f;
+        private System.Collections.IEnumerator FinishTieBreakerRoundAfterLanding()
+        {
+            if (yutThrowView == null) yutThrowView = FindFirstObjectByType<YutArena.Test.YutThrowManager>();
+            float giveUpAt = Time.time + TieBreakerLandingTimeoutSeconds;
+            while (yutThrowView != null && yutThrowView.IsThrowing && Time.time < giveUpAt)
+                yield return null;
+            FinishTieBreakerRound();
+        }
+
+        // 타이브레이커 한 라운드를 전원 다 던졌을 때: 팀별 합산 -> 순위 확정 or 재던지기
+        private void FinishTieBreakerRound()
+        {
             // 전원 다 던졌으니 팀별로 합산해서 비교
             var sumByTeam = new Dictionary<TeamSlot, int>();
             foreach (var team in tieBreakerTeams)
