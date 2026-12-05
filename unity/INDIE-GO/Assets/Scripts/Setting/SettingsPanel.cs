@@ -298,6 +298,8 @@ namespace YutArena.UI
         }
         private void BindControls()
         {
+            body.GetComponent<ControlsDeviceTabs>().Bind(activeView.Control<UnityEngine.UI.Button>("RestoreDefaults"),
+                CloseModal, theme.selectedTextColor, theme.textColor);
             for (int i = 0; i < SettingsBindings.Labels.Length; i++)
             {
                 int index = i; var button = Control<UnityEngine.UI.Button>("Binding" + i);
@@ -322,6 +324,7 @@ namespace YutArena.UI
 
         public void ConfirmDefaults()
         {
+            if (currentTab == SettingsTab.Controls && body.GetComponent<ControlsDeviceTabs>().IsController) return;
             Dialog("현재 탭을 기본값으로 되돌릴까요?", "다른 탭의 변경값은 유지됩니다.",
                 new[] { "취소", "되돌리기" }, new Action[] { CloseModal, () => { draft.ResetTab(currentTab); CloseModal(); SelectTab(currentTab); } }, CloseModal);
         }
