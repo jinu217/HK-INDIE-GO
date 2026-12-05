@@ -258,6 +258,8 @@ namespace YutArena.UI
                 // 2인 1조: 팀 대표(팀에서 번호가 가장 작은 사람) 번호가 낮은 팀이 왼쪽 패널(1)에 온다.
                 // 배지에는 그 팀 사람 번호 두 개를 함께 표시하고, 패널 3·4는 숨긴다.
                 int characterId = CharacterIdForPanel(settings, i);
+                // 2인 1조에서만 팀 패널을 세로 가운데(y = 0)로 옮긴다
+                panel.SetSharedTeamPosition(sharedTeam && i < 2);
                 if (sharedTeam && i >= 2)
                 {
                     panel.HideTeammateBadge();

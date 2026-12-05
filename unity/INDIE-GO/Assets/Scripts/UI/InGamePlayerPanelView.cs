@@ -79,6 +79,28 @@ namespace YutArena.UI
             SetBadgeNumber(teammateBadge, secondPerson);
         }
 
+        //============== 2인 1조: 팀 패널 세로 위치 ==============
+        private bool capturedPanelPosition;
+        private Vector2 originalPanelPosition;
+
+        /// <summary>
+        /// 2인 1조 팀 패널은 세로 위치(y)를 0(화면 세로 가운데)으로 옮긴다.
+        /// 다른 모드에서는 씬에 배치한 원래 위치로 되돌린다.
+        /// </summary>
+        public void SetSharedTeamPosition(bool sharedTeam)
+        {
+            var rt = transform as RectTransform;
+            if (rt == null) return;
+            if (!capturedPanelPosition)
+            {
+                originalPanelPosition = rt.anchoredPosition;
+                capturedPanelPosition = true;
+            }
+            rt.anchoredPosition = sharedTeam
+                ? new Vector2(originalPanelPosition.x, 0f)
+                : originalPanelPosition;
+        }
+
         /// <summary>개인전·2대2처럼 사람마다 패널을 쓰는 경우 팀원 배지를 숨긴다.</summary>
         public void HideTeammateBadge()
         {
