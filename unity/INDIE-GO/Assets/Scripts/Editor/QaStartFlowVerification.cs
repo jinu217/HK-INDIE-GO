@@ -88,7 +88,9 @@ internal static class QaStartFlowVerification
         foreach (var player in players.ActivePlayers)
         {
             string section = sections.FirstOrDefault(s => s.StartsWith("[P" + player.PlayerId + "]", StringComparison.Ordinal)) ?? "";
-            characters &= CharacterSelectionResult.TryGetCharacterData(player.PlayerId - 1, out var chosen) && chosen == player.SelectedCharacter;
+            // 2인 1조 팀 캐릭터는 그 팀 대표의 선택을 쓴다 (MatchCompositionRule.GetCharacterSelectionPerson)
+            int selectionIndex = (int)MatchCompositionRule.GetCharacterSelectionPerson(settings, (PlayerSlot)player.PlayerId) - 1;
+            characters &= CharacterSelectionResult.TryGetCharacterData(selectionIndex, out var chosen) && chosen == player.SelectedCharacter;
             headers &= section.Contains(player.SelectedCharacter != null ? player.SelectedCharacter.char_Name : "미등록") &&
                 section.Contains($"SP={CharacterSkillRegistry.GetSkillPoints(player.PlayerId)}/{CharacterSkillRegistry.GetMaxSkillPoints(player.PlayerId)}");
             int board = 0;

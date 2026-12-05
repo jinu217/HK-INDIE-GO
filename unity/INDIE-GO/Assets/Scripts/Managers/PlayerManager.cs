@@ -38,10 +38,16 @@ public sealed class PlayerManager : MonoBehaviour
         if (settings == null)
             throw new ArgumentNullException(nameof(settings));
 
-        SetupPlayers(settings.playerCount, settings.pieceCountPerPlayer, playerNames);
+        // 2인 1조: 팀 캐릭터(1번=빨강, 2번=파랑)가 팀원 두 명 몫의 말을 함께 쓴다.
+        // 시작 말 개수 4 → 팀마다 8개. 사람 3·4번 슬롯은 조작되지 않는 자리라 기존 개수 그대로 둔다.
+        bool sharedTeam = MatchCompositionRule.UsesSharedTeamCharacter(settings);
+        SetupPlayers(settings.playerCount, settings.pieceCountPerPlayer, playerNames,
+            sharedTeam ? MatchCompositionRule.GetCharacterCount(settings) : 0,
+            settings.pieceCountPerPlayer * 2, settings);
     }
 
-    private void SetupPlayers(int playerCount, int pieceCountPerPlayer, IReadOnlyList<string> playerNames)
+    private void SetupPlayers(int playerCount, int pieceCountPerPlayer, IReadOnlyList<string> playerNames,
+        int sharedCharacterCount = 0, int sharedCharacterPieceCount = 0, GameStartSettings settings = null)
     {
         ValidateSetupRequest(playerCount, pieceCountPerPlayer, playerNames);
         activePlayers.Clear();
@@ -60,8 +66,13 @@ public sealed class PlayerManager : MonoBehaviour
             PlayerController player = playerSlots[playerIndex];
 
             player.gameObject.SetActive(true);
-            player.Initialize(playerId, playerName, pieceCountPerPlayer);
-            ApplySelectedCharacter(player, playerIndex);
+            int pieceCount = playerIndex < sharedCharacterCount ? sharedCharacterPieceCount : pieceCountPerPlayer;
+            player.Initialize(playerId, playerName, pieceCount);
+            // 2인 1조는 팀 캐릭터가 그 팀 대표(번호가 가장 작은 팀원)의 선택을 쓴다. 그 외에는 자기 선택.
+            int selectionIndex = settings != null
+                ? (int)MatchCompositionRule.GetCharacterSelectionPerson(settings, (PlayerSlot)playerId) - 1
+                : playerIndex;
+            ApplySelectedCharacter(player, selectionIndex);
             activePlayers.Add(player);
         }
     }
