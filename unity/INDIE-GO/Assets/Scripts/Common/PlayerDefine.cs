@@ -230,6 +230,26 @@ namespace YutArena.Common
             };
         }
 
+        // 이 캐릭터의 모습(선택한 캐릭터)을 정한 사람.
+        // 2인 1조: 캐릭터 1번(빨강)·2번(파랑)은 그 팀에서 번호가 가장 작은 사람(캐릭터 선택의 대표)의 선택을 쓴다.
+        //          팀 배정이 1·3 / 2·4가 아니어도(예: 1·2 / 3·4) 팀 색에 맞는 캐릭터가 나온다.
+        // 그 외: 사람 번호 = 캐릭터 번호
+        public static PlayerSlot GetCharacterSelectionPerson(GameStartSettings settings, PlayerSlot character)
+        {
+            if (!UsesSharedTeamCharacter(settings)) return character;
+            TeamSlot team = character switch
+            {
+                PlayerSlot.Player1 => TeamSlot.TeamA,
+                PlayerSlot.Player2 => TeamSlot.TeamB,
+                _ => TeamSlot.None
+            };
+            if (team == TeamSlot.None) return character; // 사람 3·4번 자리(조작되지 않음)는 그대로
+            for (int person = 1; person <= settings.playerCount; person++)
+                if (GetPersonTeamSlot(settings, (PlayerSlot)person) == team)
+                    return (PlayerSlot)person;
+            return character;
+        }
+
         // 게임 속 캐릭터(말 주인) 수. 2인 1조는 2, 그 외는 사람 수와 같다. (말 생성할 때 사용)
         public static int GetCharacterCount(GameStartSettings settings)
         {

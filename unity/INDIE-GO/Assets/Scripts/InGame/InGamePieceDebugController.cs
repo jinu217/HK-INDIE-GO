@@ -285,7 +285,12 @@ namespace YutArena.InGame
                 RefreshPiecePositions();
                 return;
             }
-            int playerIndex = (int)turnManager.CurrentTurn.currentPlayer - 1;
+            // 입력 장치는 "차례인 사람" 기준으로 고른다.
+            // (2인 1조는 currentPlayer가 팀 캐릭터 번호라, 그대로 쓰면 3P 차례에 1P 패드가 던지게 된다)
+            PlayerSlot turnPerson = turnManager.CurrentPerson != PlayerSlot.None
+                ? turnManager.CurrentPerson
+                : turnManager.CurrentTurn.currentPlayer;
+            int playerIndex = (int)turnPerson - 1;
             bool keyboardTurn = LocalSelectionInput.UsesKeyboard(playerIndex);
             Gamepad turnPad = LocalSelectionInput.GetInputGamepad(playerIndex);
             if (((keyboardTurn && GameInput.Pressed(GameAction.Throw)) ||

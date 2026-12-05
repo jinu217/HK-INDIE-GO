@@ -248,13 +248,33 @@ namespace YutArena.UI
             if (playerPanels == null) return;
 
             GameStartSettings settings = GetSettings();
-            int activeCount = playerManager != null ? playerManager.ActivePlayers.Count : 0;
+            bool sharedTeam = MatchCompositionRule.UsesSharedTeamCharacter(settings);
+            int activeCount = VisiblePanelCount(settings);
             for (int i = 0; i < playerPanels.Length; i++)
             {
                 InGamePlayerPanelView panel = playerPanels[i];
                 if (panel == null) continue;
 
-                panel.RefreshTeamNumberImage(settings, i + 1);
+                // 2인 1조: 팀 대표(팀에서 번호가 가장 작은 사람) 번호가 낮은 팀이 왼쪽 패널(1)에 온다.
+                // 배지에는 그 팀 사람 번호 두 개를 함께 표시하고, 패널 3·4는 숨긴다.
+                int characterId = CharacterIdForPanel(settings, i);
+                if (sharedTeam && i >= 2)
+                {
+                    panel.HideTeammateBadge();
+                }
+                else if (sharedTeam)
+                {
+                    List<int> persons = GetTeamPersons(settings,
+                        characterId == (int)PlayerSlot.Player1 ? TeamSlot.TeamA : TeamSlot.TeamB);
+                    panel.SetTeamBadges(settings,
+                        persons.Count > 0 ? persons[0] : i + 1,
+                        persons.Count > 1 ? persons[1] : 0);
+                }
+                else
+                {
+                    panel.RefreshTeamNumberImage(settings, i + 1);
+                    panel.HideTeammateBadge();
+                }
                 bool isActive = i < activeCount;
                 if (!isActive)
                 {
@@ -262,7 +282,7 @@ namespace YutArena.UI
                     continue;
                 }
 
-                PlayerController player = playerManager.ActivePlayers[i];
+                PlayerController player = playerManager.ActivePlayers[characterId - 1];
                 panel.Refresh(player, settings, GetEscapeScore(settings, player));
             }
 
@@ -278,14 +298,57 @@ namespace YutArena.UI
             if (playerPanels == null || playerManager == null) return;
 
             GameStartSettings settings = GetSettings();
-            int count = Mathf.Min(playerPanels.Length, playerManager.ActivePlayers.Count);
+            int count = Mathf.Min(playerPanels.Length, VisiblePanelCount(settings));
             for (int i = 0; i < count; i++)
             {
                 InGamePlayerPanelView panel = playerPanels[i];
                 if (panel == null) continue;
-                PlayerController player = playerManager.ActivePlayers[i];
+                PlayerController player = playerManager.ActivePlayers[CharacterIdForPanel(settings, i) - 1];
                 panel.RefreshVictoryCondition(player, settings, GetEscapeScore(settings, player));
             }
+        }
+
+        // 패널(0부터, 왼쪽부터)에 표시할 캐릭터 번호(1부터).
+        // 2인 1조: 두 팀 대표의 사람 번호를 비교해 낮은 쪽 팀 캐릭터가 왼쪽(패널 0)에 온다.
+        //          예) 빨강 2·3 / 파랑 1·4 → 왼쪽 = 파랑 팀(대표 1P), 오른쪽 = 빨강 팀(대표 2P)
+        // 그 외: 패널 번호 = 사람 번호 = 캐릭터 번호
+        private static int CharacterIdForPanel(GameStartSettings settings, int panelIndex)
+        {
+            if (!MatchCompositionRule.UsesSharedTeamCharacter(settings) || panelIndex > 1)
+                return panelIndex + 1;
+            int redLeader = (int)MatchCompositionRule.GetCharacterSelectionPerson(settings, PlayerSlot.Player1);
+            int blueLeader = (int)MatchCompositionRule.GetCharacterSelectionPerson(settings, PlayerSlot.Player2);
+            bool blueFirst = blueLeader < redLeader;
+            int red = (int)PlayerSlot.Player1, blue = (int)PlayerSlot.Player2;
+            return panelIndex == 0 ? (blueFirst ? blue : red) : (blueFirst ? red : blue);
+        }
+
+        private int PanelIndexForCharacter(int characterId)
+        {
+            GameStartSettings settings = GetSettings();
+            for (int i = 0; i < playerPanels.Length; i++)
+                if (CharacterIdForPanel(settings, i) == characterId) return i;
+            return -1;
+        }
+
+        // 표시할 패널 수. 2인 1조는 팀 캐릭터 2개만, 그 외에는 참가한 사람 수만큼.
+        private int VisiblePanelCount(GameStartSettings settings)
+        {
+            int activeCount = playerManager != null ? playerManager.ActivePlayers.Count : 0;
+            return MatchCompositionRule.UsesSharedTeamCharacter(settings)
+                ? Mathf.Min(activeCount, MatchCompositionRule.GetCharacterCount(settings))
+                : activeCount;
+        }
+
+        // 팀에 속한 사람 번호(1P~4P)를 작은 번호부터 반환한다.
+        private static List<int> GetTeamPersons(GameStartSettings settings, TeamSlot team)
+        {
+            var persons = new List<int>();
+            int count = settings != null ? settings.playerCount : 0;
+            for (int person = 1; person <= count; person++)
+                if (MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)person) == team)
+                    persons.Add(person);
+            return persons;
         }
 
         private int GetEscapeScore(GameStartSettings settings, PlayerController player)
@@ -312,7 +375,7 @@ namespace YutArena.UI
 
         private void SetPlayerTurnState(int playerId, bool isCurrentTurn)
         {
-            int panelIndex = playerId - 1;
+            int panelIndex = PanelIndexForCharacter(playerId);
             if (panelIndex < 0 || panelIndex >= playerPanels.Length) return;
 
             InGamePlayerPanelView panel = playerPanels[panelIndex];

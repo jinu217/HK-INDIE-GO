@@ -34,6 +34,63 @@ namespace YutArena.UI
             playerNumberImage.sprite = sprite != null ? sprite : originalNumberSprite;
         }
 
+        //============== 2인 1조: 팀 패널 번호 배지 ==============
+        [Tooltip("2인 1조에서 팀원 번호 배지를 첫 배지 오른쪽에 둘 간격(배지 중심 사이 거리)")]
+        [SerializeField] private float teammateBadgeSpacing = 46f;
+        private RectTransform teammateBadge;
+        private Image teammateBadgeImage;
+
+        // 번호 배지 묶음(이미지+숫자). 이미지의 부모가 패널 자신이면 이미지 자체를 묶음으로 본다.
+        private RectTransform NumberBadgeRoot => playerNumberImage == null ? null
+            : playerNumberImage.transform.parent != null && playerNumberImage.transform.parent != transform
+                ? playerNumberImage.transform.parent as RectTransform
+                : playerNumberImage.rectTransform;
+
+        /// <summary>
+        /// 2인 1조 팀 패널: 첫 배지에 팀 대표 번호, 바로 오른쪽 배지에 팀원 번호를 표시한다.
+        /// secondPerson이 0이면 팀원 배지를 숨긴다.
+        /// </summary>
+        public void SetTeamBadges(GameStartSettings settings, int firstPerson, int secondPerson)
+        {
+            RefreshTeamNumberImage(settings, firstPerson);
+            RectTransform root = NumberBadgeRoot;
+            if (root == null) return;
+            SetBadgeNumber(root, firstPerson);
+
+            if (secondPerson <= 0)
+            {
+                HideTeammateBadge();
+                return;
+            }
+
+            if (teammateBadge == null)
+            {
+                teammateBadge = Instantiate(root, root.parent, false);
+                teammateBadge.name = root.name + "_Teammate";
+                teammateBadge.anchoredPosition = root.anchoredPosition + new Vector2(teammateBadgeSpacing, 0f);
+                teammateBadge.SetSiblingIndex(root.GetSiblingIndex() + 1);
+                teammateBadgeImage = root == playerNumberImage.rectTransform
+                    ? teammateBadge.GetComponent<Image>()
+                    : teammateBadge.Find(playerNumberImage.name)?.GetComponent<Image>();
+            }
+
+            teammateBadge.gameObject.SetActive(true);
+            if (teammateBadgeImage != null) teammateBadgeImage.sprite = playerNumberImage.sprite;
+            SetBadgeNumber(teammateBadge, secondPerson);
+        }
+
+        /// <summary>개인전·2대2처럼 사람마다 패널을 쓰는 경우 팀원 배지를 숨긴다.</summary>
+        public void HideTeammateBadge()
+        {
+            if (teammateBadge != null) teammateBadge.gameObject.SetActive(false);
+        }
+
+        private static void SetBadgeNumber(RectTransform badge, int personNumber)
+        {
+            TMP_Text number = badge.GetComponentInChildren<TMP_Text>(true);
+            if (number != null) number.text = personNumber.ToString();
+        }
+
         [Tooltip("선택한 캐릭터 이미지")]
         [SerializeField] private Image characterImage;
         [Tooltip("선택한 캐릭터 이름")]
@@ -194,6 +251,42 @@ namespace YutArena.UI
                 image.raycastTarget = false;
                 image.color = Color.white;
                 image.gameObject.SetActive(true);
+            }
+            LayoutAvailablePieces();
+        }
+
+        // 한 줄에 다 들어가면 기존 HorizontalLayoutGroup 배치를 그대로 쓰고,
+        // 넘치면(2인 1조 팀 말 8개 등) 줄 수를 늘려 각 줄 개수를 고르게 나눈다. (8개 → 4개씩 2줄)
+        private void LayoutAvailablePieces()
+        {
+            var container = availablePieceImageTemplate.transform.parent as RectTransform;
+            if (container == null) return;
+            var row = container.GetComponent<HorizontalLayoutGroup>();
+            RectTransform template = availablePieceImageTemplate.rectTransform;
+            float spacing = row != null ? row.spacing : 3f;
+            Vector2 cell = template.sizeDelta;
+            int maxPerRow = Mathf.Max(1, Mathf.FloorToInt((container.rect.width + spacing) / (cell.x + spacing)));
+            int count = availablePieceImages.Count;
+
+            if (count <= maxPerRow)
+            {
+                if (row != null) row.enabled = true;
+                return;
+            }
+
+            if (row != null) row.enabled = false;
+            int rows = Mathf.CeilToInt(count / (float)maxPerRow);
+            int perRow = Mathf.CeilToInt(count / (float)rows);
+            for (int i = 0; i < count; i++)
+            {
+                Image image = availablePieceImages[i];
+                if (image == null) continue;
+                RectTransform rt = image.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+                rt.pivot = new Vector2(0f, 0.5f);
+                rt.anchoredPosition = new Vector2(
+                    (i % perRow) * (cell.x + spacing),
+                    -cell.y * 0.5f - (i / perRow) * (cell.y + spacing));
             }
         }
 
