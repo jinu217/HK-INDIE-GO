@@ -8198,10 +8198,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 541613672}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 23.35, y: 0}
+  m_SizeDelta: {x: -66.7, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &700786334
 MonoBehaviour:
@@ -8223,7 +8223,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD300\uC8042"
+  m_text: "2\uB3002"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
   m_sharedMaterial: {fileID: -8777356449263334853, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
@@ -8257,7 +8257,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -8783,10 +8783,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1665932426}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 21.95, y: 0}
+  m_SizeDelta: {x: -63.9, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &729520713
 MonoBehaviour:
@@ -8842,7 +8842,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -10269,10 +10269,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 454491341}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 21.95, y: 0}
+  m_SizeDelta: {x: -63.9, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &870028412
 MonoBehaviour:
@@ -10328,7 +10328,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -11314,10 +11314,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1636800086}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 21.95, y: 0}
+  m_SizeDelta: {x: -63.9, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1127884343
 MonoBehaviour:
@@ -11339,7 +11339,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD300\uC8041"
+  m_text: "2\uC7781\uC870"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
   m_sharedMaterial: {fileID: -8777356449263334853, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
@@ -11373,7 +11373,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -12534,10 +12534,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 155270784}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 21.95, y: 0}
+  m_SizeDelta: {x: -63.9, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1278242127
 MonoBehaviour:
@@ -12559,7 +12559,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD300\uC8041"
+  m_text: "2\uC7781\uC870"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
   m_sharedMaterial: {fileID: -8777356449263334853, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
@@ -12593,7 +12593,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -15083,10 +15083,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 199317794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 23.35, y: 0}
+  m_SizeDelta: {x: -66.7, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1545520842
 MonoBehaviour:
@@ -15108,7 +15108,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD300\uC8042"
+  m_text: "2\uB3002"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
   m_sharedMaterial: {fileID: -8777356449263334853, guid: 20f3c23145a75e54e93ad0a2ca6cddbc, type: 2}
@@ -15142,7 +15142,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -15567,10 +15567,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 912527467}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 23.35, y: 0}
+  m_SizeDelta: {x: -66.7, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1578025478
 MonoBehaviour:
@@ -15626,7 +15626,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -17637,10 +17637,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1381322483}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 95, y: 47.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 23.35, y: 0}
+  m_SizeDelta: {x: -66.7, y: 47.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1991941579
 MonoBehaviour:
@@ -17696,7 +17696,7 @@ MonoBehaviour:
   m_fontSizeMin: 17.099998
   m_fontSizeMax: 68.399994
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
