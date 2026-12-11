@@ -1,0 +1,208 @@
+{
+  "tested_with": "Blender 5.3 native OBJ import; Unity Editor execution not tested",
+  "imports": [
+    {
+      "file": "Tile_Normal.obj",
+      "groups": 1,
+      "triangles": 440,
+      "degenerate_triangles": 0,
+      "bounds_blender_xyz": [
+        [
+          -0.5626739859580994,
+          0.5626739859580994
+        ],
+        [
+          -0.5626739859580994,
+          0.5626739859580994
+        ],
+        [
+          -4.122185615074159e-08,
+          0.10800004005432129
+        ]
+      ],
+      "textures": [
+        "meadow_ivory_albedo.png"
+      ]
+    },
+    {
+      "file": "Tile_Corner.obj",
+      "groups": 1,
+      "triangles": 79380,
+      "degenerate_triangles": 0,
+      "bounds_blender_xyz": [
+        [
+          -0.8100000023841858,
+          0.8100000023841858
+        ],
+        [
+          -0.8100000023841858,
+          0.8100000023841858
+        ],
+        [
+          -5.962446891771833e-08,
+          0.21399997174739838
+        ]
+      ],
+      "textures": [
+        "meadow_ivory_albedo.png",
+        "meadow_moss_albedo.png"
+      ]
+    },
+    {
+      "file": "Tile_Center.obj",
+      "groups": 1,
+      "triangles": 54784,
+      "degenerate_triangles": 0,
+      "bounds_blender_xyz": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -9.248493171298833e-08,
+          0.23000003397464752
+        ]
+      ],
+      "textures": [
+        "meadow_honeygold_albedo.png"
+      ]
+    },
+    {
+      "file": "Board_Layout_NoGuides.obj",
+      "groups": 29,
+      "triangles": 382864,
+      "degenerate_triangles": 0,
+      "bounds_blender_xyz": [
+        [
+          -4.659999847412109,
+          4.659999847412109
+        ],
+        [
+          -4.659999847412109,
+          4.659999847412109
+        ],
+        [
+          0.007999650202691555,
+          0.2380000352859497
+        ]
+      ],
+      "textures": [
+        "meadow_honeygold_albedo.png",
+        "meadow_ivory_albedo.png",
+        "meadow_moss_albedo.png"
+      ]
+    },
+    {
+      "file": "Board_Placement_Guide.obj",
+      "groups": 1,
+      "triangles": 26992,
+      "degenerate_triangles": 0,
+      "bounds_blender_xyz": [
+        [
+          -5.00600004196167,
+          5.00600004196167
+        ],
+        [
+          -5.00600004196167,
+          5.00600004196167
+        ],
+        [
+          -0.0018082908354699612,
+          0.013408290222287178
+        ]
+      ],
+      "textures": []
+    },
+    {
+      "file": "Board_Layout_WithGuides.obj",
+      "groups": 30,
+      "triangles": 409856,
+      "degenerate_triangles": 0,
+      "bounds_blender_xyz": [
+        [
+          -5.00600004196167,
+          5.00600004196167
+        ],
+        [
+          -5.00600004196167,
+          5.00600004196167
+        ],
+        [
+          -0.0018082908354699612,
+          0.2380000352859497
+        ]
+      ],
+      "textures": [
+        "meadow_honeygold_albedo.png",
+        "meadow_ivory_albedo.png",
+        "meadow_moss_albedo.png"
+      ]
+    }
+  ],
+  "standalone_tiles_bottom_center_pivots": true,
+  "recreated_from_three_single_objs_and_manifest": [
+    "K01_Corner",
+    "K02_Corner",
+    "K03_Corner",
+    "K04_Corner",
+    "N01_Normal",
+    "N02_Normal",
+    "N03_Normal",
+    "N04_Normal",
+    "N05_Normal",
+    "N06_Normal",
+    "N07_Normal",
+    "N08_Normal",
+    "N09_Normal",
+    "N10_Normal",
+    "N11_Normal",
+    "N12_Normal",
+    "N13_Normal",
+    "N14_Normal",
+    "N15_Normal",
+    "N16_Normal",
+    "N17_Normal",
+    "N18_Normal",
+    "N19_Normal",
+    "N20_Normal",
+    "N21_Normal",
+    "N22_Normal",
+    "N23_Normal",
+    "N24_Normal",
+    "C01_Center"
+  ],
+  "maximum_reconstruction_vertex_deviation": 2.044882421614602e-06,
+  "tile_count": 29,
+  "central_10x10_guide_clearance_pass": true,
+  "no_pairwise_tile_footprint_intersections": true,
+  "reference_is_reconstruction_not_pixel_exact": true,
+  "original_royal_board_compatibility": {
+    "slot_transforms_unchanged": true,
+    "layout_footprint_unchanged": true,
+    "standalone_dimensions_absolute_delta": {
+      "Normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Corner": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Center": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "normal_tile_all_vertex_positions_identical": true,
+    "all_three_base_profiles_vertex_positions_identical_to_5_decimals": true,
+    "placement_guide_obj_byte_identical": true,
+    "relief_ornaments_redesigned_within_original_dimensions": true
+  }
+}

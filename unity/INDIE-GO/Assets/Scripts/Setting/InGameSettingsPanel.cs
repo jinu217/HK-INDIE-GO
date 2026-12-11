@@ -222,6 +222,8 @@ namespace YutArena.UI
         }
         private void BindControls()
         {
+            body.GetComponent<ControlsDeviceTabs>().Bind(view.Control<UnityEngine.UI.Button>("Defaults"),
+                CancelListening, theme.selectedTextColor, theme.textColor);
             hint = Control<TMP_Text>("ControlsHint"); hint.text = "입력 버튼을 누른 뒤 새 키를 누르세요";
             for (int i = 0; i < 8; i++)
             {
@@ -233,6 +235,7 @@ namespace YutArena.UI
         }
         public void RestoreDefaults()
         {
+            if (tab == 2 && body.GetComponent<ControlsDeviceTabs>().IsController) return;
             CancelListening();
             if (tab == 0) { GeneralSettingsManager.Instance.SetTextSize(1); SelectTab(0); }
             else if (tab == 1) { for (int i = 0; i < 3; i++) { SetVolume(i, 50); SetMuted(i, false); } SelectTab(1); }
@@ -242,7 +245,7 @@ namespace YutArena.UI
         }
         public void BeginBinding(int index)
         {
-            if (modal != null || index < 0 || index >= 8) return;
+            if (tab != 2 || body.GetComponent<ControlsDeviceTabs>().IsController || modal != null || index < 0 || index >= 8) return;
             CancelListening(); listening = index;
             var button = Control<UnityEngine.UI.Button>("Binding" + index);
             button.GetComponent<UnityEngine.UI.RawImage>().texture = theme.bindingListening;

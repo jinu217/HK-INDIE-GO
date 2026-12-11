@@ -1,0 +1,2717 @@
+fileFormatVersion: 2
+guid: c49ae482e3f958c40be7edd192ea9af2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6738717925893320564
+    second: 03_meadow_board_guides_0
+  - first:
+      213: -4307245519794968408
+    second: 03_meadow_board_guides_1
+  - first:
+      213: -404132934950468964
+    second: 03_meadow_board_guides_2
+  - first:
+      213: -615189042262946986
+    second: 03_meadow_board_guides_3
+  - first:
+      213: -7267052183639310905
+    second: 03_meadow_board_guides_4
+  - first:
+      213: -3135493363761509847
+    second: 03_meadow_board_guides_5
+  - first:
+      213: 7703264134459711833
+    second: 03_meadow_board_guides_6
+  - first:
+      213: -1726900464909336008
+    second: 03_meadow_board_guides_7
+  - first:
+      213: -6394477616471455689
+    second: 03_meadow_board_guides_8
+  - first:
+      213: 7851193549880975830
+    second: 03_meadow_board_guides_9
+  - first:
+      213: 1310486785497297841
+    second: 03_meadow_board_guides_10
+  - first:
+      213: -5657937845735464010
+    second: 03_meadow_board_guides_11
+  - first:
+      213: -8749223242208450360
+    second: 03_meadow_board_guides_12
+  - first:
+      213: -2124823798655907354
+    second: 03_meadow_board_guides_13
+  - first:
+      213: 8698785691225303358
+    second: 03_meadow_board_guides_14
+  - first:
+      213: 8957571043362409567
+    second: 03_meadow_board_guides_15
+  - first:
+      213: 5008090406749131284
+    second: 03_meadow_board_guides_16
+  - first:
+      213: -7114430249818848913
+    second: 03_meadow_board_guides_17
+  - first:
+      213: 8005747708020289434
+    second: 03_meadow_board_guides_18
+  - first:
+      213: 8550922780978125883
+    second: 03_meadow_board_guides_19
+  - first:
+      213: 7983986833243782841
+    second: 03_meadow_board_guides_20
+  - first:
+      213: -5698743025417901838
+    second: 03_meadow_board_guides_21
+  - first:
+      213: 6079388628878088849
+    second: 03_meadow_board_guides_22
+  - first:
+      213: 7819113901263520520
+    second: 03_meadow_board_guides_23
+  - first:
+      213: 6065290433715146808
+    second: 03_meadow_board_guides_24
+  - first:
+      213: -8098587794513668437
+    second: 03_meadow_board_guides_25
+  - first:
+      213: -6955106267137607421
+    second: 03_meadow_board_guides_26
+  - first:
+      213: 1747352742652834424
+    second: 03_meadow_board_guides_27
+  - first:
+      213: -1173565292905028456
+    second: 03_meadow_board_guides_28
+  - first:
+      213: 3244334732991747805
+    second: 03_meadow_board_guides_29
+  - first:
+      213: 5245698795791639130
+    second: 03_meadow_board_guides_30
+  - first:
+      213: 2394097416318704280
+    second: 03_meadow_board_guides_31
+  - first:
+      213: -3536893333722764780
+    second: 03_meadow_board_guides_32
+  - first:
+      213: -914804725580820979
+    second: 03_meadow_board_guides_33
+  - first:
+      213: 6410450224448599982
+    second: 03_meadow_board_guides_34
+  - first:
+      213: 5552699990456841007
+    second: 03_meadow_board_guides_35
+  - first:
+      213: -3830283502186899562
+    second: 03_meadow_board_guides_36
+  - first:
+      213: -6807331662135935619
+    second: 03_meadow_board_guides_37
+  - first:
+      213: -890080974379573255
+    second: 03_meadow_board_guides_38
+  - first:
+      213: -7672343555134761989
+    second: 03_meadow_board_guides_39
+  - first:
+      213: 2159758396701917334
+    second: 03_meadow_board_guides_40
+  - first:
+      213: 1428000627394078577
+    second: 03_meadow_board_guides_41
+  - first:
+      213: 8738610377691387197
+    second: 03_meadow_board_guides_42
+  - first:
+      213: 5555296585901249148
+    second: 03_meadow_board_guides_43
+  - first:
+      213: -357132187735719971
+    second: 03_meadow_board_guides_44
+  - first:
+      213: 5465361970434092783
+    second: 03_meadow_board_guides_45
+  - first:
+      213: 5628716881476600529
+    second: 03_meadow_board_guides_46
+  - first:
+      213: 6486723292491458821
+    second: 03_meadow_board_guides_47
+  - first:
+      213: 309544653471692515
+    second: 03_meadow_board_guides_48
+  - first:
+      213: -7863267327405481302
+    second: 03_meadow_board_guides_49
+  - first:
+      213: -8121610480936331389
+    second: 03_meadow_board_guides_50
+  - first:
+      213: -3527596048418272614
+    second: 03_meadow_board_guides_51
+  - first:
+      213: -5885310880123627593
+    second: 03_meadow_board_guides_52
+  - first:
+      213: -2654859946243570682
+    second: 03_meadow_board_guides_53
+  - first:
+      213: -8644635530608876515
+    second: 03_meadow_board_guides_54
+  - first:
+      213: 4210498123287370734
+    second: 03_meadow_board_guides_55
+  - first:
+      213: 8667814254168457221
+    second: 03_meadow_board_guides_56
+  - first:
+      213: -8324832351367710076
+    second: 03_meadow_board_guides_57
+  - first:
+      213: 2477277802717155643
+    second: 03_meadow_board_guides_58
+  - first:
+      213: -1479682345505065305
+    second: 03_meadow_board_guides_59
+  - first:
+      213: 6602968556104011703
+    second: 03_meadow_board_guides_60
+  - first:
+      213: -387195657360181653
+    second: 03_meadow_board_guides_61
+  - first:
+      213: -8150258692968691653
+    second: 03_meadow_board_guides_62
+  - first:
+      213: 46490492757995980
+    second: 03_meadow_board_guides_63
+  - first:
+      213: -5410374360075210663
+    second: 03_meadow_board_guides_64
+  - first:
+      213: 1900228135294429985
+    second: 03_meadow_board_guides_65
+  - first:
+      213: 5990111652408537309
+    second: 03_meadow_board_guides_66
+  - first:
+      213: -6770158922485641225
+    second: 03_meadow_board_guides_67
+  - first:
+      213: 7550486683184092838
+    second: 03_meadow_board_guides_68
+  - first:
+      213: 2798212985304938230
+    second: 03_meadow_board_guides_69
+  - first:
+      213: 6923380271376408506
+    second: 03_meadow_board_guides_70
+  - first:
+      213: -7166824268710600897
+    second: 03_meadow_board_guides_71
+  - first:
+      213: 1717003794506852405
+    second: 03_meadow_board_guides_72
+  - first:
+      213: -6826126421044400654
+    second: 03_meadow_board_guides_73
+  - first:
+      213: 1997445853613274276
+    second: 03_meadow_board_guides_74
+  - first:
+      213: -2092649389821604307
+    second: 03_meadow_board_guides_75
+  - first:
+      213: 8554210061031827221
+    second: 03_meadow_board_guides_76
+  - first:
+      213: 2848719324637764929
+    second: 03_meadow_board_guides_77
+  - first:
+      213: 3751873629878380042
+    second: 03_meadow_board_guides_78
+  - first:
+      213: 356762286793039168
+    second: 03_meadow_board_guides_79
+  - first:
+      213: -8789949980889265299
+    second: 03_meadow_board_guides_80
+  - first:
+      213: -8026656307455095239
+    second: 03_meadow_board_guides_81
+  - first:
+      213: -4346976721290651034
+    second: 03_meadow_board_guides_82
+  - first:
+      213: 7351777027546101082
+    second: 03_meadow_board_guides_83
+  - first:
+      213: -6192107851008199152
+    second: 03_meadow_board_guides_84
+  - first:
+      213: -2299737421009685946
+    second: 03_meadow_board_guides_85
+  - first:
+      213: 5938381449127100077
+    second: 03_meadow_board_guides_86
+  - first:
+      213: 1663151027250996168
+    second: 03_meadow_board_guides_87
+  - first:
+      213: -7750068749184061351
+    second: 03_meadow_board_guides_88
+  - first:
+      213: -5653331708483037205
+    second: 03_meadow_board_guides_89
+  - first:
+      213: -3161892563683678317
+    second: 03_meadow_board_guides_90
+  - first:
+      213: 6332357481857887430
+    second: 03_meadow_board_guides_91
+  - first:
+      213: -6836381738057680663
+    second: 03_meadow_board_guides_92
+  - first:
+      213: 1239043656446952793
+    second: 03_meadow_board_guides_93
+  - first:
+      213: 7977073133552612178
+    second: 03_meadow_board_guides_94
+  - first:
+      213: -4526580726195215167
+    second: 03_meadow_board_guides_95
+  - first:
+      213: 5629871466537363313
+    second: 03_meadow_board_guides_96
+  - first:
+      213: -9106131036138240953
+    second: 03_meadow_board_guides_97
+  - first:
+      213: 8476473933841463795
+    second: 03_meadow_board_guides_98
+  - first:
+      213: 7499370537228804767
+    second: 03_meadow_board_guides_99
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c805299efb34b72a0800000000000000
+      internalID: -6738717925893320564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_1
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a86a3045079934c0800000000000000
+      internalID: -4307245519794968408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_2
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c92cd32ac3b346af0800000000000000
+      internalID: -404132934950468964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_3
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65b443253d86677f0800000000000000
+      internalID: -615189042262946986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_4
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cdb3fd9a8e362b90800000000000000
+      internalID: -7267052183639310905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_5
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92a8661f56d7c74d0800000000000000
+      internalID: -3135493363761509847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_6
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9516a79aaed77ea60800000000000000
+      internalID: 7703264134459711833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_7
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8324f9a3d21d808e0800000000000000
+      internalID: -1726900464909336008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_8
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 738480abc704247a0800000000000000
+      internalID: -6394477616471455689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_9
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d16e7bafea05fc60800000000000000
+      internalID: 7851193549880975830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_10
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b3f864c9c8cf2210800000000000000
+      internalID: 1310486785497297841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_11
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b3e2bf9187fa71b0800000000000000
+      internalID: -5657937845735464010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_12
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c8e29b01d3849680800000000000000
+      internalID: -8749223242208450360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_13
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e981de430c1382e0800000000000000
+      internalID: -2124823798655907354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_14
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e392cbe7f7b48b870800000000000000
+      internalID: 8698785691225303358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_15
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5c01f9976faf4c70800000000000000
+      internalID: 8957571043362409567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_16
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 412d251e0bf408540800000000000000
+      internalID: 5008090406749131284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_17
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f610144b167744d90800000000000000
+      internalID: -7114430249818848913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_18
+      rect:
+        serializedVersion: 2
+        x: 1292
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9f62f9cf112a1f60800000000000000
+      internalID: 8005747708020289434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_19
+      rect:
+        serializedVersion: 2
+        x: 1363
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3c1ffde6fafaa670800000000000000
+      internalID: 8550922780978125883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_20
+      rect:
+        serializedVersion: 2
+        x: 1435
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9be34ee49b1dcce60800000000000000
+      internalID: 7983986833243782841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_21
+      rect:
+        serializedVersion: 2
+        x: 1507
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f82bbf596ff9e0b0800000000000000
+      internalID: -5698743025417901838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_22
+      rect:
+        serializedVersion: 2
+        x: 1579
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19ad3db7fb35e5450800000000000000
+      internalID: 6079388628878088849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_23
+      rect:
+        serializedVersion: 2
+        x: 1650
+        y: 1792
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 803812f6aa2138c60800000000000000
+      internalID: 7819113901263520520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_24
+      rect:
+        serializedVersion: 2
+        x: 1722
+        y: 1792
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8309a21a38d3c2450800000000000000
+      internalID: 6065290433715146808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_25
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1722
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba6d2bd1f490c9f80800000000000000
+      internalID: -8098587794513668437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_26
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 57
+        width: 1686
+        height: 1686
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3097b2423bf7a7f90800000000000000
+      internalID: -6955106267137607421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_27
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1722
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8727023cf08df3810800000000000000
+      internalID: 1747352742652834424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_28
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1650
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8942bab7598a6bfe0800000000000000
+      internalID: -1173565292905028456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_29
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1650
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd65f6c1041360d20800000000000000
+      internalID: 3244334732991747805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_30
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1578
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a52ead903477cc840800000000000000
+      internalID: 5245698795791639130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_31
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1579
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89a5b596aea893120800000000000000
+      internalID: 2394097416318704280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_32
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1507
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41ae103904e6aeec0800000000000000
+      internalID: -3536893333722764780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_33
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1507
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0e08ece2f5fd43f0800000000000000
+      internalID: -914804725580820979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_34
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1435
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea7f49ed38e76f850800000000000000
+      internalID: 6410450224448599982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_35
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1435
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f23be7bc8372f0d40800000000000000
+      internalID: 5552699990456841007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_36
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1364
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6975c1fc27918dac0800000000000000
+      internalID: -3830283502186899562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_37
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1364
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7d3e1a8bef7781a0800000000000000
+      internalID: -6807331662135935619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_38
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1292
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ff95c4d11cc5a3f0800000000000000
+      internalID: -890080974379573255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_39
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1292
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf35f69bf2c568590800000000000000
+      internalID: -7672343555134761989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_40
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1220
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 690c514a1d009fd10800000000000000
+      internalID: 2159758396701917334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_41
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1220
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 177ebd6310741d310800000000000000
+      internalID: 1428000627394078577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_42
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1149
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3556d0e6d7c54970800000000000000
+      internalID: 8738610377691387197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_43
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1149
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c729598cfc0681d40800000000000000
+      internalID: 5555296585901249148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_44
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1077
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddf772cda263b0bf0800000000000000
+      internalID: -357132187735719971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_45
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1077
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fee27a061cdd8db40800000000000000
+      internalID: 5465361970434092783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_46
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1006
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d248a57e283d1e40800000000000000
+      internalID: 5628716881476600529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_47
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1005
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 509a4356778750a50800000000000000
+      internalID: 6486723292491458821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_48
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 934
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e63d48e839bb4400800000000000000
+      internalID: 309544653471692515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_49
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 934
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa2af00f60010e290800000000000000
+      internalID: -7863267327405481302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_50
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 862
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38753b73c4e3a4f80800000000000000
+      internalID: -8121610480936331389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_51
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 862
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9a05fe75167b0fc0800000000000000
+      internalID: -3527596048418272614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_52
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 790
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b75d7dafec235ea0800000000000000
+      internalID: -5885310880123627593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_53
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 790
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6044db7e1fa082bd0800000000000000
+      internalID: -2654859946243570682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_54
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 719
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d14665149c5180880800000000000000
+      internalID: -8644635530608876515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_55
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 719
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb1ef52cb1be6a30800000000000000
+      internalID: 4210498123287370734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_56
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 647
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50047ced3234a4870800000000000000
+      internalID: 8667814254168457221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_57
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 647
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48a3c025511487c80800000000000000
+      internalID: -8324832351367710076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_58
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 576
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b319ae0590f016220800000000000000
+      internalID: 2477277802717155643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_59
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 575
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a6f0c71fbc177be0800000000000000
+      internalID: -1479682345505065305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_60
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 504
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bf47a1fae472ab50800000000000000
+      internalID: 6602968556104011703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_61
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 504
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b66f870e99760aaf0800000000000000
+      internalID: -387195657360181653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_62
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 432
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b38cf0296e674ee80800000000000000
+      internalID: -8150258692968691653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_63
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 432
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc1f54a5bda25a000800000000000000
+      internalID: 46490492757995980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_64
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 361
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 950f5d55f2d7ae4b0800000000000000
+      internalID: -5410374360075210663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_65
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 360
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12b6d64db67fe5a10800000000000000
+      internalID: 1900228135294429985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_66
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 289
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd03db69fc6212350800000000000000
+      internalID: 5990111652408537309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_67
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 289
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ff4d4074509b02a0800000000000000
+      internalID: -6770158922485641225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_68
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 217
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a6518852a7b8c860800000000000000
+      internalID: 7550486683184092838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_69
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 217
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f67cf272ef35d620800000000000000
+      internalID: 2798212985304938230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_70
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 146
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abf9658dca9c41060800000000000000
+      internalID: 6923380271376408506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_71
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 146
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3f1bdf8c435a8c90800000000000000
+      internalID: -7166824268710600897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_72
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 74
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5382491aad504d710800000000000000
+      internalID: 1717003794506852405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_73
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 74
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fd6db9bf2ab441a0800000000000000
+      internalID: -6826126421044400654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_74
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1
+        width: 45
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a432b2cb6a58bb10800000000000000
+      internalID: 1997445853613274276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_75
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2ece30a77a65f2e0800000000000000
+      internalID: -2092649389821604307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_76
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 1
+        width: 45
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 517efd57ab8a6b670800000000000000
+      internalID: 8554210061031827221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_77
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14d13d1f12fa88720800000000000000
+      internalID: 2848719324637764929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_78
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a066e072035511430800000000000000
+      internalID: 3751873629878380042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_79
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04d1e8dd86973f400800000000000000
+      internalID: 356762286793039168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_80
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6bc4a34013d30680800000000000000
+      internalID: -8789949980889265299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_81
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93e8dfb8d969b9090800000000000000
+      internalID: -8026656307455095239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_82
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66a149804bf6ca3c0800000000000000
+      internalID: -4346976721290651034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_83
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5533c25142c60660800000000000000
+      internalID: 7351777027546101082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_84
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 016bfb977b6311aa0800000000000000
+      internalID: -6192107851008199152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_85
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6427b080001b510e0800000000000000
+      internalID: -2299737421009685946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_86
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dae7dff077e596250800000000000000
+      internalID: 5938381449127100077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_87
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c32f1b2c03b41710800000000000000
+      internalID: 1663151027250996168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_88
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9503704c889327490800000000000000
+      internalID: -7750068749184061351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_89
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be79a6683c45b81b0800000000000000
+      internalID: -5653331708483037205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_90
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3976fab3773be14d0800000000000000
+      internalID: -3161892563683678317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_91
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cc2de8549d01e750800000000000000
+      internalID: 6332357481857887430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_92
+      rect:
+        serializedVersion: 2
+        x: 1292
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e8ba1aa70b4021a0800000000000000
+      internalID: -6836381738057680663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_93
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 955c8bb04a7f13110800000000000000
+      internalID: 1239043656446952793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_94
+      rect:
+        serializedVersion: 2
+        x: 1435
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25337b820c144be60800000000000000
+      internalID: 7977073133552612178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_95
+      rect:
+        serializedVersion: 2
+        x: 1507
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c42108ffca5e21c0800000000000000
+      internalID: -4526580726195215167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_96
+      rect:
+        serializedVersion: 2
+        x: 1579
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 177211e3542512e40800000000000000
+      internalID: 5629871466537363313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_97
+      rect:
+        serializedVersion: 2
+        x: 1650
+        y: 1
+        width: 44
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74402d8a11680a180800000000000000
+      internalID: -9106131036138240953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_98
+      rect:
+        serializedVersion: 2
+        x: 1722
+        y: 1
+        width: 43
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f97a7ee12c72a570800000000000000
+      internalID: 8476473933841463795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_meadow_board_guides_99
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 2
+        width: 7
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f92ad8e25cd131860800000000000000
+      internalID: 7499370537228804767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      03_meadow_board_guides_0: -6738717925893320564
+      03_meadow_board_guides_1: -4307245519794968408
+      03_meadow_board_guides_10: 1310486785497297841
+      03_meadow_board_guides_11: -5657937845735464010
+      03_meadow_board_guides_12: -8749223242208450360
+      03_meadow_board_guides_13: -2124823798655907354
+      03_meadow_board_guides_14: 8698785691225303358
+      03_meadow_board_guides_15: 8957571043362409567
+      03_meadow_board_guides_16: 5008090406749131284
+      03_meadow_board_guides_17: -7114430249818848913
+      03_meadow_board_guides_18: 8005747708020289434
+      03_meadow_board_guides_19: 8550922780978125883
+      03_meadow_board_guides_2: -404132934950468964
+      03_meadow_board_guides_20: 7983986833243782841
+      03_meadow_board_guides_21: -5698743025417901838
+      03_meadow_board_guides_22: 6079388628878088849
+      03_meadow_board_guides_23: 7819113901263520520
+      03_meadow_board_guides_24: 6065290433715146808
+      03_meadow_board_guides_25: -8098587794513668437
+      03_meadow_board_guides_26: -6955106267137607421
+      03_meadow_board_guides_27: 1747352742652834424
+      03_meadow_board_guides_28: -1173565292905028456
+      03_meadow_board_guides_29: 3244334732991747805
+      03_meadow_board_guides_3: -615189042262946986
+      03_meadow_board_guides_30: 5245698795791639130
+      03_meadow_board_guides_31: 2394097416318704280
+      03_meadow_board_guides_32: -3536893333722764780
+      03_meadow_board_guides_33: -914804725580820979
+      03_meadow_board_guides_34: 6410450224448599982
+      03_meadow_board_guides_35: 5552699990456841007
+      03_meadow_board_guides_36: -3830283502186899562
+      03_meadow_board_guides_37: -6807331662135935619
+      03_meadow_board_guides_38: -890080974379573255
+      03_meadow_board_guides_39: -7672343555134761989
+      03_meadow_board_guides_4: -7267052183639310905
+      03_meadow_board_guides_40: 2159758396701917334
+      03_meadow_board_guides_41: 1428000627394078577
+      03_meadow_board_guides_42: 8738610377691387197
+      03_meadow_board_guides_43: 5555296585901249148
+      03_meadow_board_guides_44: -357132187735719971
+      03_meadow_board_guides_45: 5465361970434092783
+      03_meadow_board_guides_46: 5628716881476600529
+      03_meadow_board_guides_47: 6486723292491458821
+      03_meadow_board_guides_48: 309544653471692515
+      03_meadow_board_guides_49: -7863267327405481302
+      03_meadow_board_guides_5: -3135493363761509847
+      03_meadow_board_guides_50: -8121610480936331389
+      03_meadow_board_guides_51: -3527596048418272614
+      03_meadow_board_guides_52: -5885310880123627593
+      03_meadow_board_guides_53: -2654859946243570682
+      03_meadow_board_guides_54: -8644635530608876515
+      03_meadow_board_guides_55: 4210498123287370734
+      03_meadow_board_guides_56: 8667814254168457221
+      03_meadow_board_guides_57: -8324832351367710076
+      03_meadow_board_guides_58: 2477277802717155643
+      03_meadow_board_guides_59: -1479682345505065305
+      03_meadow_board_guides_6: 7703264134459711833
+      03_meadow_board_guides_60: 6602968556104011703
+      03_meadow_board_guides_61: -387195657360181653
+      03_meadow_board_guides_62: -8150258692968691653
+      03_meadow_board_guides_63: 46490492757995980
+      03_meadow_board_guides_64: -5410374360075210663
+      03_meadow_board_guides_65: 1900228135294429985
+      03_meadow_board_guides_66: 5990111652408537309
+      03_meadow_board_guides_67: -6770158922485641225
+      03_meadow_board_guides_68: 7550486683184092838
+      03_meadow_board_guides_69: 2798212985304938230
+      03_meadow_board_guides_7: -1726900464909336008
+      03_meadow_board_guides_70: 6923380271376408506
+      03_meadow_board_guides_71: -7166824268710600897
+      03_meadow_board_guides_72: 1717003794506852405
+      03_meadow_board_guides_73: -6826126421044400654
+      03_meadow_board_guides_74: 1997445853613274276
+      03_meadow_board_guides_75: -2092649389821604307
+      03_meadow_board_guides_76: 8554210061031827221
+      03_meadow_board_guides_77: 2848719324637764929
+      03_meadow_board_guides_78: 3751873629878380042
+      03_meadow_board_guides_79: 356762286793039168
+      03_meadow_board_guides_8: -6394477616471455689
+      03_meadow_board_guides_80: -8789949980889265299
+      03_meadow_board_guides_81: -8026656307455095239
+      03_meadow_board_guides_82: -4346976721290651034
+      03_meadow_board_guides_83: 7351777027546101082
+      03_meadow_board_guides_84: -6192107851008199152
+      03_meadow_board_guides_85: -2299737421009685946
+      03_meadow_board_guides_86: 5938381449127100077
+      03_meadow_board_guides_87: 1663151027250996168
+      03_meadow_board_guides_88: -7750068749184061351
+      03_meadow_board_guides_89: -5653331708483037205
+      03_meadow_board_guides_9: 7851193549880975830
+      03_meadow_board_guides_90: -3161892563683678317
+      03_meadow_board_guides_91: 6332357481857887430
+      03_meadow_board_guides_92: -6836381738057680663
+      03_meadow_board_guides_93: 1239043656446952793
+      03_meadow_board_guides_94: 7977073133552612178
+      03_meadow_board_guides_95: -4526580726195215167
+      03_meadow_board_guides_96: 5629871466537363313
+      03_meadow_board_guides_97: -9106131036138240953
+      03_meadow_board_guides_98: 8476473933841463795
+      03_meadow_board_guides_99: 7499370537228804767
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

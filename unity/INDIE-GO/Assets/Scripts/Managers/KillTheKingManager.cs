@@ -120,6 +120,11 @@ namespace YutArena.Managers
             // 처음 설정한 제한 턴의 절반이 지나면 시작 (기획 확정 11/20)
             // 20 -> 11번째 턴부터, 15 -> 8번째 턴부터 (= 제한 턴 / 2 + 1)
             arenaHeatStartRound = settings != null && settings.maxTurnCount > 0 ? settings.maxTurnCount / 2 + 1 : int.MaxValue;
+
+            if (settings != null && settings.gameMode == GameMode.KillTheKing)
+                Log($"[킬더킹] 밸런스({(Balance != null ? "KtkBalance 에셋" : "에셋 없음, 기본값")}) | " +
+                    $"아이템 첫 생성 {FirstItemRound}라운드, 먹힌 뒤 비우는 라운드: 칼 {SwordRespawnGapRounds}, " +
+                    $"방패 {ShieldRespawnGapRounds}, 서든데스 칼 {SuddenDeathSwordRespawnGapRounds}");
         }
 
         // 대기실에서 고른 HP(settings.killTheKingStartHp)를 씀. 값이 없으면(InGameScene 바로 실행 등) 임시값
@@ -342,11 +347,20 @@ namespace YutArena.Managers
         // - 종류: [아레나의 열기] 전엔 일반만, 후엔 확률. 서든데스 칼은 전부 [마검]
         // 칸을 골라 놓는 것과 말이 먹는 건 보드 쪽 일: 아래 요청 이벤트를 받아 칸에 놓고,
         // 말이 먹으면 NotifySwordPickedUp / NotifyShieldPickedUp 을 불러주면 재생성 타이머가 돎
+        // 라운드 숫자는 인스펙터 밸런스 칸(Resources/KtkBalance)에서 바꿈. 에셋이 없으면 아래 기획서 기본값
         // ===================================================================
-        private const int FirstItemRound = 2;
-        private const int SwordRespawnGapRounds = 2;
-        private const int ShieldRespawnGapRounds = 4;
-        private const int SuddenDeathSwordRespawnGapRounds = 1;
+        private const int DefaultFirstItemRound = 2;
+        private const int DefaultSwordEmptyRounds = 2;
+        private const int DefaultShieldEmptyRounds = 4;
+        private const int DefaultSuddenDeathSwordEmptyRounds = 1;
+
+        // TestWinConditionManager가 게임 시작 때 넣어줌. null이면 기본값 (자동 테스트 포함)
+        public KtkBalanceSettings Balance { get; set; }
+        private int FirstItemRound => Balance != null ? Balance.firstItemRound : DefaultFirstItemRound;
+        private int SwordRespawnGapRounds => Balance != null ? Balance.swordEmptyRounds : DefaultSwordEmptyRounds;
+        private int ShieldRespawnGapRounds => Balance != null ? Balance.shieldEmptyRounds : DefaultShieldEmptyRounds;
+        private int SuddenDeathSwordRespawnGapRounds =>
+            Balance != null ? Balance.suddenDeathSwordEmptyRounds : DefaultSuddenDeathSwordEmptyRounds;
 
         public KtkSword? BoardSword { get; private set; }     // 보드 위 주인 없는 칼 (없으면 null)
         public KtkShield? BoardShield { get; private set; }   // 보드 위 주인 없는 방패 (없으면 null)

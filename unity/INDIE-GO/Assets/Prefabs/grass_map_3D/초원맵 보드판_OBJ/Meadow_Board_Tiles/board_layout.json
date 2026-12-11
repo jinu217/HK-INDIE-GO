@@ -1,0 +1,503 @@
+{
+  "schema": 1,
+  "board_surface_y": 0.004,
+  "tile_base_y": 0.008,
+  "square_guide_size": 10,
+  "obj_axes": "Y up, X right; Blender (x,y,z) -> OBJ (x,z,-y)",
+  "reference": "Grassland image botanical redesign on exact Royal Board dimensions, base silhouettes and 29 original slot transforms; relief is reconstructed, not a pixel-exact image copy",
+  "counts": {
+    "Normal": 24,
+    "Corner": 4,
+    "Center": 1
+  },
+  "canonical_corner_cut": "local +X,+Z (inner corner for back-left K01)",
+  "templates": {
+    "Normal": {
+      "vertices": 224,
+      "triangles": 440,
+      "dimensions_obj_xyz": [
+        1.1253471374511719,
+        0.1080000028014183,
+        1.1253471374511719
+      ],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bottom_y": 0
+    },
+    "Corner": {
+      "vertices": 40211,
+      "triangles": 79380,
+      "dimensions_obj_xyz": [
+        1.6200000047683716,
+        0.21400000154972076,
+        1.6200000047683716
+      ],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bottom_y": 0
+    },
+    "Center": {
+      "vertices": 29104,
+      "triangles": 54784,
+      "dimensions_obj_xyz": [
+        2.5,
+        0.23000000417232513,
+        2.5
+      ],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bottom_y": 0
+    }
+  },
+  "slots": [
+    {
+      "id": "K01",
+      "type": "Corner",
+      "obj_file": "Tile_Corner.obj",
+      "position": [
+        -3.85,
+        0.008,
+        -3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -3.85,
+        3.85
+      ]
+    },
+    {
+      "id": "K02",
+      "type": "Corner",
+      "obj_file": "Tile_Corner.obj",
+      "position": [
+        3.85,
+        0.008,
+        -3.85
+      ],
+      "rotation_y": -90,
+      "blender_xy": [
+        3.85,
+        3.85
+      ]
+    },
+    {
+      "id": "K03",
+      "type": "Corner",
+      "obj_file": "Tile_Corner.obj",
+      "position": [
+        3.85,
+        0.008,
+        3.85
+      ],
+      "rotation_y": 180,
+      "blender_xy": [
+        3.85,
+        -3.85
+      ]
+    },
+    {
+      "id": "K04",
+      "type": "Corner",
+      "obj_file": "Tile_Corner.obj",
+      "position": [
+        -3.85,
+        0.008,
+        3.85
+      ],
+      "rotation_y": 90,
+      "blender_xy": [
+        -3.85,
+        -3.85
+      ]
+    },
+    {
+      "id": "N01",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -2.31,
+        0.008,
+        -3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -2.31,
+        3.85
+      ]
+    },
+    {
+      "id": "N02",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -0.77,
+        0.008,
+        -3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -0.77,
+        3.85
+      ]
+    },
+    {
+      "id": "N03",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        0.77,
+        0.008,
+        -3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        0.77,
+        3.85
+      ]
+    },
+    {
+      "id": "N04",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        2.31,
+        0.008,
+        -3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        2.31,
+        3.85
+      ]
+    },
+    {
+      "id": "N05",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        3.85,
+        0.008,
+        -2.31
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        3.85,
+        2.31
+      ]
+    },
+    {
+      "id": "N06",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        3.85,
+        0.008,
+        -0.77
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        3.85,
+        0.77
+      ]
+    },
+    {
+      "id": "N07",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        3.85,
+        0.008,
+        0.77
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        3.85,
+        -0.77
+      ]
+    },
+    {
+      "id": "N08",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        3.85,
+        0.008,
+        2.31
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        3.85,
+        -2.31
+      ]
+    },
+    {
+      "id": "N09",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        2.31,
+        0.008,
+        3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        2.31,
+        -3.85
+      ]
+    },
+    {
+      "id": "N10",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        0.77,
+        0.008,
+        3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        0.77,
+        -3.85
+      ]
+    },
+    {
+      "id": "N11",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -0.77,
+        0.008,
+        3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -0.77,
+        -3.85
+      ]
+    },
+    {
+      "id": "N12",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -2.31,
+        0.008,
+        3.85
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -2.31,
+        -3.85
+      ]
+    },
+    {
+      "id": "N13",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -3.85,
+        0.008,
+        2.31
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -3.85,
+        -2.31
+      ]
+    },
+    {
+      "id": "N14",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -3.85,
+        0.008,
+        0.77
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -3.85,
+        -0.77
+      ]
+    },
+    {
+      "id": "N15",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -3.85,
+        0.008,
+        -0.77
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -3.85,
+        0.77
+      ]
+    },
+    {
+      "id": "N16",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -3.85,
+        0.008,
+        -2.31
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -3.85,
+        2.31
+      ]
+    },
+    {
+      "id": "N17",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -2.5,
+        0.008,
+        -2.5
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -2.5,
+        2.5
+      ]
+    },
+    {
+      "id": "N18",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -1.25,
+        0.008,
+        -1.25
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -1.25,
+        1.25
+      ]
+    },
+    {
+      "id": "N19",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        2.5,
+        0.008,
+        -2.5
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "id": "N20",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        1.25,
+        0.008,
+        -1.25
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "id": "N21",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        2.5,
+        0.008,
+        2.5
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        2.5,
+        -2.5
+      ]
+    },
+    {
+      "id": "N22",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        1.25,
+        0.008,
+        1.25
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        1.25,
+        -1.25
+      ]
+    },
+    {
+      "id": "N23",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -2.5,
+        0.008,
+        2.5
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -2.5,
+        -2.5
+      ]
+    },
+    {
+      "id": "N24",
+      "type": "Normal",
+      "obj_file": "Tile_Normal.obj",
+      "position": [
+        -1.25,
+        0.008,
+        1.25
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        -1.25,
+        -1.25
+      ]
+    },
+    {
+      "id": "C01",
+      "type": "Center",
+      "obj_file": "Tile_Center.obj",
+      "position": [
+        0,
+        0.008,
+        0
+      ],
+      "rotation_y": 0,
+      "blender_xy": [
+        0,
+        0
+      ]
+    }
+  ],
+  "overlapping_tile_pairs": [],
+  "layout_footprint_xy": [
+    9.319999694824219,
+    9.319999694824219
+  ]
+}
