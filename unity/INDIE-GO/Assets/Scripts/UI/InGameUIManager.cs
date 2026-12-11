@@ -137,7 +137,6 @@ namespace YutArena.UI
             // PlayerManager.SetupPlayers 직후 첫 턴 이벤트가 오므로 이 시점에
             // 캐릭터 선택 결과까지 포함해 패널 전체를 다시 채웁니다.
             RefreshPlayerPanels();
-            RefreshTurnHighlights(OnlineMatchSession.Current != null ? turnManager.CurrentPerson : player);
             RefreshTurnInfo();
             RefreshCurrentPlayerSkills(player);
             RefreshCurrentPlayerSP();
@@ -283,6 +282,10 @@ namespace YutArena.UI
             GameStartSettings settings = GetSettings();
             bool sharedTeam = MatchCompositionRule.UsesSharedTeamCharacter(settings);
             int activeCount = VisiblePanelCount(settings);
+            var match = OnlineMatchSession.Current;
+            PlayerSlot localCharacter = match != null
+                ? MatchCompositionRule.GetControlledCharacter(settings, (PlayerSlot)match.LocalSlot)
+                : PlayerSlot.None;
             for (int i = 0; i < playerPanels.Length; i++)
             {
                 InGamePlayerPanelView panel = playerPanels[i];
@@ -319,8 +322,7 @@ namespace YutArena.UI
 
                 PlayerController player = playerManager.ActivePlayers[characterId - 1];
                 panel.Refresh(player, settings, GetEscapeScore(settings, player));
-                var match = OnlineMatchSession.Current;
-                if (match != null && i + 1 == match.LocalSlot)
+                if (characterId == (int)localCharacter)
                 {
                     string displayed = player.SelectedCharacter != null && !string.IsNullOrWhiteSpace(player.SelectedCharacter.char_Name)
                         ? player.SelectedCharacter.char_Name : player.RuntimeData.PlayerName;
@@ -332,8 +334,7 @@ namespace YutArena.UI
             PlayerSlot currentPlayer = turnManager != null && turnManager.CurrentTurn != null
                 ? turnManager.CurrentTurn.currentPlayer
                 : PlayerSlot.None;
-            RefreshTurnHighlights(OnlineMatchSession.Current != null && turnManager != null
-                ? turnManager.CurrentPerson : currentPlayer);
+            RefreshTurnHighlights(currentPlayer);
             RefreshVictoryConditions();
         }
 
