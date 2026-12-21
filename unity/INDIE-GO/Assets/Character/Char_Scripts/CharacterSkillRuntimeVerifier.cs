@@ -912,8 +912,12 @@ internal static class CcArchitectureVerifier
                 enemy.MoveTo(id == "007" || id == "005" ? BoardTileId.Outer02 : BoardTileId.Outer01);
                 var previousComposition = turns.Settings.matchComposition;
                 bool previousTeamMode = turns.Settings.isTeamMode;
+                TeamMode previousTeamRule = turns.Settings.teamMode;
+                var previousTeamAssignments = turns.Settings.playerTeams;
                 turns.Settings.matchComposition = MatchComposition.TwoVsTwo;
                 turns.Settings.isTeamMode = true;
+                turns.Settings.teamMode = TeamMode.TeamMode2;
+                turns.Settings.playerTeams = new[] { 1, 1, 2, 2 };
                 Check(id + " team skill enemy list excludes allied player",
                     CharacterBoardUtility.GetEnemiesOnBoard(manager, 1).Count == 0);
                 if (id == "008")
@@ -925,6 +929,8 @@ internal static class CcArchitectureVerifier
                         !enemy.Cc.Has(CcDefine.Binding));
                 turns.Settings.matchComposition = previousComposition;
                 turns.Settings.isTeamMode = previousTeamMode;
+                turns.Settings.teamMode = previousTeamRule;
+                turns.Settings.playerTeams = previousTeamAssignments;
                 if (id == "007")
                     p2.RuntimeData.Pieces[1].MoveTo(BoardTileId.Outer03);
                 CharacterSkillRegistry.RequestSkillPoint(1, 1);
@@ -1278,6 +1284,8 @@ internal static class CcArchitectureVerifier
                             piece.Cc.Get(CcDefine.WindPath).Path[1] == BoardTileId.Outer03);
                         turns.Settings.matchComposition = MatchComposition.TwoVsTwo;
                         turns.Settings.isTeamMode = true;
+                        turns.Settings.teamMode = TeamMode.TeamMode2;
+                        turns.Settings.playerTeams = new[] { 1, 1, 2, 2 };
                         var teamWindAlly = p2.RuntimeData.Pieces[0];
                         teamWindAlly.MoveTo(BoardTileId.Outer02);
                         CharacterSkillRegistry.NotifyMoveCompleted(new CharacterMoveRecord(2, 0,
@@ -1285,6 +1293,8 @@ internal static class CcArchitectureVerifier
                         Check("Wind assists a different allied player", teamWindAlly.CurrentTileId == BoardTileId.Outer03);
                         turns.Settings.matchComposition = previousComposition;
                         turns.Settings.isTeamMode = previousTeamMode;
+                        turns.Settings.teamMode = previousTeamRule;
+                        turns.Settings.playerTeams = previousTeamAssignments;
                         break;
                     case "009":
                         CcEffectService.Apply(piece, CcDefine.Retire);
@@ -1371,9 +1381,17 @@ internal static class CcArchitectureVerifier
             settings.isTeamMode = true;
             settings.matchComposition = MatchComposition.TwoVsTwo;
             settings.playerTeams = new[] { 1, 2, 1, 2 };
-            foreach (TeamMode mode in new[] { TeamMode.TeamMode1, TeamMode.TeamMode2 })
+            settings.teamMode = TeamMode.TeamMode1;
+            Check("Shared team teammates control one character owner and opponents remain distinct",
+                MatchCompositionRule.GetControlledCharacter(settings, PlayerSlot.Player1) ==
+                MatchCompositionRule.GetControlledCharacter(settings, PlayerSlot.Player3) &&
+                MatchCompositionRule.GetControlledCharacter(settings, PlayerSlot.Player2) ==
+                MatchCompositionRule.GetControlledCharacter(settings, PlayerSlot.Player4) &&
+                MatchCompositionRule.GetCharacterCount(settings) == 2 &&
+                !CharacterBoardUtility.AreAllies(1, 2, settings));
+            settings.teamMode = TeamMode.TeamMode2;
             {
-                settings.teamMode = mode;
+                const TeamMode mode = TeamMode.TeamMode2;
                 p1.RuntimeData.ResetPieces(); p2.RuntimeData.ResetPieces();
                 p3.RuntimeData.ResetPieces(); p4.RuntimeData.ResetPieces();
                 var mover = p1.RuntimeData.Pieces[0];
@@ -2188,9 +2206,13 @@ internal static class CcArchitectureVerifier
         object previousRules = Get(turns, "yutRuleManager");
         object previousWins = Get(turns, "winConditionManager");
         Set(turns, "yutRuleManager", rules); Set(turns, "winConditionManager", wins);
-        wins.Initialize(turns.Settings);
+        Set(wins, "turnManager", turns);
+        Set(wins, "playerManager", Get(turns, "playerManager"));
+        Set(wins, "pieceMovementManager", Get(turns, "pieceMovementManager"));
+        Set(wins, "yutRuleManager", rules);
         try
         {
+            wins.Initialize(turns.Settings);
             PrepareActiveAttempt(turns, p1, p2);
             skill.OnPieceRetired();
             var piece = p1.RuntimeData.Pieces[0]; piece.MoveTo(BoardTileId.Outer02);

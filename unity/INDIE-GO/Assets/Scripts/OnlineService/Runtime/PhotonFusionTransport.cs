@@ -207,6 +207,11 @@ namespace YutArena.Online
             if (IsHost) runner.SessionInfo.IsOpen = false;
         }
 
+        internal void OpenAdmission()
+        {
+            if (IsHost) runner.SessionInfo.IsOpen = true;
+        }
+
         public void SendToPlayer(int playerId, LobbyMessage message)
         {
             if (runner == null || !runner.IsRunning || !runner.IsServer)

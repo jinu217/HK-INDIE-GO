@@ -4,6 +4,7 @@ using UnityEngine;
 using YutArena.Common;
 using YutArena.Managers.GameProgress;
 using YutArena.InGame;
+using YutArena.Online;
 namespace YutArena.Managers
 {
     // 완주/탈출 여부를 집계해서 승리 조건을 판정. 완주 "판정"(좌표 계산 등) 자체는 보드 쪽이 하고,
@@ -51,6 +52,41 @@ namespace YutArena.Managers
         // 항상 0이 나온다 - 반드시 이 누적값을 읽어야 한다. 개인전은 팀=본인 한 명이라 그대로 개인 점수가 됨.
         public int GetEscapeCount(TeamSlot team)
             => escapeCountByTeam.TryGetValue(team, out var count) ? count : 0;
+        internal TeamSlot[] CaptureOnlineActiveTeams() => activeTeams.OrderBy(team => team).ToArray();
+
+        internal OnlineKtkState CaptureOnlineKtk()
+        {
+            var state = killTheKing.CaptureOnlineState();
+            var items = GetComponent<KtkBoardItemController>();
+            if (items != null)
+            {
+                state.swordTile = items.SwordTile;
+                state.shieldTile = items.ShieldTile;
+            }
+            return state;
+        }
+
+        internal void ApplyOnlineWinState(OnlineBoardState state)
+        {
+            activeTeams.Clear();
+            foreach (var team in state.activeTeams) activeTeams.Add(team);
+            for (int i = 0; i < state.escape.Length; i++)
+            {
+                var team = (TeamSlot)(i + 1);
+                int count = state.escape[i];
+                if (GetEscapeCount(team) == count) continue;
+                escapeCountByTeam[team] = count;
+                OnEscapeCountChanged?.Invoke(team, count);
+            }
+            isTieBreakerActive = state.tieBreakerPending.Length > 0;
+            tieBreakerPendingPlayers = state.tieBreakerPending.ToList();
+            if (state.ktk != null)
+            {
+                killTheKing.ApplyOnlineState(state.ktk);
+                GetComponent<KtkBoardItemController>()?.ApplyOnlinePlacement(state.ktk);
+            }
+        }
+
         // GameManager.StartGame()에서 호출됨. 새 게임 시작하니까 이전 판 점수 기록은 초기화
         public void Initialize(GameStartSettings gameSettings)
         {
@@ -93,7 +129,7 @@ namespace YutArena.Managers
                 // 결과창 "잡기 수": 턴 알림 중 잡기를 받아서 지금 턴인 사람의 팀에 +1
                 turnManager.OnTurnNotice += notice =>
                 {
-                    if (settings != null && settings.gameMode == GameMode.KillTheKing && notice.type == TurnNoticeType.Capture)
+                    if (OnlineMatchSession.Current?.IsHost != false && settings != null && settings.gameMode == GameMode.KillTheKing && notice.type == TurnNoticeType.Capture)
                         killTheKing.RecordCapture(MatchCompositionRule.GetPersonTeamSlot(settings, notice.person));
                 };
             }

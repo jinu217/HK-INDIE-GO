@@ -162,33 +162,41 @@ namespace YutArena.UI
         private OnlineLobbyPlayer onlineLocalPlayer;
         private bool onlineHost;
         private LobbyControllerJoinInput onlinePlayerIcons;
-        private TMP_Text onlineStartLabel;
+        private Button onlineReadyButton;
+        private TMP_Text onlineReadyLabel;
+        private TMP_Text[] onlinePlayerStatus;
+        private bool CanEditSettings => onlineRoom == null || onlineHost;
 
         internal void BindOnline(OnlinePreGameView room, LobbyControllerJoinInput playerIcons)
         {
             onlineRoom = room;
             onlinePlayerIcons = playerIcons;
             if (onlinePlayerIcons != null) onlinePlayerIcons.enabled = false;
-            onlineStartLabel = startGameButton?.GetComponentInChildren<TMP_Text>(true);
-            SetText(backButton?.GetComponentInChildren<TMP_Text>(true), "나가기");
-            SetActive(playerCountLeftButton?.gameObject, false);
-            SetActive(playerCountRightButton?.gameObject, false);
-            if (sharedInputLabel != null)
+            // Temporary online controls use siblings of the authored controls.
+            // Keep the original team labels, buttons and layout intact.
+            if (startGameButton != null)
             {
-                sharedInputLabel.enableAutoSizing = true;
-                sharedInputLabel.fontSizeMin = 14;
-                sharedInputLabel.fontSizeMax = 24;
+                onlineReadyButton = Instantiate(startGameButton, startGameButton.transform.parent, false);
+                onlineReadyButton.name = "TemporaryOnlineReadyButton";
+                onlineReadyButton.onClick = new Button.ButtonClickedEvent();
+                onlineReadyButton.onClick.AddListener(room.ActivateLobbyPrimary);
+                var rect = (RectTransform)onlineReadyButton.transform;
+                rect.sizeDelta = new Vector2(320f, rect.sizeDelta.y);
+                rect.anchoredPosition += new Vector2(410f, 0f);
+                onlineReadyLabel = onlineReadyButton.GetComponentInChildren<TMP_Text>(true);
+                onlineReadyButton.gameObject.SetActive(false);
             }
-            for (int i = 0; i < GetArrayLength(playerTeamValueTexts) && i < GetArrayLength(playerRows); i++)
+            onlinePlayerStatus = new TMP_Text[GetArrayLength(playerRows)];
+            for (int i = 0; i < onlinePlayerStatus.Length && i < GetArrayLength(playerTeamValueTexts); i++)
             {
-                var label = playerTeamValueTexts[i];
-                if (label == null || playerRows[i] == null) continue;
+                if (playerTeamValueTexts[i] == null || playerRows[i] == null) continue;
+                var label = Instantiate(playerTeamValueTexts[i], playerRows[i].transform, false);
+                onlinePlayerStatus[i] = label;
+                label.name = "TemporaryOnlinePlayerStatus";
                 var rect = label.rectTransform;
-                rect.SetParent(playerRows[i].transform, false);
-                rect.SetAsLastSibling();
-                rect.anchorMin = new Vector2(.07f, .20f);
-                rect.anchorMax = new Vector2(.93f, .69f);
-                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = new Vector2(170f, 70f);
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 13;
                 label.fontSizeMax = 23;
@@ -214,24 +222,38 @@ namespace YutArena.UI
             selectedTeamOption = settings.teamMode;
             startPieceCount = settings.pieceCountPerPlayer;
             targetEscapeCount = settings.targetEscapeCount;
-            turnLength = settings.maxTurnCount;
+            if (SelectedGameMode == GameMode.Escape) turnLength = settings.maxTurnCount;
+            if (SelectedGameMode == GameMode.KillTheKing)
+            {
+                killTheKingMaxRounds = settings.maxTurnCount;
+                if (!isTeamMode) killTheKingSoloHp = settings.killTheKingStartHp;
+                else if (selectedTeamOption == TeamMode.TeamMode1) killTheKingSharedTeamHp = settings.killTheKingStartHp;
+                else killTheKingTwoVsTwoHp = settings.killTheKingStartHp;
+            }
+            int timeIndex = System.Array.IndexOf(turnTimeOptions, settings.turnTimeSeconds);
+            if (timeIndex >= 0) turnTimeIndex = timeIndex;
             for (int i = 0; i < GetArrayLength(settings.playerTeams) && i < playerTeamIndexes.Length; i++)
                 playerTeamIndexes[i] = settings.playerTeams[i];
             RefreshUI();
             SetText(turnTimeValueText, settings.turnTimeSeconds + "초");
-            SetText(sharedInputLabel, onlineLocalPlayer?.inputDevice == OnlineInputDevice.Gamepad ? "내 입력: 게임패드" : "내 입력: 키보드");
-            SetText(onlineStartLabel, host ? "게임 시작" : onlineLocalPlayer?.isReady == true ? "준비 취소" : "준비");
-            for (int i = 0; i < GetArrayLength(gameModeButtons); i++)
-                SetInteractable(gameModeButtons[i], host);
-            SetInteractable(mapLeftButton, host && maps.Length > 1);
-            SetInteractable(mapRightButton, host && maps.Length > 1);
-            for (int i = 0; i < GetArrayLength(teamOptionButtons); i++)
-                SetInteractable(teamOptionButtons[i], host && isTeamMode);
-            foreach (var button in new[] { soloModeButton, teamModeButton, turnLengthLeftButton, turnLengthRightButton,
+            SetText(sharedInputLabel, onlineLocalPlayer?.inputDevice == OnlineInputDevice.Gamepad ? "게임패드" : "키보드");
+            SetText(onlineReadyLabel, onlineLocalPlayer?.isReady == true ? "준비 취소" : "준비");
+            SetActive(onlineReadyButton?.gameObject, !host);
+            SetInteractable(onlineReadyButton, !host && onlineLocalPlayer != null);
+            foreach (var button in gameModeButtons ?? System.Array.Empty<Button>())
+                if (!host) SetInteractable(button, false);
+            // Capacity belongs to the existing Photon room and is fixed at room creation.
+            SetInteractable(playerCountLeftButton, false);
+            SetInteractable(playerCountRightButton, false);
+            SetInteractable(soloModeButton, host);
+            SetInteractable(teamModeButton, host && selectedPlayerCount == 4);
+            foreach (var button in new[] { mapLeftButton, mapRightButton, turnLengthLeftButton, turnLengthRightButton,
                 turnTimeLeftButton, turnTimeRightButton, startPieceCountLeftButton, startPieceCountRightButton,
                 escapeTargetLeftButton, escapeTargetRightButton, killTheKingHpLeftButton, killTheKingHpRightButton,
                 killTheKingPieceLeftButton, killTheKingPieceRightButton, killTheKingRoundsLeftButton, killTheKingRoundsRightButton })
-                SetInteractable(button, false);
+                if (!host) SetInteractable(button, false);
+            foreach (var button in teamOptionButtons ?? System.Array.Empty<Button>())
+                if (!host) SetInteractable(button, false);
             SetInteractable(sharedInputLeftButton, onlineLocalPlayer != null);
             SetInteractable(sharedInputRightButton, onlineLocalPlayer != null);
 
@@ -241,7 +263,8 @@ namespace YutArena.UI
                 var status = player == null ? "참가자 대기 중"
                     : (player.isHost ? "방장" : player.isReady ? "준비 완료" : "준비 대기")
                       + (player == onlineLocalPlayer ? " · 나" : string.Empty);
-                SetText(playerTeamValueTexts[i], player == null ? status : $"{player.nickname}\n{status}");
+                if (i < onlinePlayerStatus.Length)
+                    SetText(onlinePlayerStatus[i], player == null ? status : $"{player.nickname}\n{status}");
                 onlinePlayerIcons?.SetOnlineDevice(i, player?.inputDevice);
             }
         }
@@ -362,42 +385,52 @@ namespace YutArena.UI
 
         private void ChangePlayerTeam(int playerIndex)
         {
-            if (onlineRoom != null)
+            if (onlineRoom != null && !onlineHost)
             {
                 if (onlineLocalPlayer?.slot == playerIndex + 1)
                     onlineRoom.SelectLobbyTeam(onlineLocalPlayer.team == 1 ? 2 : 1);
                 return;
             }
             if (!isTeamMode || playerIndex < 0 || playerIndex >= playerTeamIndexes.Length) return;
-            playerTeamIndexes[playerIndex] = playerTeamIndexes[playerIndex] == 1 ? 2 : 1;
-            RefreshUI();
+            int previousTeam = playerTeamIndexes[playerIndex];
+            int targetTeam = previousTeam == 1 ? 2 : 1;
+            if (onlineRoom != null && playerTeamIndexes.Count(t => t == targetTeam) >= 2)
+            {
+                // A full online team needs an atomic swap to preserve both team capacities.
+                int counterpart = System.Array.FindIndex(playerTeamIndexes, team => team == targetTeam);
+                if (counterpart >= 0) playerTeamIndexes[counterpart] = previousTeam;
+            }
+            playerTeamIndexes[playerIndex] = targetTeam;
+            ApplySettingsChange();
         }
 
         private void SelectGameMode(int index)
         {
             if (index < 0 || index >= gameModeOptions.Length) return;
-            if (onlineRoom != null) { onlineRoom.ChangeSettings(s => s.gameMode = (int)gameModeOptions[index]); return; }
+            if (!CanEditSettings) return;
             gameModeIndex = index;
             if (SelectedGameMode == GameMode.Classic) selectedTeamOption = TeamMode.TeamMode1;
             NormalizeStartPieceCount();
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void ChangeStartPieceCount(int step)
         {
+            if (!CanEditSettings) return;
             if (SelectedGameMode != GameMode.Escape && SelectedGameMode != GameMode.KillTheKing) return;
             var options = GetStartPieceCountOptions();
             int index = System.Array.IndexOf(options, startPieceCount);
             startPieceCount = options[Mathf.Clamp(index + step, 0, options.Length - 1)];
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void ChangeEscapeTarget(int step)
         {
+            if (!CanEditSettings) return;
             if (SelectedGameMode != GameMode.Escape) return;
             targetEscapeCount = Mathf.Clamp(targetEscapeCount + step,
                 GameRuleDefine.MinTargetEscapeCount, GameRuleDefine.MaxTargetEscapeCount);
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private int SelectedKillTheKingHp => !isTeamMode ? killTheKingSoloHp
@@ -405,6 +438,7 @@ namespace YutArena.UI
 
         private void ChangeKillTheKingHp(int step)
         {
+            if (!CanEditSettings) return;
             if (SelectedGameMode != GameMode.KillTheKing) return;
             if (!isTeamMode)
                 killTheKingSoloHp = Mathf.Clamp(killTheKingSoloHp + step, 5, 10);
@@ -414,15 +448,16 @@ namespace YutArena.UI
                 if (selectedTeamOption == TeamMode.TeamMode1) killTheKingSharedTeamHp = hp;
                 else killTheKingTwoVsTwoHp = hp;
             }
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void ChangeKillTheKingRounds(int step)
         {
+            if (!CanEditSettings) return;
             if (SelectedGameMode != GameMode.KillTheKing) return;
             killTheKingMaxRounds = Mathf.Clamp(killTheKingMaxRounds + step,
                 Mathf.Max(1, killTheKingMinRounds), Mathf.Max(killTheKingMinRounds, killTheKingMaxRoundsLimit));
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void RefreshGameModeSelection()
@@ -441,19 +476,25 @@ namespace YutArena.UI
 
         private void PreviousPlayerCount()
         {
+            if (onlineRoom != null) return;
             selectedPlayerCount = Mathf.Max(GameRuleDefine.MinDemoPlayerCount, selectedPlayerCount - 1);
             RefreshUI();
         }
 
         private void NextPlayerCount()
         {
+            if (onlineRoom != null) return;
             selectedPlayerCount = Mathf.Min(GameRuleDefine.MaxDemoPlayerCount, selectedPlayerCount + 1);
             RefreshUI();
         }
 
         private void SelectTeamMode(bool teamMode)
         {
+            if (!CanEditSettings) return;
+            if (onlineRoom != null && teamMode && selectedPlayerCount != 4) return;
             bool enteringTeamMode = teamMode && !isTeamMode;
+            if (onlineRoom != null && enteringTeamMode)
+                for (int i = 0; i < playerTeamIndexes.Length; i++) playerTeamIndexes[i] = i % 2 + 1;
             if (teamMode) selectedPlayerCount = GameRuleDefine.DefaultPlayerCount;
             isTeamMode = teamMode && CanUseTeamMode();
             if (enteringTeamMode && SelectedGameMode == GameMode.Escape)
@@ -463,16 +504,16 @@ namespace YutArena.UI
             }
             if (SelectedGameMode == GameMode.Classic) selectedTeamOption = TeamMode.TeamMode1;
             NormalizeStartPieceCount();
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void SelectTeamOption(TeamMode option)
         {
-            if (onlineRoom != null) { onlineRoom.ChangeSettings(s => { if (s.isTeamMode) s.teamMode = option; }); return; }
+            if (!CanEditSettings) return;
             if (SelectedGameMode == GameMode.Classic && option == TeamMode.TeamMode2) return;
             selectedTeamOption = option;
             startPieceCount = option == TeamMode.TeamMode1 ? 4 : 3;
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private int[] GetStartPieceCountOptions()
@@ -521,46 +562,50 @@ namespace YutArena.UI
 
         private void PreviousMap()
         {
-            if (onlineRoom != null) { ChangeOnlineMap(-1); return; }
+            if (!CanEditSettings) return;
             mapIndex = WrapIndex(mapIndex - 1, maps.Length);
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void NextMap()
         {
-            if (onlineRoom != null) { ChangeOnlineMap(1); return; }
+            if (!CanEditSettings) return;
             mapIndex = WrapIndex(mapIndex + 1, maps.Length);
-            RefreshUI();
+            ApplySettingsChange();
         }
 
-        private void ChangeOnlineMap(int offset)
+        private void ApplySettingsChange()
         {
-            if (maps.Length > 1)
-                onlineRoom.ChangeSettings(s => s.mapType = (int)maps[WrapIndex(mapIndex + offset, maps.Length)].mapType);
+            if (onlineRoom == null) RefreshUI();
+            else onlineRoom.UpdateSettings(CreateRoomSettingsData());
         }
 
         private void DecreaseTurnLength()
         {
+            if (!CanEditSettings) return;
             turnLength = Mathf.Max(GameRuleDefine.MinMaxTurnCount, turnLength - 1);
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void IncreaseTurnLength()
         {
+            if (!CanEditSettings) return;
             turnLength = Mathf.Min(GameRuleDefine.MaxMaxTurnCount, turnLength + 1);
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void PreviousTurnTime()
         {
+            if (!CanEditSettings) return;
             turnTimeIndex = Mathf.Max(0, turnTimeIndex - 1);
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void NextTurnTime()
         {
+            if (!CanEditSettings) return;
             turnTimeIndex = Mathf.Min(turnTimeOptions.Length - 1, turnTimeIndex + 1);
-            RefreshUI();
+            ApplySettingsChange();
         }
 
         private void RefreshUI()
@@ -623,7 +668,7 @@ namespace YutArena.UI
         private void RefreshStartAvailability()
         {
             SetInteractable(startGameButton, onlineRoom == null ? CanStartGame()
-                : onlineHost ? onlineSnapshot?.CanStart == true : onlineLocalPlayer != null);
+                : onlineHost && onlineSnapshot?.CanStart == true);
         }
 
         private void RefreshPlayerRows()
@@ -642,10 +687,9 @@ namespace YutArena.UI
             for (int i = 0; i < GetArrayLength(playerTeamRightButtons); i++)
             {
                 Button button = playerTeamRightButtons[i];
-                bool show = i < selectedPlayerCount && isTeamMode &&
-                    (onlineRoom == null || onlineLocalPlayer?.slot == i + 1);
+                bool show = i < selectedPlayerCount && isTeamMode;
                 SetActive(button != null ? button.gameObject : null, show);
-                SetInteractable(button, show);
+                SetInteractable(button, show && (onlineRoom == null || onlineHost || onlineLocalPlayer?.slot == i + 1));
             }
 
             for (int i = 0; i < GetArrayLength(playerTabImages); i++)
@@ -699,7 +743,7 @@ namespace YutArena.UI
 
         private void StartGame()
         {
-            if (onlineRoom != null) { onlineRoom.ActivateLobbyPrimary(); return; }
+            if (onlineRoom != null) { if (onlineHost) onlineRoom.ActivateLobbyPrimary(); return; }
             if (!CanStartGame())
             {
                 PlayInvalidStartSound();

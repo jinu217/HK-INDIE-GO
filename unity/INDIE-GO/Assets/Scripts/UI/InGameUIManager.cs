@@ -162,7 +162,6 @@ namespace YutArena.UI
             Sprite pieceSprite = null;
             int playerId = turnManager != null && turnManager.CurrentTurn != null
                 ? (int)turnManager.CurrentTurn.currentPlayer : 0;
-            if (OnlineMatchSession.Current?.CanLocalAct == false) playerId = 0;
             waitingPlayerId = playerId;
             if (playerId > 0 && playerManager != null &&
                 playerManager.TryGetPlayer(playerId, out PlayerController player) &&
@@ -200,7 +199,7 @@ namespace YutArena.UI
                 if (button == null) continue;
                 int pieceId = waitingPieceIds[i];
                 button.name = $"Piece{pieceId + 1}Button";
-                button.interactable = moveDestinationSelector != null &&
+                button.interactable = OnlineMatchSession.Current?.CanLocalAct != false && moveDestinationSelector != null &&
                     moveDestinationSelector.CanSelectWaitingPiece(playerId, pieceId);
                 Image image = button.targetGraphic as Image;
                 if (image == null) continue;
@@ -212,7 +211,7 @@ namespace YutArena.UI
 
         private void HandleWaitingPieceClicked(int buttonIndex)
         {
-            if (moveDestinationSelector == null ||
+            if (OnlineMatchSession.Current?.CanLocalAct == false || moveDestinationSelector == null ||
                 buttonIndex < 0 || buttonIndex >= waitingPieceIds.Count)
                 return;
 
@@ -401,8 +400,6 @@ namespace YutArena.UI
             if (settings == null || player == null || winConditionManager == null ||
                 settings.gameMode != GameMode.Escape) return 0;
             TeamSlot team = MatchCompositionRule.GetTeamSlot(settings, (PlayerSlot)player.PlayerId);
-            if (OnlineMatchSession.Current is OnlineMatchSession match && !match.IsHost)
-                return match.Board?.EscapeScore(team) ?? 0;
             return winConditionManager.GetEscapeCount(team);
         }
 
@@ -457,7 +454,6 @@ namespace YutArena.UI
 
         private void RefreshCurrentPlayerSkills(PlayerSlot currentPlayer)
         {
-            if (OnlineMatchSession.Current?.CanLocalAct == false) currentPlayer = PlayerSlot.None;
             CharacterData character = null;
             if (playerManager != null &&
                 playerManager.TryGetPlayer((int)currentPlayer, out PlayerController player))

@@ -15,6 +15,7 @@ internal static class Program
         var tests = new (string name, Func<Task> run)[]
         {
             ("2/3/4-player rules and invalid input", Rules),
+            ("Local lobby mode, HP, turn and shared-team settings survive authority and copies", LocalRuleParity),
             ("Construction does not connect", NoAutomaticConnection),
             ("Room lists replace, sort and clear", RoomLists),
             ("Host and client registration synchronize", Registration),
@@ -65,6 +66,36 @@ internal static class Program
         bad = LobbyRules.DefaultSettings(); bad.turnTimeSeconds = 0; Throws(() => LobbyRules.ValidateSettings(bad));
         Throws(() => LobbyRules.Nickname("\n")); Throws(() => LobbyRules.RoomName(new string('x', 41)));
         Check(!new OnlineLobbySnapshot().CanStart); return Task.CompletedTask;
+    }
+
+    private static Task LocalRuleParity()
+    {
+        var classic = LobbyRules.DefaultSettings(4, true);
+        classic.gameMode = (int)GameMode.Classic;
+        classic.teamMode = TeamMode.TeamMode1;
+        classic.maxTurnCount = 0;
+        Check(LobbyRules.ValidateSettings(classic).ToGameStartSettings().maxTurnCount == 0);
+        var ktk = LobbyRules.DefaultSettings(4, true);
+        ktk.gameMode = (int)GameMode.KillTheKing;
+        ktk.teamMode = TeamMode.TeamMode1;
+        ktk.pieceCountPerPlayer = 8;
+        ktk.killTheKingStartHp = 17;
+        ktk.maxTurnCount = 23;
+        ktk.turnTimeSeconds = 50;
+        var copy = LobbyRules.CopySettings(LobbyRules.ValidateSettings(ktk)).ToGameStartSettings();
+        Check(copy.gameMode == GameMode.KillTheKing && copy.killTheKingStartHp == 17 && copy.maxTurnCount == 23 &&
+            copy.pieceCountPerPlayer == 8 && copy.throwTimeSeconds == 50 && copy.actionTimeSeconds == 50);
+        ktk.teamMode = TeamMode.TeamMode2;
+        Throws(() => LobbyRules.ValidateSettings(ktk));
+        ktk.pieceCountPerPlayer = 2;
+        Check(LobbyRules.ValidateSettings(ktk).pieceCountPerPlayer == 2);
+        var solo = LobbyRules.DefaultSettings(2);
+        solo.gameMode = (int)GameMode.KillTheKing;
+        solo.killTheKingStartHp = 11;
+        Throws(() => LobbyRules.ValidateSettings(solo));
+        solo.killTheKingStartHp = 0;
+        Check(LobbyRules.ValidateSettings(solo).killTheKingStartHp == 7);
+        return Task.CompletedTask;
     }
 
     private static Task SharedTeamPicks()

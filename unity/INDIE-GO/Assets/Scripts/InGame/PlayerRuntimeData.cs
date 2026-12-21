@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using YutArena.Common;
 using YutArena.InGame;
+using YutArena.Managers;
 using YutArena.Online;
 
 public enum PieceState
@@ -124,11 +125,19 @@ public sealed class PlayerRuntimeData
         {
             if (StackGroupId != data.group || StackLeaderPlayerId != data.leaderOwner || StackLeaderPieceId != data.leaderId)
                 ClearStack();
+            ktkItems.Clear();
             CurrentTileId = data.tile;
             PreviousTileId = data.previous;
             State = data.state;
             cc.Clear();
             foreach (var effect in data.cc) cc.Add(effect);
+        }
+
+        internal void ApplyOnlineInventory(OnlinePieceState data)
+        {
+            ktkItems.Clear();
+            foreach (var sword in data.swords ?? Array.Empty<KtkSword>()) ktkItems.Add(sword);
+            foreach (var shield in data.shields ?? Array.Empty<KtkShield>()) ktkItems.Add(shield);
         }
 
         /// <summary>말 번호가 같아도 소유자가 다른 팀원 말을 정확히 구분합니다.</summary>

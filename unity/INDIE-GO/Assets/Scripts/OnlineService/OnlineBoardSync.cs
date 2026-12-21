@@ -27,6 +27,8 @@ namespace YutArena.Online
         public BoardTileId tile, previous;
         public PieceState state;
         public CcState[] cc;
+        public KtkSword[] swords;
+        public KtkShield[] shields;
     }
 
     [Serializable]
@@ -35,9 +37,32 @@ namespace YutArena.Online
         public OnlineTurnState turn;
         public OnlinePieceState[] pieces;
         public int[] sp, cooldown, escape;
+        public TeamSlot[] activeTeams;
+        public PlayerSlot[] tieBreakerPending;
+        public OnlineKtkState ktk;
         public int actor, tieBreaker, actionVersion;
         public bool finished;
         public GameResultData result;
+    }
+
+    [Serializable]
+    internal sealed class OnlineKtkTeamState
+    {
+        public TeamSlot team;
+        public int hp, orbs, eliminatedRound;
+        public KtkShield[] shields;
+        public KtkGhostAbility[] usedAbilities;
+        public KtkTeamStats stats;
+    }
+
+    [Serializable]
+    internal sealed class OnlineKtkState
+    {
+        public int round, maxRounds, swordPickedRound, shieldPickedRound;
+        public bool arenaHeat, suddenDeath;
+        public int sword, shield;
+        public BoardTileId swordTile, shieldTile;
+        public OnlineKtkTeamState[] teams;
     }
 
     [Serializable]
@@ -63,13 +88,25 @@ namespace YutArena.Online
     }
 
     [Serializable]
+    internal sealed class OnlineSkillResult
+    {
+        public int actor;
+        public bool succeeded, suppressExtraThrow, endTurn;
+        public string message;
+
+        internal CharacterActiveResult ToResult() => succeeded
+            ? CharacterActiveResult.Success(message, suppressExtraThrow, endTurn)
+            : CharacterActiveResult.Failure(message);
+    }
+
+    [Serializable]
     internal sealed class OnlineBoardFrame
     {
         public OnlineBoardState board;
         public BoardMovePresentation[] moves;
         public YutResult[] throws;
         public OnlineNotice[] notices;
-        public string[] skills;
+        public OnlineSkillResult[] skills;
     }
 
     // Guests install authoritative data, not gameplay events that would reroll or reapply skills.
@@ -84,7 +121,7 @@ namespace YutArena.Online
         private readonly List<BoardMovePresentation> moves = new List<BoardMovePresentation>();
         private readonly List<YutResult> throws = new List<YutResult>();
         private readonly List<OnlineNotice> notices = new List<OnlineNotice>();
-        private readonly List<string> skills = new List<string>();
+        private readonly List<OnlineSkillResult> skills = new List<OnlineSkillResult>();
         private readonly SortedDictionary<int, OnlineMatchPacket> received = new SortedDictionary<int, OnlineMatchPacket>();
         private readonly Queue<OnlineBoardFrame> presentationQueue = new Queue<OnlineBoardFrame>();
         private OnlineBoardFrame presentingFrame;
@@ -121,8 +158,6 @@ namespace YutArena.Online
         internal bool IsPresenting => turns.BoardVisuals?.HasPendingMoves == true ||
             presentingFrame != null || presentationQueue.Count > 0 || received.Count > 0;
         internal bool Finished => match.IsHost ? result != null : remote?.finished == true;
-        internal int EscapeScore(TeamSlot team) =>
-            (int)team > 0 && (int)team <= (remote?.escape.Length ?? 0) ? remote.escape[(int)team - 1] : 0;
 
         internal void Start()
         {
@@ -158,11 +193,15 @@ namespace YutArena.Online
                 {
                     owner = p.PlayerId, id = piece.PieceId, state = piece.State, tile = piece.CurrentTileId,
                     previous = piece.PreviousTileId, group = piece.StackGroupId, leaderOwner = piece.StackLeaderPlayerId,
-                    leaderId = piece.StackLeaderPieceId, cc = piece.Cc.OwnEffects.ToArray()
+                    leaderId = piece.StackLeaderPieceId, cc = piece.Cc.OwnEffects.ToArray(),
+                    swords = piece.IsStackLeader || piece.StackGroupId < 0 ? piece.KtkItems.Swords.ToArray() : Array.Empty<KtkSword>(),
+                    shields = piece.IsStackLeader || piece.StackGroupId < 0 ? piece.KtkItems.Shields.ToArray() : Array.Empty<KtkShield>()
                 })).ToArray(),
                 sp = active.Select(p => CharacterSkillRegistry.GetSkillPoints(p.PlayerId)).ToArray(),
                 cooldown = active.Select(p => CharacterSkillRegistry.GetRemainingActiveCooldown(p.PlayerId, p.SelectedCharacter)).ToArray(),
                 escape = Enumerable.Range(1, active.Count).Select(i => win.GetEscapeCount((TeamSlot)i)).ToArray(),
+                activeTeams = win.CaptureOnlineActiveTeams(), tieBreakerPending = win.TieBreakerPendingPlayers.ToArray(),
+                ktk = match.Settings.gameMode == GameMode.KillTheKing ? win.CaptureOnlineKtk() : null,
                 actor = Actor, tieBreaker = TieBreaker, actionVersion = actionVersion, finished = result != null, result = result
             };
         }
@@ -242,13 +281,17 @@ namespace YutArena.Online
                 if (p.group >= 0)
                     players.ActivePlayers[p.owner - 1].RuntimeData.Pieces[p.id].SetStackGroup(
                         p.group, players.ActivePlayers[p.leaderOwner - 1].RuntimeData.Pieces[p.leaderId]);
+            foreach (var p in remote.pieces)
+                if (p.group < 0 || (p.owner == p.leaderOwner && p.id == p.leaderId))
+                    players.ActivePlayers[p.owner - 1].RuntimeData.Pieces[p.id].ApplyOnlineInventory(p);
             foreach (var p in players.ActivePlayers)
                 foreach (var piece in p.RuntimeData.Pieces) CcBoardEffects.RefreshClones(p, piece);
+            win.ApplyOnlineWinState(remote);
             foreach (var p in players.ActivePlayers)
                 CharacterSkillRegistry.ApplyOnlineResources(p.PlayerId, p.SelectedCharacter,
                     remote.sp[p.PlayerId - 1], remote.cooldown[p.PlayerId - 1]);
             turns.ApplyOnlineTurn(remote.turn, frame.throws, frame.notices);
-            foreach (var skill in frame.skills) ShowSkill(skill);
+            foreach (var skill in frame.skills) PresentSkill(skill);
             if (remote.finished && remote.result != null && game.Session.phase != GamePhase.Result) game.EndGame(remote.result);
         }
 
@@ -273,11 +316,39 @@ namespace YutArena.Online
             return true;
         }
 
+        internal void PlayerLeft(int slot)
+        {
+            if (!match.IsHost || Finished) return;
+            win.HandlePlayerLeft((PlayerSlot)slot);
+            nextSample = 0;
+        }
+
+        internal bool RequestGhostAbility(TeamSlot team, KtkGhostAbility ability)
+        {
+            if (Finished || IsPresenting || team != MatchCompositionRule.GetPersonTeamSlot(match.Settings, (PlayerSlot)match.LocalSlot))
+                return false;
+            match.SendRequest(new OnlineMatchPacket { kind = OnlineMatchKind.GhostAbility,
+                a = (int)ability, revision = match.IsHost ? actionVersion : remote?.actionVersion ?? -1,
+                turn = turns.CurrentTurn.turnNumber });
+            return true;
+        }
+
         internal string Execute(int slot, OnlineMatchPacket packet)
         {
+            if (packet.kind == OnlineMatchKind.GhostAbility)
+            {
+                if (Finished || IsPresenting || match.Settings.gameMode != GameMode.KillTheKing ||
+                    packet.turn != turns.CurrentTurn.turnNumber || packet.revision != actionVersion ||
+                    !Enum.IsDefined(typeof(KtkGhostAbility), packet.a)) return "지금은 탈락자 능력을 사용할 수 없습니다.";
+                TeamSlot team = MatchCompositionRule.GetPersonTeamSlot(match.Settings, (PlayerSlot)slot);
+                if (!win.KillTheKing.TryUseGhostAbility(team, (KtkGhostAbility)packet.a, out string reason)) return reason;
+                actionVersion++;
+                nextSample = 0;
+                return null;
+            }
             if (packet.kind != OnlineMatchKind.Throw && packet.kind != OnlineMatchKind.Move &&
                 packet.kind != OnlineMatchKind.Skill && packet.kind != OnlineMatchKind.ForcedMove) return null;
-            if (slot != Actor || packet.turn != turns.CurrentTurn.turnNumber ||
+            if (IsPresenting || slot != Actor || packet.turn != turns.CurrentTurn.turnNumber ||
                 packet.revision != actionVersion) return "차례 또는 행동 상태가 바뀌었습니다.";
             int owner = (int)turns.CurrentTurn.currentPlayer;
             var phase = turns.CurrentTurn.currentPhase;
@@ -315,10 +386,8 @@ namespace YutArena.Online
                 {
                     var cast = CharacterSkillRegistry.TryUseActive(new CharacterActiveRequest(owner, packet.a,
                         packet.b, packet.c, (YutResult)packet.d));
-                    if (!cast.Succeeded) return "지금은 선택한 스킬을 사용할 수 없습니다.";
-                    var character = status.Data;
-                    if (character != null && !string.IsNullOrEmpty(character.active_Name))
-                        RecordSkill(owner, character.active_Name);
+                    RecordSkill(slot, cast);
+                    if (!cast.Succeeded) return cast.Message;
                 }
                 else return "스킬의 사용 조건 또는 대상이 맞지 않습니다.";
             }
@@ -332,15 +401,24 @@ namespace YutArena.Online
             if (!starting && turn.currentPhase == TurnPhase.SaveThrowResult) throws.Add(turn.lastYutResult);
         }
         private void RecordNotice(TurnNotice notice) => notices.Add(new OnlineNotice(notice));
-        private void RecordResult(GameResultData winner) => result = winner;
-        private void RecordSkill(int owner, string skill)
+        private void RecordResult(GameResultData winner)
         {
-            string message = $"{owner}P 캐릭터가 [ {skill} ] 스킬을 사용했습니다.";
-            skills.Add(message);
-            ShowSkill(message);
+            result = winner;
+            nextSample = 0;
         }
-        private static void ShowSkill(string message) =>
-            UnityEngine.Object.FindFirstObjectByType<YutArena.UI.InGameChatController>()?.AddSystemMessage(message);
+        private void RecordSkill(int slot, CharacterActiveResult result)
+        {
+            var skill = new OnlineSkillResult { actor = slot, succeeded = result.Succeeded, message = result.Message,
+                suppressExtraThrow = result.SuppressExtraThrow, endTurn = result.EndTurnAfterResolution };
+            skills.Add(skill);
+            PresentSkill(skill);
+        }
+
+        private void PresentSkill(OnlineSkillResult skill)
+        {
+            if (skill.actor != match.LocalSlot) return;
+            UnityEngine.Object.FindFirstObjectByType<ActiveSkillButtonController>()?.PresentSkillResult(skill.ToResult());
+        }
 
         public void Dispose()
         {

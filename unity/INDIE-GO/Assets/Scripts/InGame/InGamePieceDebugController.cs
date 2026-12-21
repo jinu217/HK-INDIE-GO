@@ -313,9 +313,10 @@ namespace YutArena.InGame
             if (YutArena.UI.SettingsPanel.IsBlockingInput || HasPendingMoves) { RefreshPiecePositions(); return; }
             if (OnlineMatchSession.Current is OnlineMatchSession match)
             {
-                if (match.CanLocalThrow &&
-                    (GameInput.Pressed(GameAction.Throw) ||
-                     (Gamepad.current != null && GameInput.Pressed(GameAction.Throw, Gamepad.current))))
+                bool pressed = match.LocalInputDevice == OnlineInputDevice.Keyboard
+                    ? GameInput.Pressed(GameAction.Throw)
+                    : Gamepad.current != null && GameInput.Pressed(GameAction.Throw, Gamepad.current);
+                if (match.CanLocalThrow && pressed)
                     turnManager.RequestThrow();
                 RefreshPiecePositions();
                 return;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using YutArena.Common;
 using YutArena.Managers;
+using YutArena.Online;
 
 namespace YutArena.InGame
 {
@@ -98,6 +99,15 @@ namespace YutArena.InGame
 
         private void LateUpdate() => SynchronizeBoard();
 
+        internal void ApplyOnlinePlacement(OnlineKtkState state)
+        {
+            if (SwordTile != state.swordTile) ClearSword();
+            if (ShieldTile != state.shieldTile) ClearShield();
+            SwordTile = state.swordTile;
+            ShieldTile = state.shieldTile;
+            SynchronizeBoard();
+        }
+
         // 앵커 준비가 늦거나 모든 후보 칸이 차 있으면 빈칸이 생길 때까지 생성 요청을 유지합니다.
         internal void SynchronizeBoard()
         {
@@ -105,7 +115,7 @@ namespace YutArena.InGame
             if (rules.BoardSword == null) ClearSword();
             else
             {
-                if (SwordTile == BoardTileId.None)
+                if (SwordTile == BoardTileId.None && OnlineMatchSession.Current?.IsHost != false)
                 {
                     SwordTile = ChooseFreeTile();
                     if (SwordTile != BoardTileId.None)
@@ -118,7 +128,7 @@ namespace YutArena.InGame
             if (rules.BoardShield == null) ClearShield();
             else
             {
-                if (ShieldTile == BoardTileId.None)
+                if (ShieldTile == BoardTileId.None && OnlineMatchSession.Current?.IsHost != false)
                 {
                     ShieldTile = ChooseFreeTile();
                     if (ShieldTile != BoardTileId.None)

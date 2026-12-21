@@ -13,6 +13,7 @@ namespace YutArena.Online
         internal static OnlineMatchSession Current { get; private set; }
         internal readonly GameStartSettings Settings;
         internal readonly int LocalSlot;
+        internal readonly OnlineInputDevice LocalInputDevice;
         internal readonly string[] Names;
         internal readonly bool IsHost;
         internal int[] Picks { get; private set; }
@@ -33,6 +34,8 @@ namespace YutArena.Online
         internal OnlineBoardSync Board { get; private set; }
         internal bool ExecutingAuthority { get; private set; }
         internal event Action<string> Ended;
+        internal event Action ReturningToLobby;
+        private bool lobbyReadinessReset;
 
         private readonly OnlineLobbyService service;
         private readonly Dictionary<int, int> slots;
@@ -65,6 +68,7 @@ namespace YutArena.Online
             Settings.mapType = map;
             slots = lobby.players.ToDictionary(p => p.connectionId, p => p.slot);
             LocalSlot = slots[service.LocalPlayerId];
+            LocalInputDevice = lobby.players.Single(player => player.slot == LocalSlot).inputDevice;
             localPickOwnerMask = 1 << (LocalSlot - 1);
             if (MatchCompositionRule.UsesSharedTeamCharacter(Settings))
             {
@@ -83,9 +87,17 @@ namespace YutArena.Online
         private void OnLobbyChanged(OnlineLobbySnapshot lobby)
         {
             if (Board?.Finished == true) return;
-            if (lobby == null || (lobby.revision >= lobbyRevision &&
-                slots.Keys.Any(id => !lobby.players.Any(p => p.isRegistered && p.connectionId == id))))
+            if (lobby == null) { End("방장과 연결이 끊겨 경기를 종료했습니다."); return; }
+            if (lobby.revision < lobbyRevision) return;
+            var missing = slots.Where(slot => !lobby.players.Any(p => p.isRegistered && p.connectionId == slot.Key)).ToArray();
+            if (missing.Length == 0) return;
+            if (!StartedGame || deadline != 0 || Board == null)
+            {
                 End("참가자와 연결이 끊겨 경기를 종료했습니다.");
+                return;
+            }
+            if (IsHost)
+                foreach (var slot in missing) Board.PlayerLeft(slot.Value);
         }
 
         internal void AttachPick(IEnumerable<int> catalog, float seconds)
@@ -183,6 +195,11 @@ namespace YutArena.Online
                 Board.Start();
             }
             Board.Tick(now);
+            if (Board.Finished && !lobbyReadinessReset && service.Lobby != null)
+            {
+                lobbyReadinessReset = true;
+                service.UpdateRoomSettings(service.Lobby.settings);
+            }
         }
 
         private void AdvancePickReady(double now)
@@ -241,7 +258,11 @@ namespace YutArena.Online
                 if (!slots.TryGetValue(connection, out int slot)) return;
                 if (packet.kind == OnlineMatchKind.PickReady && !StartedGame) loadedSlots.Add(slot);
                 else if (packet.kind == OnlineMatchKind.GameReady && StartedGame) loadedSlots.Add(slot);
-                else if (packet.kind == OnlineMatchKind.End) End("참가자가 경기를 나갔습니다.");
+                else if (packet.kind == OnlineMatchKind.End)
+                {
+                    if (StartedGame && deadline == 0 && Board != null) Board.PlayerLeft(slot);
+                    else End("참가자가 경기를 나갔습니다.");
+                }
                 else if (!StartedGame && pickOpen && packet.kind == OnlineMatchKind.SetPickReady)
                 {
                     if (pickAuthority.MarkReady(slot, Time.realtimeSinceStartupAsDouble))
@@ -362,6 +383,14 @@ namespace YutArena.Online
             ending = true;
             if (IsHost) Broadcast(new OnlineMatchPacket { kind = OnlineMatchKind.End, payload = reason });
             Ended?.Invoke(string.IsNullOrWhiteSpace(reason) ? "경기가 종료됐습니다." : reason);
+        }
+
+        internal void ReturnToLobby()
+        {
+            if (Board?.Finished != true || service.State != OnlineState.InLobby || service.Lobby == null) { Leave(); return; }
+            if (IsHost) Tick(); // Flush the final result and reset readiness before the board is disposed.
+            else service.SetReady(false);
+            ReturningToLobby?.Invoke();
         }
 
         internal void Leave()

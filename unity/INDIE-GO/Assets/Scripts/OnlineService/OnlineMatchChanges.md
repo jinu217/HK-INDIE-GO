@@ -118,13 +118,12 @@ RefreshTurnHighlights(player);
 return winConditionManager.GetEscapeCount(team);
 ```
 
-**후:** 온라인 턴 강조는 조작자 슬롯으로 표시한다. 각 화면 자기 슬롯에만 기존 이름 텍스트에 ‘(나)’를 붙인다. 윷 버튼/대기 말/액티브 조작은 현재 조작자만 사용하고, 참가자의 이스케이프 점수는 방장 값으로 그린다.
+**후:** 턴 강조는 조작 대상 캐릭터 슬롯으로 표시한다. 2인 1조에서는 자기 팀 캐릭터 이름에 ‘(나)’를 붙인다. 공용 윷 버튼, 대기 말, 액티브 스킬과 SP는 모든 화면에 표시하며, 현재 조작자만 사용할 수 있다. 참가자의 이스케이프 점수도 기존 승리 조건 매니저에 동기화한다.
 
 ```csharp
-RefreshTurnHighlights(OnlineMatchSession.Current != null ? turnManager.CurrentPerson : player);
-// GetEscapeScore에서
-if (OnlineMatchSession.Current is OnlineMatchSession match && !match.IsHost)
-    return match.Board?.EscapeScore(team) ?? 0;
+RefreshTurnHighlights(currentPlayer);
+// 방장이 보낸 이스케이프 점수는 ApplyOnlineWinState에서 승리 조건 매니저에 반영
+return winConditionManager.GetEscapeCount(team);
 ```
 
 ## Character 내부 스크립트
@@ -157,8 +156,18 @@ if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSes
 
 ## 범위와 검증
 
-- 온라인 지원 모드는 클래식과 이스케이프다. 킬 더 킹은 HP, 아이템과 맵 효과를 별도로 복제해야 하므로 시작을 막는다. 로컬 모드는 변경하지 않는다.
-- 경기 중 참가자가 끊기면 타이틀로 복귀한다. 경기 중 재접속·방장 이전, 결과 후 같은 방 재대기는 구현하지 않았다.
+- 클래식, 이스케이프, 킬 더 킹은 로컬과 같은 시작 설정과 규칙으로 방장에서 처리한다. 킬 더 킹의 HP, 방패, 아이템 종류·위치·소지품, 탈락, 통계와 서든데스 상태를 참가자의 기존 매니저에 복제한다.
+- 경기 완료 후 기존 결과창의 대기실 버튼으로 같은 방에 돌아간다. 방장은 준비 상태를 초기화하고 대기실에 돌아올 때 입장을 다시 연다. 방장이 남아 있는 경기에서는 참가자의 이탈을 기존 팀 탈락 규칙으로 처리한다. 방장 연결 종료와 경기 준비 중 이탈은 경기 종료로 처리하며 자동 재접속과 방장 이전은 미구현이다.
 - 통신 버전이 달라졌으므로 참가자 모두 같은 코드로 빌드해야 한다.
 - Unity 6000.3.18f1 재컴파일: 오류·경고 0개. Unity의 JsonUtility로 말 상태/CC, 턴·알림·스킬 패킷 왕복 확인.
 - 가상 전송 검증 31/31 통과(.NET 9, 프로젝트의 타깃 버전 옵션 사용). 실제 Photon 방에서의 2PC 플레이는 아직 검증하지 않았다.
+
+
+## 공용 UI 재검토 (2026-12-21)
+
+- `LobbyScene`의 `StartGameBtn`은 방장용으로 유지한다. 게스트에게만 같은 `FooterActions` 아래 오른쪽에 `TemporaryOnlineReadyButton`을 복제해 준비/취소 버튼으로 사용한다.
+- 플레이어 카드마다 `TemporaryOnlinePlayerStatus`를 카드 가운데 빈 영역에 생성해 닉네임과 참여/준비 상태를 표시한다. 기존 팀 색상 텍스트와 팀 변경 버튼은 원래 위치에 유지한다.
+- 기존 `OnlineRoomDetails`(방 이름, 코드, 복사/초대)와 `ChampionPickScene`에 이미 있던 `OnlineReadyButton`은 재사용한다. 원본 씬과 프리팹에는 변경이 없다.
+- 공용 대기 말 및 스킬 아이콘을 매 프레임 숨기는 온라인 분기를 제거했고, 스킬 결과는 기존 `SkillUseCompleted`와 성공/실패 UI 이벤트로 전달한다. 현재 턴의 참가자만 조작할 수 있다.
+- 방 정원은 온라인 방 생성 시 정해진다. 대기실에서 로컬과 동일한 세부 모드·턴·말 개수·이스케이프 목표·킬 더 킹 HP를 방장이 편집할 수 있다. 프로토콜 5에서는 이전 빌드와 같은 방에 입장할 수 없다.
+- `OnlineParityVerification.RunBatch`는 Unity에서 실제 로비 및 인게임 씬을 임시로 열어 원본 UI 위치, 준비 버튼의 간격, 공용 HUD 유지/입력 차단을 검사한다. `KtkBoardItemVerification.RunBatch`에는 킬 더 킹 상태와 인벤토리의 JSON 왕복 검사도 포함한다. 실제 Photon Cloud 두 기기 연결은 별도 확인이 필요하다.

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using YutArena.Common;
 using YutArena.Managers.GameProgress;
+using YutArena.Online;
 
 namespace YutArena.Managers
 {
@@ -17,6 +18,7 @@ namespace YutArena.Managers
     }
 
     // 결과창 수치 (기획 14번, 항목은 기획 확인 중). 팀 HP를 같이 쓰는 팀전은 팀 기준, 개인전은 팀 = 사람
+    [System.Serializable]
     public class KtkTeamStats
     {
         public int DamageDealt;   // 준 데미지 (실제로 깎인 양, 반사·가시 포함)
@@ -527,6 +529,13 @@ namespace YutArena.Managers
                 return false;
             }
 
+            if (OnlineMatchSession.Current is OnlineMatchSession match && !match.ExecutingAuthority)
+            {
+                bool requested = match.Board?.RequestGhostAbility(team, ability) == true;
+                reason = requested ? null : "지금은 탈락자 능력을 사용할 수 없습니다.";
+                return requested;
+            }
+
             int cost = GetAbilityCost(ability);
             orbsByTeam[team] -= cost;
             usedAbilitiesByTeam[team].Add(ability);
@@ -589,6 +598,57 @@ namespace YutArena.Managers
         // 자동 테스트용: HP를 바로 정함 (시작 HP 넘지 않음)
         internal void SetHpForTest(TeamSlot team, int hp) => SetHp(team, hp);
         public void TestStartArenaHeat() { if (!IsArenaHeat) StartArenaHeat(); }
+
+        internal OnlineKtkState CaptureOnlineState() => new OnlineKtkState
+        {
+            round = CurrentRound, maxRounds = settings.maxTurnCount,
+            arenaHeat = IsArenaHeat, suddenDeath = IsSuddenDeath,
+            sword = BoardSword.HasValue ? (int)BoardSword.Value : -1,
+            shield = BoardShield.HasValue ? (int)BoardShield.Value : -1,
+            swordPickedRound = swordPickedRound, shieldPickedRound = shieldPickedRound,
+            teams = hpByTeam.Keys.OrderBy(team => team).Select(team => new OnlineKtkTeamState
+            {
+                team = team, hp = GetHp(team), orbs = GetOrbs(team),
+                eliminatedRound = eliminatedRoundByTeam.TryGetValue(team, out int round) ? round : -1,
+                shields = GetShieldEffects(team).ToArray(),
+                usedAbilities = usedAbilitiesByTeam[team].OrderBy(ability => ability).ToArray(), stats = GetStats(team)
+            }).ToArray()
+        };
+
+        internal void ApplyOnlineState(OnlineKtkState state)
+        {
+            // Install host outcomes directly. Running the local spawn/damage rules here would roll twice.
+            bool startedHeat = !IsArenaHeat && state.arenaHeat;
+            bool startedSuddenDeath = !IsSuddenDeath && state.suddenDeath;
+            bool changedMaxRounds = settings.maxTurnCount != state.maxRounds;
+            CurrentRound = state.round;
+            settings.maxTurnCount = state.maxRounds;
+            IsArenaHeat = state.arenaHeat;
+            IsSuddenDeath = state.suddenDeath;
+            BoardSword = state.sword < 0 ? (KtkSword?)null : (KtkSword)state.sword;
+            BoardShield = state.shield < 0 ? (KtkShield?)null : (KtkShield)state.shield;
+            swordPickedRound = state.swordPickedRound;
+            shieldPickedRound = state.shieldPickedRound;
+            foreach (var team in state.teams)
+            {
+                bool hpChanged = GetHp(team.team) != team.hp;
+                bool orbsChanged = GetOrbs(team.team) != team.orbs;
+                bool shieldsChanged = !GetShieldEffects(team.team).SequenceEqual(team.shields);
+                hpByTeam[team.team] = team.hp;
+                orbsByTeam[team.team] = team.orbs;
+                shieldEffectsByTeam[team.team] = team.shields.ToList();
+                statsByTeam[team.team] = team.stats;
+                usedAbilitiesByTeam[team.team] = new HashSet<KtkGhostAbility>(team.usedAbilities);
+                if (team.eliminatedRound >= 0) eliminatedRoundByTeam[team.team] = team.eliminatedRound;
+                else eliminatedRoundByTeam.Remove(team.team);
+                if (hpChanged) OnHpChanged?.Invoke(team.team, team.hp);
+                if (orbsChanged) OnOrbsChanged?.Invoke(team.team, team.orbs);
+                if (shieldsChanged) OnShieldEffectsChanged?.Invoke(team.team, shieldEffectsByTeam[team.team]);
+            }
+            if (startedHeat) OnArenaHeatStarted?.Invoke();
+            if (startedSuddenDeath) OnSuddenDeathStarted?.Invoke();
+            if (changedMaxRounds) OnMaxRoundChanged?.Invoke(settings.maxTurnCount);
+        }
 
         private void SetHp(TeamSlot team, int hp)
         {

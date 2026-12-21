@@ -10,11 +10,21 @@ namespace YutArena.UI
     {
         public void ReturnToLobby()
         {
+            if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSession match)
+            {
+                match.ReturnToLobby();
+                return;
+            }
             LoadMenuScene("LobbyScene");
         }
 
         public void ReturnToStart()
         {
+            if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSession match)
+            {
+                match.Leave();
+                return;
+            }
             LoadMenuScene("StartScene");
         }
 

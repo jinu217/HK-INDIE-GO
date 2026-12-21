@@ -52,6 +52,7 @@ namespace YutArena.Online
         private YutArena.UI.LobbySceneUIController sharedLobby;
         private OnlineLobbyDetails lobbyDetails;
         private bool enterPick;
+        private bool returnToLobby;
         private string matchEnd;
         private CancellationTokenSource operation;
         private Screen screen;
@@ -167,6 +168,12 @@ namespace YutArena.Online
                 FinishMatch();
                 return;
             }
+            if (returnToLobby)
+            {
+                returnToLobby = false;
+                ReturnToMatchLobby();
+                return;
+            }
             if (enterPick)
             {
                 enterPick = false;
@@ -191,6 +198,23 @@ namespace YutArena.Online
                 case Screen.Password: GoBack(Screen.List); break;
                 case Screen.Lobby: LeaveRoom(); break;
             }
+        }
+
+        private void ReturnToMatchLobby()
+        {
+            match?.Dispose();
+            match = null;
+            GameStartSettingsHolder.Current = null;
+            GameStartSettingsHolder.CurrentRoomSettings = null;
+            CharacterSelectionResult.Clear();
+            Time.timeScale = 1;
+            if (service.State != OnlineState.InLobby)
+            {
+                matchEnd = "대기실 연결이 종료됐습니다.";
+                return;
+            }
+            if (service.IsHost) transport.OpenAdmission();
+            OpenWaitingScene();
         }
 
         private async void FinishMatch()
@@ -289,7 +313,7 @@ namespace YutArena.Online
                 return;
             }
             var settings = LobbyRules.DefaultSettings(composition == 0 ? capacity : 4, composition != 0);
-            if (composition == 2) settings.teamMode = TeamMode.TeamMode2;
+            if (composition == 2) { settings.teamMode = TeamMode.TeamMode2; settings.pieceCountPerPlayer = 3; }
             var request = new CreateOnlineRoom
             {
                 RoomName = roomName.text,
@@ -462,13 +486,15 @@ namespace YutArena.Online
             if (screen == Screen.Lobby) ApplyLobbyAction(() => service.SetTeam(team));
         }
 
-        internal void ChangeSettings(Action<RoomSettingsData> change) => ApplyLobbyAction(() =>
+        internal void UpdateSettings(RoomSettingsData settings)
         {
-            var settings = service.Lobby?.settings;
-            if (screen != Screen.Lobby || settings == null || !service.IsHost) return;
-            change(settings);
-            service.UpdateRoomSettings(settings);
-        });
+            ApplyLobbyAction(() =>
+            {
+                if (screen != Screen.Lobby || !service.IsHost) return;
+                service.UpdateRoomSettings(settings);
+            });
+            RenderLobby(service.Lobby);
+        }
 
         private void ShowStartBoundary() => ApplyLobbyAction(StartMatch);
 
@@ -479,11 +505,6 @@ namespace YutArena.Online
             // Only the current authoritative readiness snapshot can start a match.
             var lobby = Room;
             if (lobby?.CanStart != true) return;
-            if ((YutArena.Common.GameMode)lobby.settings.gameMode == YutArena.Common.GameMode.KillTheKing)
-            {
-                lobbyDetails.SetMessage("킬 더 킹은 현재 온라인에서 지원하지 않습니다. 클래식 또는 이스케이프를 선택해 주세요.");
-                return;
-            }
             var map = (MapType)lobby.settings.mapType;
             if (map == MapType.Random) map = (MapType)UnityEngine.Random.Range((int)MapType.Basic, (int)MapType.Korean + 1);
             string id = Guid.NewGuid().ToString("N");
@@ -514,6 +535,8 @@ namespace YutArena.Online
         {
             match = new OnlineMatchSession(service, lobby, id, map);
             match.Ended += reason => matchEnd ??= reason;
+            match.ReturningToLobby += () => returnToLobby = true;
+            GameStartSettingsHolder.CurrentRoomSettings = LobbyRules.CopySettings(lobby.settings);
             GameStartSettingsHolder.Current = match.Settings;
             DontDestroyOnLoad(gameObject);
             Show(Screen.Closed);

@@ -9,7 +9,7 @@ namespace YutArena.Online
         public const int MaxPlayers = 4;
         public static RoomSettingsData DefaultSettings(int playerCount = 4, bool teamMode = false) => new RoomSettingsData
         {
-            gameMode = (int)GameMode.Classic, mapType = (int)MapType.Random,
+            gameMode = (int)GameMode.Escape, mapType = (int)MapType.Random,
             matchComposition = (int)(teamMode ? MatchComposition.TwoVsTwo :
                 playerCount == 2 ? MatchComposition.OneVsOne : playerCount == 3 ? MatchComposition.OneVsOneVsOne : MatchComposition.OneVsOneVsOneVsOne),
             playerCount = playerCount, isTeamMode = teamMode, teamMode = TeamMode.TeamMode1,
@@ -25,6 +25,7 @@ namespace YutArena.Online
             gameMode = s.gameMode, mapType = s.mapType, matchComposition = s.matchComposition,
             playerCount = s.playerCount, pieceCountPerPlayer = s.pieceCountPerPlayer,
             targetEscapeCount = s.targetEscapeCount, maxTurnCount = s.maxTurnCount,
+            killTheKingStartHp = s.killTheKingStartHp,
             turnTimeSeconds = s.turnTimeSeconds, isTeamMode = s.isTeamMode, teamMode = s.teamMode,
             playerTeams = s.playerTeams == null ? null : (int[])s.playerTeams.Clone()
         };
@@ -41,9 +42,28 @@ namespace YutArena.Online
                 MatchCompositionRule.GetPlayerCount(composition) == s.playerCount, "대전 구성과 인원이 일치해야 합니다.");
             Require(s.isTeamMode == (composition == MatchComposition.TwoVsTwo), "팀전 여부와 대전 구성이 일치해야 합니다.");
             Require(Enum.IsDefined(typeof(TeamMode), s.teamMode), "지원하지 않는 팀전 진행 방식입니다.");
-            Require(InRange(s.pieceCountPerPlayer, GameRuleDefine.MinPieceCountPerPlayer, GameRuleDefine.MaxPieceCountPerPlayer), "말 개수는 3~5개입니다.");
+            var mode = (GameMode)s.gameMode;
+            if (mode == GameMode.Classic)
+            {
+                s.maxTurnCount = 0;
+                s.pieceCountPerPlayer = GameRuleDefine.DefaultPieceCountPerPlayer;
+                s.teamMode = TeamMode.TeamMode1;
+            }
+            bool validPieceCount = s.isTeamMode
+                ? s.teamMode == TeamMode.TeamMode1
+                    ? new[] { 2, 4, 6, 8 }.Contains(s.pieceCountPerPlayer)
+                    : InRange(s.pieceCountPerPlayer, 2, 4)
+                : InRange(s.pieceCountPerPlayer, GameRuleDefine.MinPieceCountPerPlayer, GameRuleDefine.MaxPieceCountPerPlayer);
+            Require(validPieceCount, "대전 방식에 맞는 말 개수를 선택해 주세요.");
             Require(InRange(s.targetEscapeCount, GameRuleDefine.MinTargetEscapeCount, GameRuleDefine.MaxTargetEscapeCount), "탈출 목표는 2~10입니다.");
-            Require(InRange(s.maxTurnCount, GameRuleDefine.MinMaxTurnCount, GameRuleDefine.MaxMaxTurnCount), "최대 턴은 10~25입니다.");
+            Require(mode == GameMode.Classic || InRange(s.maxTurnCount, GameRuleDefine.MinMaxTurnCount, GameRuleDefine.MaxMaxTurnCount), "최대 턴은 10~25입니다.");
+            if (mode == GameMode.KillTheKing)
+            {
+                // Older room settings omit HP; use the same defaults as the local lobby.
+                if (s.killTheKingStartHp == 0) s.killTheKingStartHp = s.isTeamMode && s.teamMode == TeamMode.TeamMode2 ? 10 : 7;
+                Require(s.isTeamMode ? s.killTheKingStartHp >= 1 : InRange(s.killTheKingStartHp, 5, 10), "킬 더 킹 시작 HP가 올바르지 않습니다.");
+            }
+            else s.killTheKingStartHp = 0;
             Require(InRange(s.turnTimeSeconds, GameRuleDefine.MinTurnTimeSeconds, GameRuleDefine.MaxTurnTimeSeconds), "턴 시간은 10~60초입니다.");
             if (s.isTeamMode)
             {

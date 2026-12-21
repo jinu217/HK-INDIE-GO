@@ -10,6 +10,7 @@ using UnityEngine;
 using YutArena.Common;
 using YutArena.InGame;
 using YutArena.Managers;
+using YutArena.Online;
 
 /// <summary>실제 이동·업기·잡기 API로 아이템 배치/획득을 확인합니다. 저장된 씬은 변경하지 않습니다.</summary>
 public static class KtkBoardItemVerification
@@ -64,6 +65,7 @@ public static class KtkBoardItemVerification
             CheckSharedTeamPickup();
             CheckCaptureAndRetire();
             CheckEscapeAndSuddenDeath();
+            CheckOnlineStateRoundTrip();
             CheckOccupiedBoardAndReinitialize();
             CheckQaItemDisplay();
             var movementRegression = TeamCaptureStackVerification.RunChecks();
@@ -284,6 +286,49 @@ public static class KtkBoardItemVerification
             f.Items.SynchronizeBoard();
             Check("Sudden death converts carried and placed swords", f.P(1).KtkItems.Swords[0] == KtkSword.Demon &&
                 f.Rules.BoardSword == KtkSword.Demon && f.Items.transform.Find("KtkSword_Demon") != null);
+        }
+    }
+
+    private static void CheckOnlineStateRoundTrip()
+    {
+        string packet;
+        BoardTileId sword, shield;
+        using (var host = new Fixture())
+        {
+            host.Spawn();
+            sword = host.Items.SwordTile;
+            shield = host.Items.ShieldTile;
+            host.Rules.ApplyDamage(TeamSlot.TeamA, TeamSlot.TeamB, 3);
+            host.Rules.AddShieldEffect(TeamSlot.TeamA, KtkShield.Mirror);
+            host.Rules.NotifyItemsStolen(TeamSlot.TeamA, 2);
+            host.Settings.maxTurnCount = 19;
+            var state = new OnlineBoardState
+            {
+                activeTeams = host.Wins.CaptureOnlineActiveTeams(), escape = new[] { 2, 1, 0, 0 },
+                tieBreakerPending = new[] { PlayerSlot.Player3, PlayerSlot.Player4 }, ktk = host.Wins.CaptureOnlineKtk()
+            };
+            packet = JsonUtility.ToJson(state);
+        }
+        using (var guest = new Fixture())
+        {
+            var state = JsonUtility.FromJson<OnlineBoardState>(packet);
+            guest.Wins.ApplyOnlineWinState(state);
+            Check("Online KTK HP, damage and items stolen survive serialization", guest.Rules.GetHp(TeamSlot.TeamB) == 7 &&
+                guest.Rules.GetStats(TeamSlot.TeamA).DamageDealt == 3 && guest.Rules.GetStats(TeamSlot.TeamA).ItemsStolen == 2);
+            Check("Online KTK shield effects and authoritative item locations are exact", guest.Rules.GetShieldEffects(TeamSlot.TeamA).SequenceEqual(new[] { KtkShield.Mirror }) &&
+                guest.Items.SwordTile == sword && guest.Items.ShieldTile == shield && guest.Rules.CurrentRound == 2);
+            Check("Online shared victory state updates existing manager getters", guest.Settings.maxTurnCount == 19 &&
+                guest.Wins.GetEscapeCount(TeamSlot.TeamA) == 2 && guest.Wins.TieBreakerPendingPlayers.SequenceEqual(state.tieBreakerPending));
+            var piece = guest.P(1);
+            var inventory = new OnlinePieceState { group = -1, tile = BoardTileId.Outer06, state = PieceState.InBoard,
+                cc = System.Array.Empty<CcState>(), swords = new[] { KtkSword.Twin }, shields = new[] { KtkShield.Thorn } };
+            inventory = JsonUtility.FromJson<OnlinePieceState>(JsonUtility.ToJson(inventory));
+            piece.ApplyOnlinePosition(inventory);
+            piece.ApplyOnlineInventory(inventory);
+            piece.ApplyOnlinePosition(inventory);
+            piece.ApplyOnlineInventory(inventory);
+            Check("Repeated online inventory frames do not duplicate items", piece.KtkItems.Count == 2 &&
+                piece.KtkItems.Swords[0] == KtkSword.Twin && piece.KtkItems.Shields[0] == KtkShield.Thorn);
         }
     }
 

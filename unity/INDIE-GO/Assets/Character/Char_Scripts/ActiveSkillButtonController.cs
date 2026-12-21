@@ -85,14 +85,15 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
 
     private void Update()
     {
-        if (!CharacterSkillRegistry.AreSkillsEnabled ||
-            YutArena.Online.OnlineMatchSession.Current?.CanLocalAct == false)
+        if (!CharacterSkillRegistry.AreSkillsEnabled)
         {
             if (currentCharacter != null || isSelectingCaster || isSelectingTarget)
                 ResetTurnSelection();
             SetButtonVisible(false);
             return;
         }
+        if (!AllowsLocalInput && (isSelectingCaster || isSelectingTarget))
+            EndSkillSelection(clearCaster: true, clearTarget: true, refresh: false);
         // 말 프리팹 생성이 UI 초기화보다 늦는 경우에도, 현재 턴의 활성 스킬 UI를 놓치지 않도록 재탐색한다.
         if (currentCharacter == null)
         {
@@ -169,8 +170,7 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
     {
         ResolveDependencies();
 
-        if (!CharacterSkillRegistry.AreSkillsEnabled || turnManager == null ||
-            YutArena.Online.OnlineMatchSession.Current?.CanLocalAct == false)
+        if (!CharacterSkillRegistry.AreSkillsEnabled || turnManager == null)
         {
             ResetTurnSelection();
             SetButtonVisible(false);
@@ -283,7 +283,6 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
         SetButtonVisible(false);
 
         if (!CharacterSkillRegistry.AreSkillsEnabled || playerManager == null ||
-            YutArena.Online.OnlineMatchSession.Current?.CanLocalAct == false ||
             !playerManager.TryGetPlayer(playerId, out PlayerController player) ||
             player.RuntimeData == null)
         {
@@ -416,6 +415,12 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
                 request.CasterPieceId, request.TargetPlayerId, request.TargetPieceId, (int)request.SelectedYutResult) == true;
 
         CharacterActiveResult result = CharacterSkillRegistry.TryUseActive(request);
+        PresentSkillResult(result);
+        return result.Succeeded;
+    }
+
+    internal void PresentSkillResult(CharacterActiveResult result)
+    {
         SkillUseCompleted?.Invoke(result);
 
         if (result.Succeeded)
@@ -426,7 +431,6 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
             onSkillFailed?.Invoke(result.Message);
 
         RefreshForCurrentTurn();
-        return result.Succeeded;
     }
 
     private void SetButtonVisible(bool visible)

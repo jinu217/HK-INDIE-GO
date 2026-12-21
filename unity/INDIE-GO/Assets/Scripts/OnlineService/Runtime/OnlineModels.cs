@@ -111,7 +111,7 @@ namespace YutArena.Online
 
     public enum LobbyMessageKind { Hello = 1, Ready = 2, Team = 3, Sync = 4, Snapshot = 5, Rejection = 6, Match = 7, InputDevice = 8 }
 
-    public enum OnlineMatchKind { StartPick = 1, PickReady, PickState, Pick, Unpick, StartGame, GameReady, GameState, Throw, Move, Skill, End, ForcedMove, Feedback, SetPickReady }
+    public enum OnlineMatchKind { StartPick = 1, PickReady, PickState, Pick, Unpick, StartGame, GameReady, GameState, Throw, Move, Skill, End, ForcedMove, Feedback, SetPickReady, GhostAbility }
 
     [Serializable]
     public sealed class OnlineMatchPacket
@@ -131,7 +131,7 @@ namespace YutArena.Online
     [Serializable]
     public sealed class LobbyMessage
     {
-        public const int Protocol = 4;
+        public const int Protocol = 5;
         public int protocol = Protocol;
         public LobbyMessageKind kind;
         public string nickname;

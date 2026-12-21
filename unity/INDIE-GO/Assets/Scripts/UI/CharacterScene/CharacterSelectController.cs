@@ -790,8 +790,9 @@ namespace YutArena.UI.CharacterScene
             bool inputAvailable = !IsInfoPanelOpen && !YutArena.UI.SettingsPanel.IsBlockingInput && !match.PickReadyPending;
             if (canPreview && inputAvailable)
             {
-                ProcessKeyboardInput(local, confirmOnClick: false);
-                ProcessGamepadInput(local, Gamepad.current);
+                if (match.LocalInputDevice == OnlineInputDevice.Keyboard)
+                    ProcessKeyboardInput(local, confirmOnClick: false);
+                else ProcessGamepadInput(local, Gamepad.current);
             }
             RefreshUI();
             if (onlineReadyButton != null)
