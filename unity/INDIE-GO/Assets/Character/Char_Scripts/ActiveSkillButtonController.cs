@@ -177,6 +177,12 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
             return;
         }
 
+        if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSession match)
+        {
+            ShowButtonForPlayer((int)match.LocalCharacter);
+            return;
+        }
+
         TurnContext turn = turnManager.CurrentTurn;
         if (turn == null ||
             turn.currentPlayer == PlayerSlot.None ||
@@ -247,10 +253,11 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
         EndSkillSelection(clearCaster: true, clearTarget: true, refresh: false);
         ResetSkillArguments();
         preferredCasterPieceId = -1;
-        ShowButtonForPlayer((int)player);
+        int playerId = (int)(YutArena.Online.OnlineMatchSession.Current?.LocalCharacter ?? player);
+        ShowButtonForPlayer(playerId);
 
         if (currentCharacter == null)
-            StartCoroutine(RetryPlayerAfterPieceCreation((int)player));
+            StartCoroutine(RetryPlayerAfterPieceCreation(playerId));
     }
 
     private void HandleTurnEnded(PlayerSlot player)
@@ -258,7 +265,9 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
         if (currentPlayerId != (int)player) return;
 
         ResetTurnSelection();
-        SetButtonVisible(false);
+        if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSession match)
+            ShowButtonForPlayer((int)match.LocalCharacter);
+        else SetButtonVisible(false);
     }
 
     private void HandleTurnPhaseChanged(TurnContext turn)

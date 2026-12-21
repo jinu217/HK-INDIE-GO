@@ -146,7 +146,7 @@ namespace YutArena.UI
         private readonly List<Image> availablePieceImages = new List<Image>();
         private PlayerRuntimeData availablePieceRuntimeData;
 
-        public void Refresh(PlayerController player, GameStartSettings settings, int escapeScore)
+        public void Refresh(PlayerController player, GameStartSettings settings, int escapeScore, bool showPersonalHud = true)
         {
             if (player == null || player.RuntimeData == null)
             {
@@ -158,7 +158,7 @@ namespace YutArena.UI
 
             CharacterData character = player.SelectedCharacter;
             currentCharacter = character;
-            skillsVisible = settings == null || settings.gameMode != GameMode.Classic;
+            skillsVisible = showPersonalHud && (settings == null || settings.gameMode != GameMode.Classic);
             if (skillRoot != null) skillRoot.SetActive(skillsVisible);
             if (!skillsVisible)
             {
@@ -177,9 +177,9 @@ namespace YutArena.UI
                 characterImage.enabled = characterImage.sprite != null;
             }
 
-            SetImage(passiveSkillImage, character != null ? character.passive_Icon : null);
-            SetImage(activeSkillImage, character != null ? character.active_Icon : null);
-            RefreshVictoryCondition(player, settings, escapeScore);
+            SetImage(passiveSkillImage, showPersonalHud && character != null ? character.passive_Icon : null);
+            SetImage(activeSkillImage, showPersonalHud && character != null ? character.active_Icon : null);
+            RefreshVictoryCondition(player, settings, escapeScore, showPersonalHud);
         }
 
         private static void SetImage(Image target, Sprite sprite)
@@ -209,11 +209,17 @@ namespace YutArena.UI
             if (skillDetailPanel != null) skillDetailPanel.Hide();
         }
 
-        public void RefreshVictoryCondition(PlayerController player, GameStartSettings settings, int escapeScore)
+        public void RefreshVictoryCondition(PlayerController player, GameStartSettings settings, int escapeScore, bool showPersonalHud = true)
         {
             if (player == null || player.RuntimeData == null) return;
 
-            RefreshAvailablePieceImages(player);
+            if (showPersonalHud) RefreshAvailablePieceImages(player);
+            else
+            {
+                if (availablePieceImageTemplate != null) availablePieceImageTemplate.gameObject.SetActive(false);
+                foreach (Image image in availablePieceImages)
+                    if (image != null) image.gameObject.SetActive(false);
+            }
 
             bool isEscape = settings != null && settings.gameMode == GameMode.Escape;
             bool isClassic = settings != null && settings.gameMode == GameMode.Classic;

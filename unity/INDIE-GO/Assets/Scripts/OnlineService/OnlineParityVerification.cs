@@ -49,13 +49,14 @@ namespace YutArena.Online
             Debug.Log("PASS " + label);
         }
 
-        private static OnlineLobbySnapshot Snapshot(RoomSettingsData settings) => new OnlineLobbySnapshot
+        private static OnlineLobbySnapshot Snapshot(RoomSettingsData settings, int localSlot = 1) => new OnlineLobbySnapshot
         {
             sessionId = Guid.NewGuid().ToString("N"), capacity = settings.playerCount, settings = settings,
             players = Enumerable.Range(0, settings.playerCount).Select(i => new OnlineLobbyPlayer
             {
                 // Offline service has no connection ID; zero is the synthetic local slot for this test.
-                connectionId = i, slot = i + 1, nickname = "P" + (i + 1), isRegistered = true,
+                connectionId = i == localSlot - 1 ? 0 : i < localSlot - 1 ? i + 1 : i,
+                slot = i + 1, nickname = "P" + (i + 1), isRegistered = true,
                 isHost = i == 1, isReady = true, team = settings.isTeamMode ? settings.playerTeams[i] : i + 1
             }).ToArray()
         };
@@ -81,13 +82,33 @@ namespace YutArena.Online
                 settings.maxTurnCount = 22;
                 settings.turnTimeSeconds = 40;
                 var snapshot = Snapshot(settings);
+                snapshot.players[0].inputDevice = OnlineInputDevice.Gamepad;
+                var details = Find<OnlineLobbyDetails>(scene);
+                details.Render(snapshot);
+                Check("Lobby displays the same authoritative room code", Field<TMP_Text>(details, "roomCode").text == snapshot.sessionId);
                 lobby.RenderOnline(snapshot, 1, true);
                 var hostSettings = lobby.GetCurrentRoomSettingsData();
                 Check("Online host retains the local KTK configuration controls", hostSettings.killTheKingStartHp == 8 &&
                     hostSettings.maxTurnCount == 22 && hostSettings.turnTimeSeconds == 40 &&
                     Field<Button>(lobby, "killTheKingHpLeftButton").interactable &&
                     Field<Button>(lobby, "killTheKingRoundsRightButton").interactable && start.interactable);
+                var kicks = Field<Button[]>(lobby, "onlineKickButtons");
+                var statuses = Field<TMP_Text[]>(lobby, "onlinePlayerStatus");
+                var controllerIcons = Field<Image[]>(Find<LobbyControllerJoinInput>(scene), "playerControllerImages");
+                Check("Host kick controls exclude its own seat and show every registered guest", kicks[0].gameObject.activeSelf &&
+                    !kicks[1].gameObject.activeSelf && kicks[2].gameObject.activeSelf && kicks[3].gameObject.activeSelf);
+                Check("Every participant sees each registered device selection", statuses[0].text.Contains("게임패드") &&
+                    statuses[1].text.Contains("키보드") && controllerIcons[0].sprite != controllerIcons[1].sprite);
+                var statusRect = statuses[0].rectTransform;
+                var kickRect = (RectTransform)kicks[0].transform;
+                Check("Temporary kick control is below the additional status without overlap", kickRect.parent == statusRect.parent &&
+                    kickRect.anchoredPosition.y + kickRect.sizeDelta.y / 2f < statusRect.anchoredPosition.y - statusRect.sizeDelta.y / 2f);
+                var vacant = snapshot.Copy();
+                vacant.players = vacant.players.Where(player => player.slot != 4).ToArray();
+                lobby.RenderOnline(vacant, 1, true);
+                Check("Vacant card has no kick control or device icon", !kicks[3].gameObject.activeSelf && !controllerIcons[3].gameObject.activeSelf);
                 lobby.RenderOnline(snapshot, 0, false);
+                Check("Guest has no kick controls", kicks.All(button => !button.gameObject.activeSelf));
                 var ready = Field<Button>(lobby, "onlineReadyButton");
                 var readyRect = (RectTransform)ready.transform;
                 Check("Guest ready is beside the original start, with no overlap", ready.gameObject.activeSelf &&
@@ -109,31 +130,62 @@ namespace YutArena.Online
             var players = Find<PlayerManager>(scene);
             var turns = Find<TestTurnManager>(scene);
             var hud = Find<InGameUIManager>(scene);
-            var character = AssetDatabase.FindAssets("t:CharacterData").Select(guid =>
-                AssetDatabase.LoadAssetAtPath<CharacterData>(AssetDatabase.GUIDToAssetPath(guid)))
-                .First(data => data != null && data.piecePrefab != null && data.active_Icon != null && data.pieceImage != null);
+            var own = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<CharacterData>("Assets/Character/Char_Info/CHAR_003_SO.asset"));
+            var other = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<CharacterData>("Assets/Character/Char_Info/CHAR_008_SO.asset"));
+            own.visualModelPrefab = other.visualModelPrefab = null;
             var settings = LobbyRules.DefaultSettings(2);
-            CharacterSelectionResult.Set(new[] { character.char_ID, character.char_ID }, new[] { character, character }, 2);
+            CharacterSelectionResult.Set(new[] { own.char_ID, other.char_ID }, new[] { own, other }, 2);
             try
             {
                 players.SetupPlayers(settings.ToGameStartSettings());
                 turns.Initialize(settings.ToGameStartSettings());
                 turns.CurrentTurn.currentPlayer = PlayerSlot.Player2;
                 turns.CurrentTurn.currentPhase = TurnPhase.WaitAction;
+                var ownStatus = new GameObject("Own skill test").AddComponent<CHAR_003_Status>();
+                ownStatus.transform.SetParent(players.ActivePlayers[0].transform);
+                var otherStatus = new GameObject("Other skill test").AddComponent<CHAR_008_Status>();
+                otherStatus.transform.SetParent(players.ActivePlayers[1].transform);
+                ownStatus.Initialize(own);
+                otherStatus.Initialize(other);
+                var register = typeof(CharacterStatusBehaviour).GetMethod("TryRegisterRuntime", BindingFlags.Instance | BindingFlags.NonPublic);
+                register.Invoke(ownStatus, null);
+                register.Invoke(otherStatus, null);
+                players.ActivePlayers[1].RuntimeData.Pieces[0].MoveTo(BoardTileId.Outer02);
+                CharacterSkillRegistry.ApplyOnlineResources(1, own, 1, 0);
+                CharacterSkillRegistry.ApplyOnlineResources(2, other, 0, 0);
+                var skillButton = Find<ActiveSkillButtonController>(scene);
+                Invoke(skillButton, "Awake");
+                var panels = Field<InGamePlayerPanelView[]>(hud, "playerPanels");
+                var runtimeField = typeof(InGamePlayerPanelView).GetField("availablePieceRuntimeData", BindingFlags.Instance | BindingFlags.NonPublic);
+                for (int i = 0; i < players.ActivePlayers.Count; i++)
+                    runtimeField.SetValue(panels[i], players.ActivePlayers[i].RuntimeData);
                 Invoke(hud, "Awake");
+                Invoke(hud, "OnEnable");
                 hud.RefreshAll();
                 var buttons = Field<List<Button>>(hud, "commonPieceButtons");
-                int count = buttons.Count;
                 var skill = Field<Image>(hud, "activeSkillImage");
-                var image = skill.sprite;
-                Check("Local common HUD has waiting pieces and current character skill", count > 0 && image != null && skill.enabled);
+                var theme = Field<InGameHUDTheme>(hud, "theme");
+                var spImages = Field<List<Image>>(hud, "spImages");
+                int FilledSp() => spImages.Count(image => image.gameObject.activeSelf && image.sprite == theme.skillPointFilled && image.color == Color.white);
+                Check("Local common HUD follows the current player", buttons.Count == 3 && skill.sprite == other.active_Icon &&
+                    Field<int>(skillButton, "currentPlayerId") == 2 && FilledSp() == 0);
                 var service = new OnlineLobbyService(new PhotonFusionTransport(() => throw new InvalidOperationException("Offline verification must not create a runner")));
                 using (var guest = new OnlineMatchSession(service, Snapshot(settings), "test", MapType.Basic))
                 {
                     hud.RefreshAll();
-                    Check("Online observer retains the common HUD without action permission", buttons.Count == count &&
-                        buttons.All(button => button.gameObject.activeSelf && !button.interactable) && skill.enabled && skill.sprite == image);
-                    var skillButton = Find<ActiveSkillButtonController>(scene);
+                    Check("Online HUD displays the local player's pieces and skill during the opponent turn", buttons.Count == 4 &&
+                        buttons.All(button => button.gameObject.activeSelf && !button.interactable && ((Image)button.targetGraphic).sprite == own.pieceImage) &&
+                        skill.enabled && skill.sprite == own.active_Icon && Field<int>(skillButton, "currentPlayerId") == 1 &&
+                        !Field<Button>(skillButton, "skillButton").interactable);
+                    Check("Online SP follows the local player independent of the active turn", FilledSp() == 1 &&
+                        spImages.Count(image => image.gameObject.activeSelf) == CharacterSkillRegistry.GetMaxSkillPoints(1));
+                    CharacterSkillRegistry.ApplyOnlineResources(2, other, 1, 0);
+                    Check("Opponent SP updates cannot change the local SP display", FilledSp() == 1);
+                    CharacterSkillRegistry.ApplyOnlineResources(1, own, 0, 0);
+                    Check("Local SP changes are displayed even during an opponent turn", FilledSp() == 0);
+                    Check("Opponent panel keeps its public status but hides its skill and waiting-piece HUD", panels[1].gameObject.activeSelf &&
+                        !Field<bool>(panels[1], "skillsVisible") && Field<List<Image>>(panels[1], "availablePieceImages").All(image => !image.gameObject.activeSelf) &&
+                        Field<bool>(panels[0], "skillsVisible"));
                     int completed = 0;
                     skillButton.SkillUseCompleted += result =>
                     {
@@ -149,8 +201,23 @@ namespace YutArena.Online
                     }
                     Check("Authoritative skill outcome uses the existing local HUD event", completed == 1);
                 }
+                var shared = LobbyRules.DefaultSettings(4, true);
+                shared.playerTeams = new[] { 2, 1, 1, 2 };
+                turns.CurrentTurn.currentPlayer = PlayerSlot.Player1;
+                using (var participant = new OnlineMatchSession(service, Snapshot(shared, 4), "team", MapType.Basic))
+                {
+                    int hudPlayer = (int)typeof(InGameUIManager).GetProperty("HudPlayerId", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(hud);
+                    Check("Shared-team participant HUD maps P4 to its own blue character", participant.LocalSlot == 4 &&
+                        participant.LocalCharacter == PlayerSlot.Player2 && hudPlayer == 2);
+                }
             }
-            finally { CharacterSelectionResult.Clear(); }
+            finally
+            {
+                Invoke(hud, "OnDisable");
+                CharacterSelectionResult.Clear();
+                UnityEngine.Object.DestroyImmediate(own);
+                UnityEngine.Object.DestroyImmediate(other);
+            }
         }
     }
 }

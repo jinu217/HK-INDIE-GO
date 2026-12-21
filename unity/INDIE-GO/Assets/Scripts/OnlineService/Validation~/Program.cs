@@ -29,6 +29,7 @@ internal static class Program
             ("Team capacity rejects overbooking", TeamCapacity),
             ("Vacant team presets rebalance on join", TeamVacancy),
             ("Departures keep slots stable; rejoin fills vacancy", LeaveAndRejoin),
+            ("Only hosts can kick registered guests; remaining clients and room stay synchronized", KickAuthority),
             ("External copies cannot mutate authority", DefensiveCopies),
             ("Out-of-order snapshots cannot roll back state", RevisionOrdering),
             ("Malformed snapshots cannot replace valid state", InvalidSnapshot),
@@ -75,6 +76,12 @@ internal static class Program
         classic.teamMode = TeamMode.TeamMode1;
         classic.maxTurnCount = 0;
         Check(LobbyRules.ValidateSettings(classic).ToGameStartSettings().maxTurnCount == 0);
+        var escape = LobbyRules.DefaultSettings(2);
+        escape.targetEscapeCount = 9;
+        escape.maxTurnCount = 18;
+        var escapeSettings = LobbyRules.ValidateSettings(escape).ToGameStartSettings();
+        Check(escapeSettings.gameMode == GameMode.Escape && escapeSettings.targetEscapeCount == 9 &&
+            escapeSettings.maxTurnCount == 18 && escapeSettings.killTheKingStartHp == 0);
         var ktk = LobbyRules.DefaultSettings(4, true);
         ktk.gameMode = (int)GameMode.KillTheKing;
         ktk.teamMode = TeamMode.TeamMode1;
@@ -304,6 +311,30 @@ internal static class Program
         var replacement = await Join(h);
         Check(replacement.LocalPlayerId != oldId && replacement.Lobby.players.Single(p => p.connectionId == replacement.LocalPlayerId).slot == 2);
     }
+    private static async Task KickAuthority()
+    {
+        var (h, host) = await Host();
+        var removed = await Join(h, "추방 대상");
+        var remaining = await Join(h, "남은 참가자");
+        int removedId = removed.LocalPlayerId;
+        int remainingId = remaining.LocalPlayerId;
+        removed.SetReady(true);
+        remaining.SetReady(true);
+        Throws(() => remaining.KickPlayer(removedId), OnlineErrorCode.Rejected);
+        Throws(() => host.KickPlayer(host.LocalPlayerId));
+        Throws(() => host.KickPlayer(999));
+        Check(host.Lobby.players.Length == 3 && removed.State == OnlineState.InLobby);
+        host.KickPlayer(removedId);
+        Check(removed.State == OnlineState.Offline && removed.Lobby == null);
+        Check(host.Lobby.players.Length == 2 && remaining.Lobby.revision == host.Lobby.revision &&
+            remaining.Lobby.players.All(p => p.connectionId != removedId) &&
+            remaining.Lobby.players.Single(p => p.connectionId == remainingId).slot == 3 &&
+            !remaining.Lobby.players.Single(p => p.connectionId == remainingId).isReady);
+        Throws(() => host.KickPlayer(removedId));
+        var replacement = await Join(h, "신규 참가자");
+        Check(host.IsHost && replacement.Lobby.players.Single(p => p.connectionId == replacement.LocalPlayerId).slot == 2);
+    }
+
     private static async Task DefensiveCopies()
     {
         var (h, host) = await Host(4, true); var g = await Join(h);
@@ -495,6 +526,15 @@ internal static class Program
                 else if (hub.Guests.Remove(this)) hub.Host?.PlayerLeft?.Invoke(LocalPlayerId);
             }
             IsHost = false; return Task.CompletedTask;
+        }
+        public void DisconnectPlayer(int playerId)
+        {
+            if (!IsHost) throw new OnlineServiceException(OnlineErrorCode.Rejected, "Host only");
+            var guest = hub.Guests.Single(g => g.LocalPlayerId == playerId);
+            hub.Guests.Remove(guest);
+            guest.IsConnected = false;
+            PlayerLeft?.Invoke(playerId);
+            guest.Disconnected?.Invoke("Kicked by host");
         }
         public void SendToHost(LobbyMessage message) => hub.Host.Receive(LocalPlayerId, false, message);
         public void SendToPlayer(int id, LobbyMessage message) => hub.Guests.SingleOrDefault(g => g.LocalPlayerId == id)?.Receive(LocalPlayerId, true, message);

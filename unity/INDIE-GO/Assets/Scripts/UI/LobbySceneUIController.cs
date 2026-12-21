@@ -165,6 +165,7 @@ namespace YutArena.UI
         private Button onlineReadyButton;
         private TMP_Text onlineReadyLabel;
         private TMP_Text[] onlinePlayerStatus;
+        private Button[] onlineKickButtons;
         private bool CanEditSettings => onlineRoom == null || onlineHost;
 
         internal void BindOnline(OnlinePreGameView room, LobbyControllerJoinInput playerIcons)
@@ -187,6 +188,7 @@ namespace YutArena.UI
                 onlineReadyButton.gameObject.SetActive(false);
             }
             onlinePlayerStatus = new TMP_Text[GetArrayLength(playerRows)];
+            onlineKickButtons = new Button[onlinePlayerStatus.Length];
             for (int i = 0; i < onlinePlayerStatus.Length && i < GetArrayLength(playerTeamValueTexts); i++)
             {
                 if (playerTeamValueTexts[i] == null || playerRows[i] == null) continue;
@@ -195,8 +197,8 @@ namespace YutArena.UI
                 label.name = "TemporaryOnlinePlayerStatus";
                 var rect = label.rectTransform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-                rect.anchoredPosition = Vector2.zero;
-                rect.sizeDelta = new Vector2(170f, 70f);
+                rect.anchoredPosition = new Vector2(0f, 9f);
+                rect.sizeDelta = new Vector2(170f, 74f);
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 13;
                 label.fontSizeMax = 23;
@@ -204,7 +206,46 @@ namespace YutArena.UI
                 label.overflowMode = TextOverflowModes.Ellipsis;
                 label.richText = false;
                 label.raycastTarget = false;
+                onlineKickButtons[i] = CreateOnlineKickButton(i, playerRows[i].transform, playerTeamValueTexts[i]);
             }
+        }
+
+        private Button CreateOnlineKickButton(int rowIndex, Transform parent, TMP_Text labelTemplate)
+        {
+            var root = new GameObject("TemporaryOnlineKickButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            root.transform.SetParent(parent, false);
+            root.layer = parent.gameObject.layer;
+            var rect = (RectTransform)root.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(94f, 28f);
+            rect.anchoredPosition = new Vector2(0f, -49f);
+            var background = root.GetComponent<Image>();
+            background.color = new Color32(132, 48, 45, 255);
+            var button = root.GetComponent<Button>();
+            button.targetGraphic = background;
+            var label = Instantiate(labelTemplate, rect, false);
+            label.name = "Label";
+            label.text = "추방";
+            label.color = Color.white;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 13;
+            label.fontSizeMax = 18;
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+            var labelRect = label.rectTransform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+            button.onClick.AddListener(() => KickOnlinePlayer(rowIndex));
+            root.SetActive(false);
+            return button;
+        }
+
+        private void KickOnlinePlayer(int rowIndex)
+        {
+            if (!onlineHost || onlineRoom == null || onlineSnapshot == null) return;
+            var player = onlineSnapshot.players.FirstOrDefault(p => p.slot == rowIndex + 1 && p.isRegistered && !p.isHost);
+            if (player != null) onlineRoom.KickLobbyPlayer(player.connectionId);
         }
 
         internal void RenderOnline(OnlineLobbySnapshot snapshot, int connectionId, bool host)
@@ -264,7 +305,14 @@ namespace YutArena.UI
                     : (player.isHost ? "방장" : player.isReady ? "준비 완료" : "준비 대기")
                       + (player == onlineLocalPlayer ? " · 나" : string.Empty);
                 if (i < onlinePlayerStatus.Length)
-                    SetText(onlinePlayerStatus[i], player == null ? status : $"{player.nickname}\n{status}");
+                {
+                    string device = player?.inputDevice == OnlineInputDevice.Gamepad ? "게임패드" : "키보드";
+                    SetText(onlinePlayerStatus[i], player == null ? status : $"{player.nickname}\n{status}\n{device}");
+                    var kick = onlineKickButtons[i];
+                    bool canKick = host && player != null && !player.isHost;
+                    SetActive(kick?.gameObject, canKick);
+                    SetInteractable(kick, canKick);
+                }
                 onlinePlayerIcons?.SetOnlineDevice(i, player?.inputDevice);
             }
         }

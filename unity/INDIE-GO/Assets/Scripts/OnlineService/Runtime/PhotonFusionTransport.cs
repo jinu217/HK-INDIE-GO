@@ -212,6 +212,14 @@ namespace YutArena.Online
             if (IsHost) runner.SessionInfo.IsOpen = true;
         }
 
+        public void DisconnectPlayer(int playerId)
+        {
+            if (runner == null || !runner.IsRunning || !runner.IsServer)
+                throw new OnlineServiceException(OnlineErrorCode.Rejected, "방장만 참가자를 추방할 수 있습니다.");
+            LobbyRules.Require(playerId != LocalPlayerId && ConnectedPlayers.Contains(playerId), "추방할 참가자가 연결되어 있지 않습니다.");
+            runner.Disconnect(PlayerRef.FromEncoded(playerId));
+        }
+
         public void SendToPlayer(int playerId, LobbyMessage message)
         {
             if (runner == null || !runner.IsRunning || !runner.IsServer)

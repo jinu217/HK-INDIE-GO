@@ -13,6 +13,7 @@ namespace YutArena.Online
         internal static OnlineMatchSession Current { get; private set; }
         internal readonly GameStartSettings Settings;
         internal readonly int LocalSlot;
+        internal PlayerSlot LocalCharacter => MatchCompositionRule.GetControlledCharacter(Settings, (PlayerSlot)LocalSlot);
         internal readonly OnlineInputDevice LocalInputDevice;
         internal readonly string[] Names;
         internal readonly bool IsHost;
@@ -72,7 +73,7 @@ namespace YutArena.Online
             localPickOwnerMask = 1 << (LocalSlot - 1);
             if (MatchCompositionRule.UsesSharedTeamCharacter(Settings))
             {
-                var localCharacter = MatchCompositionRule.GetControlledCharacter(Settings, (PlayerSlot)LocalSlot);
+                var localCharacter = LocalCharacter;
                 foreach (int slot in slots.Values)
                     if (MatchCompositionRule.GetControlledCharacter(Settings, (PlayerSlot)slot) == localCharacter)
                         localPickOwnerMask |= 1 << (slot - 1);

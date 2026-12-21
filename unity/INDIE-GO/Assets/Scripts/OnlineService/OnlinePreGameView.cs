@@ -481,6 +481,12 @@ namespace YutArena.Online
             else ToggleReady();
         }
 
+        internal void KickLobbyPlayer(int connectionId)
+        {
+            if (screen == Screen.Lobby)
+                ApplyLobbyAction(() => service.KickPlayer(connectionId));
+        }
+
         internal void SelectLobbyTeam(int team)
         {
             if (screen == Screen.Lobby) ApplyLobbyAction(() => service.SetTeam(team));

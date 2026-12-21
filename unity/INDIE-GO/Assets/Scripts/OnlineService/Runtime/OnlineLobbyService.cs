@@ -190,6 +190,16 @@ namespace YutArena.Online
             else transport.SendToHost(new LobbyMessage { kind = LobbyMessageKind.Team, team = team });
         }
 
+        public void KickPlayer(int connectionId)
+        {
+            RequireLobby();
+            if (!IsHost) throw new OnlineServiceException(OnlineErrorCode.Rejected, "방장만 참가자를 추방할 수 있습니다.");
+            LobbyRules.Require(connectionId != LocalPlayerId && authority.IsRegistered(connectionId), "추방할 참가자가 대기실에 없습니다.");
+            transport.DisconnectPlayer(connectionId);
+            // The transport callback may be immediate or asynchronous; removal is idempotent.
+            if (authority.RemovePlayer(connectionId)) Broadcast();
+        }
+
         public void SetNickname(string nickname)
         {
             RequireLobby();

@@ -22,6 +22,7 @@ namespace YutArena.Online
         Task HostAsync(string sessionId, string roomName, int capacity, bool visible, CancellationToken cancellationToken);
         Task JoinAsync(string sessionId, CancellationToken cancellationToken);
         Task LeaveAsync();
+        void DisconnectPlayer(int playerId);
         void SendToHost(LobbyMessage message);
         void SendToPlayer(int playerId, LobbyMessage message);
     }

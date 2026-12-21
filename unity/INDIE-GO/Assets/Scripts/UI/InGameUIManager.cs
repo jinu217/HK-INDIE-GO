@@ -138,7 +138,7 @@ namespace YutArena.UI
             // 캐릭터 선택 결과까지 포함해 패널 전체를 다시 채웁니다.
             RefreshPlayerPanels();
             RefreshTurnInfo();
-            RefreshCurrentPlayerSkills(player);
+            RefreshCurrentPlayerSkills();
             RefreshCurrentPlayerSP();
             RefreshCommonAvailablePieces();
             if (OnlineMatchSession.Current is OnlineMatchSession match)
@@ -160,8 +160,7 @@ namespace YutArena.UI
 
             waitingPieceIds.Clear();
             Sprite pieceSprite = null;
-            int playerId = turnManager != null && turnManager.CurrentTurn != null
-                ? (int)turnManager.CurrentTurn.currentPlayer : 0;
+            int playerId = HudPlayerId;
             waitingPlayerId = playerId;
             if (playerId > 0 && playerManager != null &&
                 playerManager.TryGetPlayer(playerId, out PlayerController player) &&
@@ -225,8 +224,7 @@ namespace YutArena.UI
 
         private void HandleSkillPointChanged(SkillPointChange change)
         {
-            if (turnManager != null && turnManager.CurrentTurn != null &&
-                change.PlayerId == (int)turnManager.CurrentTurn.currentPlayer)
+            if (change.PlayerId == HudPlayerId)
                 RefreshCurrentPlayerSP();
         }
 
@@ -238,8 +236,7 @@ namespace YutArena.UI
                     if (image != null) image.gameObject.SetActive(false);
                 return;
             }
-            int playerId = turnManager != null && turnManager.CurrentTurn != null
-                ? (int)turnManager.CurrentTurn.currentPlayer : 0;
+            int playerId = HudPlayerId;
             int count = CharacterSkillRegistry.GetSkillPoints(playerId);
             int maximum = CharacterSkillRegistry.GetMaxSkillPoints(playerId);
             RefreshSPImages(count, maximum);
@@ -282,9 +279,7 @@ namespace YutArena.UI
             bool sharedTeam = MatchCompositionRule.UsesSharedTeamCharacter(settings);
             int activeCount = VisiblePanelCount(settings);
             var match = OnlineMatchSession.Current;
-            PlayerSlot localCharacter = match != null
-                ? MatchCompositionRule.GetControlledCharacter(settings, (PlayerSlot)match.LocalSlot)
-                : PlayerSlot.None;
+            PlayerSlot localCharacter = match?.LocalCharacter ?? PlayerSlot.None;
             for (int i = 0; i < playerPanels.Length; i++)
             {
                 InGamePlayerPanelView panel = playerPanels[i];
@@ -320,7 +315,7 @@ namespace YutArena.UI
                 }
 
                 PlayerController player = playerManager.ActivePlayers[characterId - 1];
-                panel.Refresh(player, settings, GetEscapeScore(settings, player));
+                panel.Refresh(player, settings, GetEscapeScore(settings, player), ShowsPersonalHud(player.PlayerId));
                 if (characterId == (int)localCharacter)
                 {
                     string displayed = player.SelectedCharacter != null && !string.IsNullOrWhiteSpace(player.SelectedCharacter.char_Name)
@@ -348,7 +343,7 @@ namespace YutArena.UI
                 InGamePlayerPanelView panel = playerPanels[i];
                 if (panel == null) continue;
                 PlayerController player = playerManager.ActivePlayers[CharacterIdForPanel(settings, i) - 1];
-                panel.RefreshVictoryCondition(player, settings, GetEscapeScore(settings, player));
+                panel.RefreshVictoryCondition(player, settings, GetEscapeScore(settings, player), ShowsPersonalHud(player.PlayerId));
             }
         }
 
@@ -444,19 +439,17 @@ namespace YutArena.UI
                 maxTurnCountText.text = Mathf.Max(0, maximum).ToString();
         }
 
-        private void RefreshCurrentPlayerSkills()
-        {
-            PlayerSlot currentPlayer = turnManager != null && turnManager.CurrentTurn != null
-                ? turnManager.CurrentTurn.currentPlayer
-                : PlayerSlot.None;
-            RefreshCurrentPlayerSkills(currentPlayer);
-        }
+        // A shared local screen follows the turn; an online screen belongs to its participant.
+        private bool ShowsPersonalHud(int playerId) => OnlineMatchSession.Current == null || playerId == HudPlayerId;
 
-        private void RefreshCurrentPlayerSkills(PlayerSlot currentPlayer)
+        private int HudPlayerId => (int)(OnlineMatchSession.Current?.LocalCharacter ??
+            turnManager?.CurrentTurn?.currentPlayer ?? PlayerSlot.None);
+
+        private void RefreshCurrentPlayerSkills()
         {
             CharacterData character = null;
             if (playerManager != null &&
-                playerManager.TryGetPlayer((int)currentPlayer, out PlayerController player))
+                playerManager.TryGetPlayer(HudPlayerId, out PlayerController player))
             {
                 character = player.SelectedCharacter;
             }
