@@ -1,0 +1,307 @@
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using YutArena.Common;
+using YutArena.Managers;
+using YutArena.Managers.GameProgress;
+using YutArena.UI;
+using YutArena.UI.CharacterScene;
+using Object = UnityEngine.Object;
+
+namespace YutArena.Online
+{
+    // Explicitly opt-in, private Photon integration test. All participants run the same build.
+    internal sealed class OnlineLiveVerification
+    {
+        private readonly string role, directory;
+        private readonly GameMode mode;
+        private OnlinePreGameView view;
+        private static bool started;
+        private OnlineLiveVerification(string role, string directory, GameMode mode)
+        {
+            this.role = role;
+            this.directory = directory;
+            this.mode = mode;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Install()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int flag = Array.IndexOf(args, "-onlineLiveQa");
+            if (flag < 0 || args.Length <= flag + 2) return;
+            int modeFlag = Array.IndexOf(args, "-onlineLiveQaMode");
+            var mode = GameMode.Escape;
+            if (modeFlag >= 0 && (args.Length <= modeFlag + 1 || !Enum.TryParse(args[modeFlag + 1], out mode) ||
+                !Enum.IsDefined(typeof(GameMode), mode))) throw new ArgumentException("Invalid live QA mode");
+            var run = new OnlineLiveVerification(args[flag + 1], args[flag + 2], mode);
+            OnlinePreGameEntry.TitleReady += run.Begin;
+        }
+
+        private async void Begin(Func<OnlinePreGameView> factory)
+        {
+            if (started) return;
+            started = true;
+            int exit = 1;
+            try
+            {
+                view = factory();
+                Require(view != null, "Title online view");
+                if (role == "host") await Host();
+                else if (role == "kick" || role == "guest") await Guest();
+                else throw new InvalidOperationException("Unknown live QA role");
+                Report("complete");
+                exit = 0;
+            }
+            catch (Exception error)
+            {
+                File.WriteAllText(PathFor(role + ".fail"), error.ToString());
+                Debug.LogError("[LiveQA] " + role + " " + error);
+            }
+            finally
+            {
+                try
+                {
+                    var service = view != null ? Field<OnlineLobbyService>(view, "service") : null;
+                    if (service != null && view.Room != null) await service.LeaveAsync();
+                }
+                catch (Exception error) { Debug.LogWarning("[LiveQA] room cleanup: " + error.Message); }
+                if (exit == 0) Mark(role + ".done");
+                Application.Quit(exit);
+            }
+        }
+
+        private string PathFor(string name) => Path.Combine(directory, name);
+        private void Mark(string name, string value = "ok") => File.WriteAllText(PathFor(name), value);
+        private void Report(string message)
+        {
+            Debug.Log("[LiveQA] " + role + " " + message);
+            File.AppendAllText(PathFor(role + ".report"), message + Environment.NewLine);
+        }
+        private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+        private static T Field<T>(object target, string name) => (T)target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);
+        private async Task Wait(Func<bool> condition, string message, double seconds = 60)
+        {
+            double end = Time.realtimeSinceStartupAsDouble + seconds;
+            while (!condition())
+            {
+                if (Time.realtimeSinceStartupAsDouble >= end) throw new TimeoutException(message);
+                await Task.Delay(150, Application.exitCancellationToken);
+            }
+        }
+        private Task WaitFile(string name, double seconds = 60) => Wait(() => File.Exists(PathFor(name)), name, seconds);
+        private Task WaitLobby() => Wait(() => view != null && view.IsLobbyReady && view.Room != null, "Lobby scene and registration", 90);
+        private LobbySceneUIController Lobby() => Object.FindFirstObjectByType<LobbySceneUIController>();
+        private Button ReadyButton() => Field<Button>(Lobby(), "onlineReadyButton");
+        private void CheckLobby()
+        {
+            var snapshot = view.Room;
+            Require(snapshot.settings.gameMode == (int)mode, "Lobby mode mismatch");
+            Require(snapshot.settings.pieceCountPerPlayer == (mode == GameMode.Classic ? GameRuleDefine.DefaultPieceCountPerPlayer : 3), "Lobby piece count mismatch");
+            Require(snapshot.settings.maxTurnCount == (mode == GameMode.Classic ? 0 : 10), "Lobby turn limit mismatch");
+            if (mode == GameMode.KillTheKing)
+                Require(snapshot.settings.killTheKingStartHp == 5, "Lobby start HP mismatch");
+            var details = Object.FindFirstObjectByType<OnlineLobbyDetails>();
+            Require(Field<TMP_Text>(details, "roomCode").text == snapshot.sessionId, "Lobby room code mismatch");
+            var statuses = Field<TMP_Text[]>(Lobby(), "onlinePlayerStatus");
+            foreach (var p in snapshot.players.Where(p => p.isRegistered))
+            {
+                string text = statuses[p.slot - 1].text;
+                Require(text.Contains(p.nickname) && text.Contains(p.inputDevice == OnlineInputDevice.Gamepad ? "게임패드" : "키보드"), "Lobby nickname/device mismatch");
+                Require(text.Contains(p.isHost ? "방장" : p.isReady ? "준비 완료" : "준비 대기"), "Lobby readiness mismatch");
+            }
+        }
+
+        private async Task Host()
+        {
+            var settings = LobbyRules.DefaultSettings(2);
+            settings.gameMode = (int)mode;
+            settings.mapType = (int)MapType.Basic;
+            settings.targetEscapeCount = 2;
+            settings.maxTurnCount = 10;
+            settings.pieceCountPerPlayer = 3;
+            if (mode == GameMode.KillTheKing) settings.killTheKingStartHp = 5;
+            string password = Guid.NewGuid().ToString("N").Substring(0, 16);
+            await view.HostRoomAsync(new CreateOnlineRoom { RoomName = "[QA] private " + Guid.NewGuid().ToString("N").Substring(0, 8),
+                Nickname = "QA-HOST", IsVisible = false, Password = password, Settings = settings }, Application.exitCancellationToken);
+            await WaitLobby();
+            string temporary = PathFor("room.tmp");
+            File.WriteAllLines(temporary, new[] { view.Room.sessionId, password });
+            File.Move(temporary, PathFor("room.txt"));
+            Report("Photon private room created and lobby loaded");
+            await Wait(() => view.Room.players.Any(p => p.nickname == "QA-KICK" && p.isRegistered && p.isReady && p.inputDevice == OnlineInputDevice.Gamepad), "Kick target ready/device synchronization", 90);
+            await WaitFile("kick.ready");
+            CheckLobby();
+            var target = view.Room.players.Single(p => p.nickname == "QA-KICK");
+            var kick = Field<Button[]>(Lobby(), "onlineKickButtons")[target.slot - 1];
+            Require(kick.gameObject.activeSelf && kick.interactable, "Host target kick button unavailable");
+            kick.onClick.Invoke();
+            await Wait(() => view.Room.players.Length == 1 && view.Room.players[0].isHost, "Host roster after kick");
+            await WaitFile("kick.disconnected", 60);
+            Report("Host kick removed remote connection; room remains with host");
+            Mark("kick-confirmed");
+            await Wait(() => view.Room.CanStart && view.Room.players.Any(p => p.nickname == "QA-GUEST"), "Replacement guest ready", 90);
+            CheckLobby();
+            await WaitFile("guest.ready");
+            var start = Field<Button>(Lobby(), "startGameButton");
+            Require(start.interactable, "Host start button unavailable");
+            start.onClick.Invoke();
+            await PlayMatch();
+        }
+
+        private async Task Guest()
+        {
+            await WaitFile("room.txt", 120);
+            if (role == "guest") await WaitFile("kick-confirmed", 150);
+            var room = File.ReadAllLines(PathFor("room.txt"));
+            await view.JoinRoomAsync(room[0], role == "kick" ? "QA-KICK" : "QA-GUEST", room[1], Application.exitCancellationToken);
+            await WaitLobby();
+            CheckLobby();
+            Require(Field<Button[]>(Lobby(), "onlineKickButtons").All(b => !b.gameObject.activeSelf), "Guest kick controls visible");
+            if (role == "kick")
+            {
+                Field<Button>(Lobby(), "sharedInputRightButton").onClick.Invoke();
+                await Wait(() => view.Room.players.Any(p => p.nickname == "QA-KICK" && p.inputDevice == OnlineInputDevice.Gamepad), "Gamepad selection");
+            }
+            ReadyButton().onClick.Invoke();
+            await Wait(() => view.Room != null && view.Room.players.Any(p => p.nickname == (role == "kick" ? "QA-KICK" : "QA-GUEST") && p.isReady), "Ready confirmed");
+            CheckLobby();
+            Report("Actual room joined, ready and input device synchronized, guest kick hidden");
+            Mark(role + ".ready");
+            if (role == "kick")
+            {
+                await Wait(() => view.Room == null && SceneManager.GetActiveScene().name == "StartScene", "Expelled client returned to title/room list", 60);
+                Report("Expelled client disconnected from the actual room and returned to title");
+                Mark("kick.disconnected");
+                return;
+            }
+            await PlayMatch();
+        }
+
+        private async Task PlayMatch()
+        {
+            string sessionId = view.Room.sessionId;
+            await Wait(() => OnlineMatchSession.Current?.CanSelect == true && SceneManager.GetActiveScene().name == "ChampionPickScene", "Champion pick barrier", 90);
+            var match = OnlineMatchSession.Current;
+            var selector = Object.FindFirstObjectByType<CharacterSelectController>();
+            var characters = Field<List<CharacterData>>(selector, "runtimeCharacters").Where(c => c.active_Icon != null && c.pieceImage != null && c.HasActiveSkill && c.active_SkillPointCost > 0).ToArray();
+            var chosen = characters[match.LocalSlot - 1];
+            // Use two different choices and the existing host-confirmed character selection flow.
+            match.ConfirmPickAndReady(chosen.char_ID);
+            await Wait(() => match.Board != null && SceneManager.GetActiveScene().name == "InGameScene" && match.Board.Actor > 0, "All players ready for actual in-game board", 100);
+            Require(match.Settings.gameMode == mode, "Incorrect gameplay mode");
+            Report("In-game " + mode + " with selected character " + chosen.char_ID + ", slot " + match.LocalSlot);
+            var players = Object.FindFirstObjectByType<PlayerManager>();
+            var turns = Object.FindFirstObjectByType<TestTurnManager>();
+            var game = Object.FindFirstObjectByType<TestGameManager>();
+            var win = Object.FindFirstObjectByType<TestWinConditionManager>();
+            GameResultData outcome = null;
+            game.OnGameEnded += value => outcome = value;
+            var hud = Object.FindFirstObjectByType<InGameUIManager>();
+            var skillButton = Object.FindFirstObjectByType<ActiveSkillButtonController>();
+            var bot = new OnlineDebugHost();
+            bool checkedOwn = false, checkedObserver = false, unequalWaiting = false, unequalSp = false;
+            var lastState = "";
+            var failure = "";
+            int failures = 0, throws = 0;
+            double nextAction = 0, deadline = Time.realtimeSinceStartupAsDouble + 480;
+            while (!match.Board.Finished)
+            {
+                if (Time.realtimeSinceStartupAsDouble > deadline) throw new TimeoutException("Online gameplay did not finish");
+                Require(OnlineMatchSession.Current == match, "Match disconnected during gameplay");
+                var board = match.Board;
+                if (!board.IsPresenting && board.Actor > 0 && turns.CurrentTurn.currentPlayer != PlayerSlot.None &&
+                    (turns.CurrentTurn.currentPhase == TurnPhase.WaitAction || turns.CurrentTurn.currentPhase == TurnPhase.WaitThrow))
+                {
+                    var own = players.ActivePlayers[(int)match.LocalCharacter - 1];
+                    var other = players.ActivePlayers.First(p => p.PlayerId != own.PlayerId);
+                    int waiting = own.RuntimeData.Pieces.Count(p => p.State == PieceState.Waiting);
+                    int points = CharacterSkillRegistry.GetSkillPoints(own.PlayerId);
+                    int max = CharacterSkillRegistry.GetMaxSkillPoints(own.PlayerId);
+                    int otherWaiting = other.RuntimeData.Pieces.Count(p => p.State == PieceState.Waiting);
+                    int otherSp = CharacterSkillRegistry.GetSkillPoints(other.PlayerId);
+                    var buttons = Field<List<Button>>(hud, "commonPieceButtons");
+                    var icon = Field<Image>(hud, "activeSkillImage");
+                    var theme = Field<InGameHUDTheme>(hud, "theme");
+                    var sp = Field<List<Image>>(hud, "spImages").Where(i => i.gameObject.activeSelf).ToArray();
+                    int filled = sp.Count(i => i.sprite == theme.skillPointFilled && i.color == Color.white);
+                    bool myTurn = board.Actor == match.LocalSlot;
+                    bool skillsEnabled = CharacterSkillRegistry.AreSkillsEnabled;
+                    var skillControl = Field<Button>(skillButton, "skillButton");
+                    var otherPanel = Field<InGamePlayerPanelView[]>(hud, "playerPanels")[other.PlayerId - 1];
+                    bool otherPersonalHidden = !Field<GameObject>(otherPanel, "skillRoot").activeSelf &&
+                        Field<List<Image>>(otherPanel, "availablePieceImages").All(i => !i.gameObject.activeSelf);
+                    bool skillCorrect = skillsEnabled
+                        ? icon.sprite == own.SelectedCharacter.active_Icon && Field<int>(skillButton, "currentPlayerId") == own.PlayerId
+                        : Field<CanvasGroup>(skillButton, "canvasGroup").alpha == 0 && !skillControl.interactable;
+                    bool correct = Field<int>(hud, "waitingPlayerId") == own.PlayerId && buttons.Count == waiting &&
+                        buttons.All(b => b.gameObject.activeSelf && ((Image)b.targetGraphic).sprite == own.SelectedCharacter.pieceImage) &&
+                        skillCorrect && otherPersonalHidden && sp.Length == max && filled == points &&
+                        (myTurn || (!match.CanLocalAct && buttons.All(b => !b.interactable) && !skillControl.interactable));
+                    string state = $"turn={turns.CurrentTurn.turnNumber} actor={board.Actor} phase={turns.CurrentTurn.currentPhase} HUD owner={own.PlayerId} pieces={waiting} SP={points}/{max} otherPieces={otherWaiting} otherSP={otherSp}";
+                    if (correct)
+                    {
+                        failures = 0;
+                        checkedOwn |= myTurn;
+                        checkedObserver |= !myTurn;
+                        unequalWaiting |= waiting != otherWaiting;
+                        unequalSp |= points != otherSp;
+                        if (state != lastState) { Report(state); lastState = state; }
+                    }
+                    else
+                    {
+                        failure = state + $" displayed owner={Field<int>(hud,"waitingPlayerId")} buttons={buttons.Count} skillOwner={Field<int>(skillButton,"currentPlayerId")} sp={filled}/{sp.Length}";
+                        if (++failures >= 8) throw new InvalidOperationException("Persistent personal HUD mismatch: " + failure);
+                    }
+                    if (match.CanLocalAct && Time.realtimeSinceStartupAsDouble >= nextAction)
+                    {
+                        nextAction = Time.realtimeSinceStartupAsDouble + 0.75;
+                        if (board.CanThrow) { if (board.Request(OnlineMatchKind.Throw)) throws++; }
+                        else bot.TryMove(board);
+                    }
+                }
+                await Task.Delay(150, Application.exitCancellationToken);
+            }
+            Require(checkedOwn && checkedObserver && unequalWaiting && (mode == GameMode.Classic || unequalSp) && throws > 0,
+                $"HUD/turn coverage: own={checkedOwn} observer={checkedObserver} different waiting={unequalWaiting} different SP={unequalSp} throws={throws}");
+            await Wait(() => outcome != null && !match.Board.IsPresenting, "Completed board and result presentation", 30);
+            Require(outcome.resultType == GameResultType.TeamWin || outcome.resultType == GameResultType.TimeOver, "Unexpected result reason");
+            if (mode == GameMode.Classic)
+                Require(outcome.resultType == GameResultType.TeamWin && players.ActivePlayers[(int)outcome.winningPlayer - 1].RuntimeData.Pieces.All(p => p.IsFinished), "Classic winner must finish every piece");
+            var stateLines = new List<string> { JsonUtility.ToJson(outcome) };
+            foreach (var p in players.ActivePlayers)
+            {
+                stateLines.Add($"{p.PlayerId}: SP={CharacterSkillRegistry.GetSkillPoints(p.PlayerId)} score={win.GetEscapeCount((TeamSlot)p.PlayerId)}");
+                foreach (var piece in p.RuntimeData.Pieces)
+                    stateLines.Add($"{piece.PieceId}: {piece.State} {piece.CurrentTileId} {piece.StackGroupId}");
+            }
+            if (mode == GameMode.KillTheKing) stateLines.Add(JsonUtility.ToJson(win.CaptureOnlineKtk()));
+            Mark(role + ".state", string.Join("\n", stateLines));
+            Report($"Actual match finished ({outcome.resultType}, winner {outcome.winningTeam}); own/opponent turn HUD checks passed, throws={throws}, unequal waiting={unequalWaiting}, unequal SP={unequalSp}");
+            Mark(role + ".played");
+            string peer = role == "host" ? "guest" : "host";
+            await WaitFile(peer + ".played", 30);
+            Require(File.ReadAllText(PathFor(role + ".state")) == File.ReadAllText(PathFor(peer + ".state")), "Final board/result differs between host and guest");
+            Report("Final board pieces, SP, mode state and result match both clients");
+            var result = Object.FindFirstObjectByType<GameEndImageOverlay>();
+            Require(result != null, "Result overlay missing");
+            result.ReturnToLobby();
+            await WaitLobby();
+            CheckLobby();
+            Require(view.Room.sessionId == sessionId, "Returned to different room");
+            Report("Returned to the same online room after result");
+            Mark(role + ".returned");
+            await WaitFile((role == "host" ? "guest" : "host") + ".returned", 30);
+        }
+    }
+}
+#endif

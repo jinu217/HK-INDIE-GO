@@ -127,7 +127,7 @@ namespace YutArena.Online
             TryMove(board);
         }
 
-        private void TryMove(OnlineBoardSync board)
+        internal void TryMove(OnlineBoardSync board)
         {
             if (turns == null) turns = Object.FindFirstObjectByType<TestTurnManager>();
             if (players == null) players = Object.FindFirstObjectByType<PlayerManager>();

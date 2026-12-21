@@ -152,6 +152,14 @@ namespace YutArena.Online
             OpenWaitingScene();
         }
 
+        internal async Task JoinRoomAsync(string id, string nickname, string password, CancellationToken cancellationToken)
+        {
+            await service.JoinRoomAsync(id, nickname, password, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            joinPassword.SetTextWithoutNotify(string.Empty);
+            OpenWaitingScene();
+        }
+
         private void OpenWaitingScene()
         {
             DontDestroyOnLoad(gameObject);
@@ -433,11 +441,8 @@ namespace YutArena.Online
             feedback.text = "대기실에 참가하는 중입니다…";
             Run(async token =>
             {
-                await service.JoinRoomAsync(id, joinNickname.text, password, token);
-                token.ThrowIfCancellationRequested();
-                joinPassword.SetTextWithoutNotify(string.Empty);
+                await JoinRoomAsync(id, joinNickname.text, password, token);
                 feedback.text = string.Empty;
-                OpenWaitingScene();
             }, feedback, error =>
             {
                 if (!prompted && error is OnlineServiceException online && online.Code == OnlineErrorCode.PasswordRequired)

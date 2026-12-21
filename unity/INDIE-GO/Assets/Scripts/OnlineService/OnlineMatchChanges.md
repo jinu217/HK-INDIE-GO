@@ -160,7 +160,7 @@ if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSes
 - 경기 완료 후 기존 결과창의 대기실 버튼으로 같은 방에 돌아간다. 방장은 준비 상태를 초기화하고 대기실에 돌아올 때 입장을 다시 연다. 방장이 남아 있는 경기에서는 참가자의 이탈을 기존 팀 탈락 규칙으로 처리한다. 방장 연결 종료와 경기 준비 중 이탈은 경기 종료로 처리하며 자동 재접속과 방장 이전은 미구현이다.
 - 통신 버전이 달라졌으므로 참가자 모두 같은 코드로 빌드해야 한다.
 - Unity 6000.3.18f1 재컴파일: 오류·경고 0개. Unity의 JsonUtility로 말 상태/CC, 턴·알림·스킬 패킷 왕복 확인.
-- 가상 전송 검증 31/31 통과(.NET 9, 프로젝트의 타깃 버전 옵션 사용). 실제 Photon 방에서의 2PC 플레이는 아직 검증하지 않았다.
+- 당시 가상 전송 검증 31/31 통과(.NET 9, 프로젝트의 타깃 버전 옵션 사용). 실제 Photon Cloud 검증 결과는 아래에 추가했다.
 
 
 ## 공용 UI 재검토 (2026-12-21)
@@ -171,4 +171,32 @@ if (YutArena.Online.OnlineMatchSession.Current is YutArena.Online.OnlineMatchSes
 - 기존 `OnlineRoomDetails`(방 이름, 코드, 복사/초대)와 `ChampionPickScene`에 이미 있던 `OnlineReadyButton`은 재사용한다. 원본 씬과 프리팹에는 변경이 없다.
 - 공용 조작 HUD는 온라인에서 자기 캐릭터의 데이터만 보여준다. 2인 1조는 참가자 번호로 자기 팀 캐릭터를 찾고, 일반 모드는 자기 캐릭터 번호를 사용한다. 상대 턴에도 자기 말·스킬·SP는 표시하고 입력만 차단한다. 스킬 결과는 기존 `SkillUseCompleted`와 성공/실패 UI 이벤트로 전달한다.
 - 방 정원은 온라인 방 생성 시 정해진다. 대기실에서 로컬과 동일한 세부 모드·턴·말 개수·이스케이프 목표·킬 더 킹 HP를 방장이 편집할 수 있다. 프로토콜 5에서는 이전 빌드와 같은 방에 입장할 수 없다.
-- `OnlineParityVerification.RunBatch`는 Unity에서 실제 로비 및 인게임 씬을 임시로 열어 원본 UI 위치, 준비/추방 버튼의 배치 및 권한, 방 코드와 각 기기 표시, 서로 다른 말/스킬/SP를 가진 참가자의 자기 캐릭터 HUD 및 입력 차단을 검사한다. `KtkBoardItemVerification.RunBatch`에는 킬 더 킹 상태와 인벤토리의 JSON 왕복 검사도 포함한다. 실제 Photon Cloud 두 기기 연결은 별도 확인이 필요하다.
+- `OnlineParityVerification.RunBatch`는 Unity에서 실제 로비 및 인게임 씬을 임시로 열어 원본 UI 위치, 준비/추방 버튼의 배치 및 권한, 방 코드와 각 기기 표시, 서로 다른 말/스킬/SP를 가진 참가자의 자기 캐릭터 HUD 및 입력 차단을 검사한다. `KtkBoardItemVerification.RunBatch`에는 킬 더 킹 상태와 인벤토리의 JSON 왕복 검사도 포함한다.
+
+## 실제 Photon Cloud 검증 (2026-12-21)
+
+Unity 6000.3.18f1 Windows 개발 빌드를 사용하여 한 PC에서 독립된 실행 프로세스 세 개를 순차 참가시켰다. Photon Cloud 한국 리전의 비공개 비밀번호 방에서 방장, 추방 대상, 교체 게스트가 기존 타이틀·대기실·캐릭터 선택·인게임 씬을 사용했다.
+
+| 모드 | 실제 경기 결과 | 방장/게스트 윷 던지기 요청 | 검증 결과 |
+| --- | --- | --- | --- |
+| 클래식 | 31턴, TeamB의 말 4개 전체 완주 | 20 / 26 | 통과 |
+| 이스케이프 | 6턴, TeamB 탈출 점수 2 달성 | 3 / 3 | 통과 |
+| 킬 더 킹 | 10라운드 제한 종료, TeamA 승리 (HP 1:0) | 15 / 14 | 통과 |
+
+- 세 모드에서 방 번호·닉네임·준비·기기 선택 상태가 일치했다. 방장만 추방 버튼을 볼 수 있었고, 버튼을 눌렀을 때 추방 대상의 실제 Fusion 연결이 종료되어 타이틀로 돌아갔다. 이후 같은 방에 교체 게스트가 입장했다.
+- 양쪽 화면의 공용 HUD는 자신의 대기 말 수·말 이미지·활성 스킬·SP만 표시했다. 상대 패널의 개인 말·스킬 UI는 숨겨졌고 상대 차례에는 조작할 수 없었다. 클래식에서는 스킬 및 SP 비활성화도 확인했다.
+- 두 참가자가 종료 시점의 말 위치·스택·SP·탈출 점수·순위를 비교했다. 킬 더 킹에서는 양쪽의 팀별 HP·보호 효과·보드 아이템·통계 및 라운드 상태도 일치했다. 세 경기 모두 기존 결과창 대기실 버튼으로 원래 방에 복귀했다.
+- `Validation~/Run-Validation.ps1` 가상 전송 검증 37/37 통과.
+- 실행 프로세스의 실제 UI 컴포넌트 상태를 읽는 자동 검증으로, 서로 다른 물리 기기, 렌더링의 시각 품질, 실제 게임패드 입력 및 액티브 스킬 발동은 별도 테스트 대상이다.
+- Fusion SDK 로그에 Cloud Datagram Encryption 비활성화 메시지가 남았다. Photon의 별도 네이티브 플러그인이 필요한 설정으로, 테스트 환경의 Cloud 연결과 경기 진행은 정상 완료되었다. [Photon 연결 암호화 문서](https://doc.photonengine.com/ko-kr/fusion/v2/manual/advanced/encryption)
+
+### 재실행
+
+개발 빌드는 프로젝트의 활성 씬을 그대로 포함한다. `-onlineLiveQa` 인수가 있을 때만 실행되는 테스트가 실제 방을 생성하며, 일반 게임 실행에는 영향을 주지 않는다.
+
+```powershell
+unity build <Unity-project> --target StandaloneWindows64 --execute-method YutArena.Online.OnlineLiveVerificationBuild.Build --output <build-path>/INDIEGO-QA.exe
+& ./Assets/Scripts/OnlineService/Validation~/Run-LiveVerification.ps1 -Executable <build-path>/INDIEGO-QA.exe -Mode Escape
+```
+
+`-Mode`는 `Escape`, `Classic`, `KillTheKing` 중 하나를 지정한다. 각 실행은 결과 폴더에 `host.report`, `guest.report`, `kick.report`, 경기 종료 상태와 Unity 로그를 남긴다. 테스트 프로세스가 종료되면 임시 방 비밀번호 파일을 삭제한다.
