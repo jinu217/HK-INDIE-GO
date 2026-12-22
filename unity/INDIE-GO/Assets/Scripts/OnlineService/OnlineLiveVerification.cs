@@ -11,6 +11,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using YutArena.Common;
+using YutArena.InGame;
 using YutArena.Managers;
 using YutArena.Managers.GameProgress;
 using YutArena.UI;
@@ -24,14 +25,17 @@ namespace YutArena.Online
     {
         private readonly string role, directory;
         private readonly GameMode mode;
+        private readonly bool verifySkills, swapSkills;
         private OnlinePreGameView view;
         private bool encryptionReported;
         private static bool started;
-        private OnlineLiveVerification(string role, string directory, GameMode mode)
+        private OnlineLiveVerification(string role, string directory, GameMode mode, bool verifySkills, bool swapSkills)
         {
             this.role = role;
             this.directory = directory;
             this.mode = mode;
+            this.verifySkills = verifySkills;
+            this.swapSkills = swapSkills;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -44,7 +48,10 @@ namespace YutArena.Online
             var mode = GameMode.Escape;
             if (modeFlag >= 0 && (args.Length <= modeFlag + 1 || !Enum.TryParse(args[modeFlag + 1], out mode) ||
                 !Enum.IsDefined(typeof(GameMode), mode))) throw new ArgumentException("Invalid live QA mode");
-            var run = new OnlineLiveVerification(args[flag + 1], args[flag + 2], mode);
+            bool verifySkills = Array.IndexOf(args, "-onlineLiveQaSkills") >= 0;
+            bool swapSkills = Array.IndexOf(args, "-onlineLiveQaSwapSkills") >= 0;
+            if (verifySkills && mode == GameMode.Classic) throw new ArgumentException("Classic disables skills");
+            var run = new OnlineLiveVerification(args[flag + 1], args[flag + 2], mode, verifySkills, swapSkills);
             OnlinePreGameEntry.TitleReady += run.Begin;
         }
 
@@ -157,9 +164,10 @@ namespace YutArena.Online
             var settings = LobbyRules.DefaultSettings(2);
             settings.gameMode = (int)mode;
             settings.mapType = (int)MapType.Basic;
-            settings.targetEscapeCount = 2;
+            settings.targetEscapeCount = verifySkills ? 10 : 2;
             settings.maxTurnCount = 10;
             settings.pieceCountPerPlayer = 3;
+            if (verifySkills) settings.turnTimeSeconds = 60;
             if (mode == GameMode.KillTheKing) settings.killTheKingStartHp = 5;
             string password = Guid.NewGuid().ToString("N").Substring(0, 16);
             await view.HostRoomAsync(new CreateOnlineRoom { RoomName = "[QA] private " + Guid.NewGuid().ToString("N").Substring(0, 8),
@@ -226,7 +234,9 @@ namespace YutArena.Online
             var match = OnlineMatchSession.Current;
             var selector = Object.FindFirstObjectByType<CharacterSelectController>();
             var characters = Field<List<CharacterData>>(selector, "runtimeCharacters").Where(c => c.active_Icon != null && c.pieceImage != null && c.HasActiveSkill && c.active_SkillPointCost > 0).ToArray();
-            var chosen = characters[match.LocalSlot - 1];
+            var chosen = verifySkills
+                ? characters.Single(character => character.char_ID == (swapSkills ? 2 - match.LocalSlot : match.LocalSlot - 1))
+                : characters[match.LocalSlot - 1];
             // Use two different choices and the existing host-confirmed character selection flow.
             match.ConfirmPickAndReady(chosen.char_ID);
             await Wait(() => match.Board != null && SceneManager.GetActiveScene().name == "InGameScene" && match.Board.Actor > 0, "All players ready for actual in-game board", 100);
@@ -241,6 +251,7 @@ namespace YutArena.Online
             var hud = Object.FindFirstObjectByType<InGameUIManager>();
             var skillButton = Object.FindFirstObjectByType<ActiveSkillButtonController>();
             var bot = new OnlineDebugHost();
+            var verifiedSkills = new HashSet<int>();
             bool checkedOwn = false, checkedObserver = false, unequalWaiting = false, unequalSp = false;
             var lastState = "";
             var failure = "";
@@ -294,6 +305,20 @@ namespace YutArena.Online
                         failure = state + $" displayed owner={Field<int>(hud,"waitingPlayerId")} buttons={buttons.Count} skillOwner={Field<int>(skillButton,"currentPlayerId")} sp={filled}/{sp.Length}";
                         if (++failures >= 8) throw new InvalidOperationException("Persistent personal HUD mismatch: " + failure);
                     }
+                    if (verifySkills && !verifiedSkills.Contains(board.Actor))
+                    {
+                        var caster = players.ActivePlayers[board.Actor - 1];
+                        bool readyToCast = myTurn && match.CanLocalAct && skillControl.IsInteractable() &&
+                            points == caster.SelectedCharacter.active_SkillPointCost && SkillPhase(caster, turns);
+                        if (readyToCast || (!myTurn && File.Exists(PathFor($"skill-{board.Actor}.requested"))))
+                        {
+                            int actor = board.Actor;
+                            await VerifySkillCast(match, players, turns, hud, skillButton, caster);
+                            verifiedSkills.Add(actor);
+                            nextAction = Time.realtimeSinceStartupAsDouble + 0.75;
+                            continue;
+                        }
+                    }
                     if (match.CanLocalAct && Time.realtimeSinceStartupAsDouble >= nextAction)
                     {
                         nextAction = Time.realtimeSinceStartupAsDouble + 0.75;
@@ -305,6 +330,7 @@ namespace YutArena.Online
             }
             Require(checkedOwn && checkedObserver && unequalWaiting && (mode == GameMode.Classic || unequalSp) && throws > 0,
                 $"HUD/turn coverage: own={checkedOwn} observer={checkedObserver} different waiting={unequalWaiting} different SP={unequalSp} throws={throws}");
+            if (verifySkills) Require(verifiedSkills.Count == 2, "Both actual active skills must be verified before match end");
             await Wait(() => outcome != null && !match.Board.IsPresenting, "Completed board and result presentation", 30);
             Require(outcome.resultType == GameResultType.TeamWin || outcome.resultType == GameResultType.TimeOver, "Unexpected result reason");
             if (mode == GameMode.Classic)
@@ -333,6 +359,113 @@ namespace YutArena.Online
             Report("Returned to the same online room after result");
             Mark(role + ".returned");
             await WaitFile((role == "host" ? "guest" : "host") + ".returned", 30);
+        }
+
+        private static bool SkillPhase(PlayerController caster, TestTurnManager turns)
+        {
+            var state = turns.CaptureOnlineTurn();
+            return caster.SelectedCharacter.char_ID == 0
+                ? state.turn.currentPhase == TurnPhase.WaitThrow
+                : state.turn.currentPhase == TurnPhase.WaitAction && !state.regular && state.capture == 0 && state.skill == 0;
+        }
+
+        private static int MoOrDoCount(PlayerController caster) => caster.RuntimeData.Pieces.Sum(piece =>
+            piece.Cc.OwnEffects.Count(effect => effect.Type == CcDefine.MOorDO));
+
+        private static string SkillState(PlayerController caster, PlayerController other, TestTurnManager turns)
+        {
+            var state = turns.CaptureOnlineTurn();
+            return $"turn={state.turn.turnNumber}, phase={state.turn.currentPhase}, actor={state.person}, " +
+                $"SP={CharacterSkillRegistry.GetSkillPoints(caster.PlayerId)}, otherSP={CharacterSkillRegistry.GetSkillPoints(other.PlayerId)}, " +
+                $"CD={CharacterSkillRegistry.GetRemainingActiveCooldown(caster.PlayerId, caster.SelectedCharacter)}, " +
+                $"MOorDO={MoOrDoCount(caster)}, regular={state.regular}, capture={state.capture}, skill={state.skill}";
+        }
+
+        private async Task CompareSkillState(string prefix, string state)
+        {
+            string otherRole = role == "host" ? "guest" : "host";
+            Mark(prefix + "." + role, state);
+            Mark(prefix + "." + role + ".ready");
+            await WaitFile(prefix + "." + otherRole + ".ready", 15);
+            Require(File.ReadAllText(PathFor(prefix + "." + otherRole)) == state, "Host/guest skill state mismatch: " + prefix + " " + state);
+        }
+
+        private async Task VerifySkillCast(OnlineMatchSession match, PlayerManager players, TestTurnManager turns,
+            InGameUIManager hud, ActiveSkillButtonController controller, PlayerController caster)
+        {
+            string prefix = "skill-" + caster.PlayerId;
+            bool local = (int)match.LocalCharacter == caster.PlayerId;
+            bool moOrDo = caster.SelectedCharacter.char_ID == 0;
+            var other = players.ActivePlayers.Single(player => player.PlayerId != caster.PlayerId);
+            var button = Field<Button>(controller, "skillButton");
+            int cost = caster.SelectedCharacter.active_SkillPointCost;
+            if (local) Mark(prefix + ".requested");
+            await Wait(() => !match.Board.IsPresenting && match.Board.Actor == caster.PlayerId &&
+                SkillPhase(caster, turns) && CharacterSkillRegistry.GetSkillPoints(caster.PlayerId) == cost, "Skill starting state", 15);
+            int startSp = CharacterSkillRegistry.GetSkillPoints(caster.PlayerId);
+            int otherSp = CharacterSkillRegistry.GetSkillPoints(other.PlayerId);
+            int startSkillThrows = turns.CaptureOnlineTurn().skill;
+            Require(MoOrDoCount(caster) == 0 && CharacterSkillRegistry.GetRemainingActiveCooldown(caster.PlayerId, caster.SelectedCharacter) == 0,
+                "Skill active before test cast");
+            int feedbackCount = 0, noticeCount = 0, spendCount = 0;
+            CharacterActiveResult? feedback = null;
+            SkillPointChange? spend = null;
+            YutResult? roll = null;
+            void OnFeedback(CharacterActiveResult result) { feedback = result; feedbackCount++; }
+            void OnNotice(TurnNotice notice) { if (notice.type == TurnNoticeType.ExtraThrow && notice.reason == ExtraThrowReason.Skill) noticeCount++; }
+            void OnPhase(TurnContext turn) { if (turn.currentPhase == TurnPhase.SaveThrowResult && !roll.HasValue) roll = turn.lastYutResult; }
+            void OnSkillPoints(SkillPointChange change)
+            {
+                if (change.PlayerId == caster.PlayerId && change.Delta < 0) { spend = change; spendCount++; }
+            }
+            controller.SkillUseCompleted += OnFeedback;
+            turns.OnTurnNotice += OnNotice;
+            turns.OnTurnPhaseChanged += OnPhase;
+            CharacterSkillRegistry.SkillPointChanged += OnSkillPoints;
+            try
+            {
+                await CompareSkillState(prefix + ".before", SkillState(caster, other, turns));
+                if (local)
+                {
+                    Require(button.IsInteractable(), "Actual active skill button is disabled");
+                    button.onClick.Invoke();
+                }
+                await Wait(() =>
+                {
+                    if (feedback.HasValue) Require(feedback.Value.Succeeded, "Skill rejected: " + feedback.Value.Message);
+                    return !match.Board.IsPresenting && (!local || feedback.HasValue) &&
+                        CharacterSkillRegistry.GetSkillPoints(caster.PlayerId) == startSp - cost &&
+                        CharacterSkillRegistry.GetRemainingActiveCooldown(caster.PlayerId, caster.SelectedCharacter) == caster.SelectedCharacter.active_CooldownTurns &&
+                        MoOrDoCount(caster) == (moOrDo ? 1 : 0) &&
+                        turns.CaptureOnlineTurn().skill == startSkillThrows + (moOrDo ? 0 : 1) &&
+                        (moOrDo || turns.CurrentTurn.currentPhase == TurnPhase.WaitThrow);
+                }, "Skill effect/SP/cooldown replicated", 15);
+                Require(CharacterSkillRegistry.GetSkillPoints(other.PlayerId) == otherSp && feedbackCount == (local ? 1 : 0) &&
+                    noticeCount == (moOrDo ? 0 : 1), "Skill changed wrong player's SP or duplicated feedback/effect");
+                Require(spendCount == 1 && spend.HasValue && spend.Value.PreviousPoints == startSp &&
+                    spend.Value.CurrentPoints == startSp - cost && spend.Value.Delta == -cost &&
+                    spend.Value.Source == SkillPointChangeSource.ActiveSkillSpend, "SP spend event was not synchronized exactly once");
+                var theme = Field<InGameHUDTheme>(hud, "theme");
+                int filled = Field<List<Image>>(hud, "spImages").Count(image => image.gameObject.activeSelf &&
+                    image.sprite == theme.skillPointFilled && image.color == Color.white);
+                Require(filled == CharacterSkillRegistry.GetSkillPoints((int)match.LocalCharacter), "Personal SP HUD did not update after cast");
+                string after = SkillState(caster, other, turns);
+                await CompareSkillState(prefix + ".after", after);
+                Report($"Skill P{caster.PlayerId} character={caster.SelectedCharacter.char_ID} cast via HUD; {startSp}->{startSp - cost} SP, ActiveSkillSpend once, {after}");
+                if (local) await Wait(() => match.Board.Request(OnlineMatchKind.Throw), "Throw consuming active skill", 10);
+                await Wait(() => roll.HasValue && !match.Board.IsPresenting && MoOrDoCount(caster) == 0 &&
+                    turns.CaptureOnlineTurn().skill == 0, "Active skill throw resolved on both clients", 20);
+                if (moOrDo) Require(roll == YutResult.Do || roll == YutResult.Mo, "MOorDO produced invalid throw: " + roll);
+                await CompareSkillState(prefix + ".resolved", $"roll={roll}, {SkillState(caster, other, turns)}");
+                Report($"Skill P{caster.PlayerId} effect consumed by actual throw ({roll}); result synchronized");
+            }
+            finally
+            {
+                controller.SkillUseCompleted -= OnFeedback;
+                turns.OnTurnNotice -= OnNotice;
+                turns.OnTurnPhaseChanged -= OnPhase;
+                CharacterSkillRegistry.SkillPointChanged -= OnSkillPoints;
+            }
         }
     }
 }

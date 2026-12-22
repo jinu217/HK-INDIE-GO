@@ -216,3 +216,24 @@ unity build <Unity-project> --target StandaloneWindows64 --execute-method YutAre
 | 킬 더 킹 | 10라운드, TeamB 승리(HP 0:3) | 14 / 14 | 통과 |
 
 최종 Windows x64 개발 빌드에서 3개 방의 독립 클라이언트 9개 모두 GCM과 네이티브 버전 `0x06000400`을 확인했다. 세 경기의 양쪽 종료 상태 파일은 완전히 일치했다. 모든 추방과 교체 참가자 입장 및 대기실 복귀가 완료됐으며, 기존 Cloud Encryption 비활성화 로그와 직접 연결 추방 예외는 최종 실행에 발생하지 않았다. `Run-Validation.ps1` 37/37 통과.
+
+## 액티브 스킬 실서버 검증
+
+- 방장과 게스트가 이스케이프에서 윤누리(모 아니면 도)와 유가람(한번 더)을 선택한다. 두 번째 실행은 캐릭터를 서로 교환한다. 스킬 사용에 필요한 SP는 정상 턴 진행으로 획득하고 기존 활성 스킬 버튼을 눌러 사용한다.
+- 발동 전후 동일한 턴에서 양쪽 클라이언트의 SP, 상대 SP, 쿨다운, 스킬 효과와 추가 던지기 상태를 대조한다. 소모 이벤트(`ActiveSkillSpend`) 한 번, 사용자 자신의 성공 알림 한 번, 자기 HUD의 SP 표시를 검사한다.
+- 윤누리의 다음 윷은 도 또는 모만 나와야 하고 효과가 소멸해야 한다. 유가람은 이동 대기 단계에서 즉시 스킬 추가 던지기 1회를 얻어 던지기 단계로 전환하며 실제 추가 윷 던지기로 사용해야 한다. 양쪽에서 확인한 윷 결과와 상태를 비교한다.
+- 기존 게스트 상태 적용 경로는 SP 감소 알림을 `SkillEffectGain`으로 분류했다. `CharacterSkillRegistry.ApplyOnlineResources`에서 음수 변화는 `ActiveSkillSpend`로 전달하도록 수정했다.
+
+Photon Cloud 한국 리전과 Windows x64 개발 빌드에서 확인한 결과다. 총 네 번의 발동에서 두 클라이언트가 시전자 SP 3→0, `ActiveSkillSpend` 이벤트 1회, 쿨다운 3턴, 상대 SP 유지에 일치했다.
+
+| 방장 스킬 | 게스트 스킬 | 양쪽 결과 |
+| --- | --- | --- |
+| 윤누리 | 유가람 | 윤누리의 다음 윷은 모, 유가람은 추가 던지기 1회 사용 |
+| 유가람 | 윤누리 | 유가람은 추가 던지기 1회 사용, 윤누리의 다음 윷은 도 |
+
+역할 교환 테스트 첫 시도는 추방 직후 교체 게스트 입장 단계에서 Photon의 `GameIsFull` 응답을 받았다. 새 비공개 방에서 역할 교환과 스킬 검증을 다시 실행했다.
+
+```powershell
+& ./Assets/Scripts/OnlineService/Validation~/Run-LiveVerification.ps1 -Executable <build-path>/INDIEGO-QA.exe -Mode Escape -ActiveSkills
+& ./Assets/Scripts/OnlineService/Validation~/Run-LiveVerification.ps1 -Executable <build-path>/INDIEGO-QA.exe -Mode Escape -ActiveSkills -SwapSkills
+```

@@ -1,10 +1,14 @@
 param(
     [Parameter(Mandatory = $true)][string]$Executable,
     [ValidateSet('Escape', 'Classic', 'KillTheKing')][string]$Mode = 'Escape',
+    [switch]$ActiveSkills,
+    [switch]$SwapSkills,
     [string]$OutputDirectory = (Join-Path $env:TEMP ('indiego-live-' + [Guid]::NewGuid().ToString('N')))
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SwapSkills -and !$ActiveSkills) { throw '-SwapSkills requires -ActiveSkills' }
+if ($ActiveSkills -and $Mode -eq 'Classic') { throw 'Classic disables active skills' }
 $exe = (Resolve-Path -LiteralPath $Executable).Path
 $run = (New-Item -ItemType Directory -Path $OutputDirectory).FullName
 $clients = @{}
@@ -13,6 +17,8 @@ function Start-Client([string]$role) {
     $log = Join-Path $run "$role.log"
     $arguments = @('-batchmode', '-nographics', '-noaudio', '-onlineLiveQa', $role,
         ('"{0}"' -f $run), '-onlineLiveQaMode', $Mode, '-logFile', ('"{0}"' -f $log))
+    if ($ActiveSkills) { $arguments += '-onlineLiveQaSkills' }
+    if ($SwapSkills) { $arguments += '-onlineLiveQaSwapSkills' }
     $clients[$role] = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) `
         -WindowStyle Hidden -PassThru -ArgumentList $arguments
     Write-Output "Started $role PID $($clients[$role].Id)"

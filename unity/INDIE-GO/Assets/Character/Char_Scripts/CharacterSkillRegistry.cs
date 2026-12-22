@@ -364,7 +364,8 @@ public static class CharacterSkillRegistry
             else ActiveCooldowns.Remove((playerId, character));
         }
         if (previous != points)
-            NotifySkillPointChanged(playerId, previous, points, points - previous, SkillPointChangeSource.SkillEffectGain);
+            NotifySkillPointChanged(playerId, previous, points, points - previous,
+                points < previous ? SkillPointChangeSource.ActiveSkillSpend : SkillPointChangeSource.SkillEffectGain);
     }
 
     /// <summary>현재 캐릭터의 액티브 필요 SP를 최대 SP로 반환합니다.</summary>
