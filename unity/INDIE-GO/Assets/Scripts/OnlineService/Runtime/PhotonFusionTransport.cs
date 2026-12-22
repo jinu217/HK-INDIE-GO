@@ -122,6 +122,11 @@ namespace YutArena.Online
         private async Task StartAsync(StartGameArgs args)
         {
             args.CustomPhotonAppSettings = AppSettings();
+            // Fusion 2.1.4 can throw while unwrapping a late direct UDP packet
+            // after an encrypted remote peer is kicked. Relayed sessions avoid
+            // that path and retain both Cloud GCM and Fusion encryption.
+            if (args.CustomPhotonAppSettings.encryptionMode == global::Photon.Realtime.EncryptionMode.DatagramEncryptionGCM)
+                args.DisableNATPunchthrough = true;
             // Lobby passwords travel in the registration message. Encrypt this runner
             // without changing the shared Fusion project asset or other game modes.
             args.Config = JsonUtility.FromJson<NetworkProjectConfig>(JsonUtility.ToJson(NetworkProjectConfig.Global));
@@ -186,6 +191,23 @@ namespace YutArena.Online
             var settings = global.AppSettings.GetCopy();
             settings.AppVersion = options.AppVersion;
             settings.FixedRegion = options.Region;
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
+            // The bundled native encryptor is available for Windows x86 and x64.
+            var architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture;
+            if (architecture == System.Runtime.InteropServices.Architecture.X86 ||
+                architecture == System.Runtime.InteropServices.Architecture.X64)
+            {
+                // Load the vendor wrapper even in a stripped player and check
+                // that the matching native binary can be called before connecting.
+                if (ExitGames.Client.Photon.Encryption.DatagramEncryptorNative.egdatagramEncryptorGetPluginVersion() <= 0)
+                    throw new OnlineServiceException(OnlineErrorCode.InvalidState, "Photon 암호화 플러그인 버전 확인에 실패했습니다.");
+                settings.Port = 443;
+                settings.Protocol = global::Photon.Client.ConnectionProtocol.Udp;
+                settings.AuthMode = global::Photon.Realtime.AuthModeOption.AuthOnceWss;
+                settings.encryptionMode = global::Photon.Realtime.EncryptionMode.DatagramEncryptionGCM;
+                settings.EnableProtocolFallback = false; // Datagram encryption requires UDP.
+            }
+#endif
             return settings;
         }
 

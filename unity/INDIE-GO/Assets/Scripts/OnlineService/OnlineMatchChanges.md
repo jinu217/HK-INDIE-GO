@@ -188,7 +188,7 @@ Unity 6000.3.18f1 Windows 개발 빌드를 사용하여 한 PC에서 독립된 �
 - 두 참가자가 종료 시점의 말 위치·스택·SP·탈출 점수·순위를 비교했다. 킬 더 킹에서는 양쪽의 팀별 HP·보호 효과·보드 아이템·통계 및 라운드 상태도 일치했다. 세 경기 모두 기존 결과창 대기실 버튼으로 원래 방에 복귀했다.
 - `Validation~/Run-Validation.ps1` 가상 전송 검증 37/37 통과.
 - 실행 프로세스의 실제 UI 컴포넌트 상태를 읽는 자동 검증으로, 서로 다른 물리 기기, 렌더링의 시각 품질, 실제 게임패드 입력 및 액티브 스킬 발동은 별도 테스트 대상이다.
-- Fusion SDK 로그에 Cloud Datagram Encryption 비활성화 메시지가 남았다. Photon의 별도 네이티브 플러그인이 필요한 설정으로, 테스트 환경의 Cloud 연결과 경기 진행은 정상 완료되었다. [Photon 연결 암호화 문서](https://doc.photonengine.com/ko-kr/fusion/v2/manual/advanced/encryption)
+- 당시 Fusion SDK 로그에 Cloud Datagram Encryption 비활성화 메시지가 남았다. 별도 네이티브 플러그인 적용 결과는 아래에 추가했다. [Photon 연결 암호화 문서](https://doc.photonengine.com/ko-kr/fusion/v2/manual/advanced/encryption)
 
 ### 재실행
 
@@ -200,3 +200,19 @@ unity build <Unity-project> --target StandaloneWindows64 --execute-method YutAre
 ```
 
 `-Mode`는 `Escape`, `Classic`, `KillTheKing` 중 하나를 지정한다. 각 실행은 결과 폴더에 `host.report`, `guest.report`, `kick.report`, 경기 종료 상태와 Unity 로그를 남긴다. 테스트 프로세스가 종료되면 임시 방 비밀번호 파일을 삭제한다.
+
+## Photon Datagram Encryption (2026-12-22)
+
+- Photon 공식 영문 다운로드 경로에서 `Photon-Realtime-PhotonDatagramEncryptorPlugin-6.0.4-LTS-984.7z`를 확보했다. SHA-256 `1E2E7D16C149DD2303E45DE727067B98BD58681F5155C5D1D9AFB4C27DA007D0`. [공식 다운로드](https://downloads.photonengine.com/en-us/download/realtime-core/photon-realtime-photondatagramencryptorplugin-6.0.4-lts-984.7z)
+- Windows용 Release DLL(x86/x64), Realtime 5 호환 래퍼, Unity 임포트 설정과 라이선스·제3자 고지를 `ThirdParty/Photon/PhotonLibs/PhotonDatagramEncryptorPlugin/`에 추가했다. 현재 암호화 적용 및 실서버 검증 대상은 Windows 플레이어이고, 다른 플랫폼용 바이너리는 별도 적용이 필요하다.
+- `PhotonFusionTransport.AppSettings()`에서 Windows x86/x64 연결의 복사 설정을 UDP, AuthOnceWss, 포트 443, DatagramEncryptionGCM으로 맞추고, UDP 이외 프로토콜로의 자동 전환을 비활성화한다. 네이티브 버전 함수 호출로 DLL 로드를 확인한다. 기존 프로젝트 전역 AppSettings는 유지한다.
+- Fusion 2.1.4(Build 2500)에서 GCM 연결 성공 후 직접 연결된 게스트를 추방하면 `Fusion.Encryption.DataEncryptor.VerifyHash`의 `ArgumentOutOfRangeException`으로 방장이 종료되는 현상을 재현했다. GCM 세션은 `DisableNATPunchthrough = true`로 Photon Relay를 사용하도록 적용했다. 기존 Fusion EncryptionConfig도 활성화 상태로 유지한다.
+- 실서버 검증에서 SDK의 실제 `DatagramEncryptedConnection` 플래그, GCM 모드, UDP, 네이티브 구현 타입, 플러그인 버전 및 Relay 연결 유형을 참가자별로 확인한다. 인증·준비·추방·게스트 교체·경기·개인 HUD·종료 결과·대기실 복귀를 같은 자동화 시나리오에서 검사한다.
+
+| 실제 Photon Cloud 한국 리전 | 최종 경기 결과 | 방장/게스트 윷 요청 | GCM/추방/동기화 |
+| --- | --- | --- | --- |
+| 클래식 | 46턴, TeamA 말 4개 완주 | 31 / 29 | 통과 |
+| 이스케이프 | 17턴, TeamA 탈출 점수 4 | 12 / 8 | 통과 |
+| 킬 더 킹 | 10라운드, TeamB 승리(HP 0:3) | 14 / 14 | 통과 |
+
+최종 Windows x64 개발 빌드에서 3개 방의 독립 클라이언트 9개 모두 GCM과 네이티브 버전 `0x06000400`을 확인했다. 세 경기의 양쪽 종료 상태 파일은 완전히 일치했다. 모든 추방과 교체 참가자 입장 및 대기실 복귀가 완료됐으며, 기존 Cloud Encryption 비활성화 로그와 직접 연결 추방 예외는 최종 실행에 발생하지 않았다. `Run-Validation.ps1` 37/37 통과.

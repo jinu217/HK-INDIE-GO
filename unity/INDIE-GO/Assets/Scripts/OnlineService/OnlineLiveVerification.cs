@@ -25,6 +25,7 @@ namespace YutArena.Online
         private readonly string role, directory;
         private readonly GameMode mode;
         private OnlinePreGameView view;
+        private bool encryptionReported;
         private static bool started;
         private OnlineLiveVerification(string role, string directory, GameMode mode)
         {
@@ -104,6 +105,7 @@ namespace YutArena.Online
         private Button ReadyButton() => Field<Button>(Lobby(), "onlineReadyButton");
         private void CheckLobby()
         {
+            CheckCloudEncryption();
             var snapshot = view.Room;
             Require(snapshot.settings.gameMode == (int)mode, "Lobby mode mismatch");
             Require(snapshot.settings.pieceCountPerPlayer == (mode == GameMode.Classic ? GameRuleDefine.DefaultPieceCountPerPlayer : 3), "Lobby piece count mismatch");
@@ -119,6 +121,35 @@ namespace YutArena.Online
                 Require(text.Contains(p.nickname) && text.Contains(p.inputDevice == OnlineInputDevice.Gamepad ? "게임패드" : "키보드"), "Lobby nickname/device mismatch");
                 Require(text.Contains(p.isHost ? "방장" : p.isReady ? "준비 완료" : "준비 대기"), "Lobby readiness mismatch");
             }
+        }
+
+        private void CheckCloudEncryption()
+        {
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
+            var transport = Field<PhotonFusionTransport>(view, "transport");
+            var runner = Field<Fusion.NetworkRunner>(transport, "runner");
+            var cloud = Field<object>(runner, "_cloudServices");
+            var communicator = Field<object>(cloud, "_communicator");
+            const BindingFlags properties = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var client = (global::Photon.Realtime.RealtimeClient)communicator.GetType().GetProperty("Client", properties).GetValue(communicator);
+            var peer = client.RealtimePeer;
+            var enet = Field<object>(peer, "peerBase");
+            bool isEncrypted = (bool)enet.GetType().GetProperty("DatagramEncryptedConnection", properties).GetValue(enet);
+            bool cloudEncrypted = (bool)cloud.GetType().GetProperty("IsEncryptionEnabled", properties).GetValue(cloud);
+            Require(client.EncryptionMode == global::Photon.Realtime.EncryptionMode.DatagramEncryptionGCM &&
+                peer.TransportProtocol == global::Photon.Client.ConnectionProtocol.Udp &&
+                typeof(ExitGames.Client.Photon.Encryption.DatagramEncryptorNative).IsAssignableFrom(peer.EncryptorType) &&
+                isEncrypted && cloudEncrypted, "Photon Cloud GCM datagram encryption was not established");
+            Require(runner.IsServer
+                ? runner.ActivePlayers.Where(player => player != runner.LocalPlayer).All(player => runner.GetPlayerConnectionType(player) == Fusion.ConnectionType.Relayed)
+                : runner.CurrentConnectionType == Fusion.ConnectionType.Relayed, "Encrypted gameplay was not relayed through Photon Cloud");
+            if (!encryptionReported)
+            {
+                encryptionReported = true;
+                int version = ExitGames.Client.Photon.Encryption.DatagramEncryptorNative.egdatagramEncryptorGetPluginVersion();
+                Report($"Actual Photon Cloud UDP datagrams encrypted (GCM), native encryptor version 0x{version:X8}; gameplay relayed");
+            }
+#endif
         }
 
         private async Task Host()
@@ -145,11 +176,12 @@ namespace YutArena.Online
             var kick = Field<Button[]>(Lobby(), "onlineKickButtons")[target.slot - 1];
             Require(kick.gameObject.activeSelf && kick.interactable, "Host target kick button unavailable");
             kick.onClick.Invoke();
-            await Wait(() => view.Room.players.Length == 1 && view.Room.players[0].isHost, "Host roster after kick");
+            await Wait(() => view.Room?.players.Length == 1 && view.Room.players[0].isHost, "Host roster after kick");
             await WaitFile("kick.disconnected", 60);
+            Require(view.Room?.players.Length == 1 && view.Room.players[0].isHost, "Host connection lost after kick");
             Report("Host kick removed remote connection; room remains with host");
             Mark("kick-confirmed");
-            await Wait(() => view.Room.CanStart && view.Room.players.Any(p => p.nickname == "QA-GUEST"), "Replacement guest ready", 90);
+            await Wait(() => view.Room?.CanStart == true && view.Room.players.Any(p => p.nickname == "QA-GUEST"), "Replacement guest ready", 90);
             CheckLobby();
             await WaitFile("guest.ready");
             var start = Field<Button>(Lobby(), "startGameButton");
