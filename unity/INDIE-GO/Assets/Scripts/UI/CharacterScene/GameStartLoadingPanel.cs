@@ -60,8 +60,7 @@ namespace YutArena.UI.CharacterScene
             GameModeEntry mode = gameModeDatabase != null
                 ? gameModeDatabase.FindByMode(settings.gameMode) : null;
             if (gameModeText != null)
-                gameModeText.text = mode != null && !string.IsNullOrWhiteSpace(mode.modeName)
-                    ? mode.modeName : settings.gameMode.ToString();
+                gameModeText.text = GameModeDatabase.DisplayName(settings.gameMode, mode?.modeName);
             if (teamModeText != null)
                 teamModeText.text = settings.isTeamMode ? "팀전" : "개인전";
         }

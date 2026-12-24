@@ -20,10 +20,7 @@ namespace YutArena.UI
             if (modeNameText != null)
             {
                 modeNameText.text = entry == null ? string.Empty
-                    : entry.gameMode == GameMode.Classic ? "클래식"
-                    : entry.gameMode == GameMode.Escape ? "이스케이프"
-                    : entry.gameMode == GameMode.KillTheKing ? "킬 더 킹"
-                    : entry.modeName;
+                    : GameModeDatabase.DisplayName(entry.gameMode, entry.modeName);
             }
             if (modeDescriptionText != null) modeDescriptionText.text = entry != null ? entry.description : string.Empty;
         }

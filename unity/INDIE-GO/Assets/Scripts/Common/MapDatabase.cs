@@ -19,6 +19,15 @@ namespace YutArena.Common
     [CreateAssetMenu(fileName = "MapDatabase", menuName = "Map/Map Database")]
     public class MapDatabase : ScriptableObject
     {
+        public static string DisplayName(MapType type, string fallback = null) => type switch
+        {
+            MapType.Random => "무작위",
+            MapType.Basic => "기본",
+            MapType.Korean => "한국",
+            MapType.Grassland => "초원",
+            _ => string.IsNullOrWhiteSpace(fallback) ? type.ToString() : fallback
+        };
+
         [SerializeField] private List<MapEntry> maps = new List<MapEntry>
         {
             new MapEntry { index = 0, mapName = "Random", mapType = MapType.Random },

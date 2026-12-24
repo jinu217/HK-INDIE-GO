@@ -411,7 +411,7 @@ namespace YutArena.UI
         private void RefreshMap()
         {
             MapEntry map = maps.Length > 0 ? maps[mapIndex] : null;
-            SetText(mapNameText, map != null ? GetMapDisplayName(map) : string.Empty);
+            SetText(mapNameText, map != null ? MapDatabase.DisplayName(map.mapType, map.mapName) : string.Empty);
             SetText(mapDescriptionText, map != null ? map.description : string.Empty);
             if (mapImage != null)
             {
@@ -717,18 +717,6 @@ namespace YutArena.UI
                 case 2: return "초록";
                 case 3: return "노랑";
                 default: return string.Empty;
-            }
-        }
-
-        private static string GetMapDisplayName(MapEntry map)
-        {
-            switch (map.mapType)
-            {
-                case MapType.Random: return "무작위";
-                case MapType.Basic: return "기본";
-                case MapType.Korean: return "한국";
-                case MapType.Grassland: return "초원";
-                default: return map.mapName;
             }
         }
 
