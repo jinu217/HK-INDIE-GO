@@ -81,6 +81,9 @@ namespace YutArena.UI.CharacterScene
         private float remainingTime;
         private bool isFinalized;
         private int keyboardPlayerIndex;
+        private readonly SceneButtonNavigation navigation = new SceneButtonNavigation();
+
+        private void OnDisable() => navigation.Restore();
 
         private void Awake()
         {
@@ -131,6 +134,7 @@ namespace YutArena.UI.CharacterScene
 
         public void ToggleSettingPanel()
         {
+            if (isFinalized) return;
             SetActive(helpPanel, false);
             if (InGameSettingsPanel.IsOpen) return;
             if (settingsPanel != null) settingsPanel.Open();
@@ -138,7 +142,7 @@ namespace YutArena.UI.CharacterScene
 
         public void ToggleHelpPanel()
         {
-            if (helpPanel == null || SettingsPanel.IsBlockingInput) return;
+            if (isFinalized || helpPanel == null || SettingsPanel.IsBlockingInput) return;
             SetActive(helpPanel, !helpPanel.activeSelf);
         }
 
@@ -159,6 +163,7 @@ namespace YutArena.UI.CharacterScene
         private void Update()
         {
             if (SettingsPanel.IsBlockingInput || isFinalized) return;
+            navigation.Suspend();
             if (IsInfoPanelOpen)
             {
                 if (GameInput.UiPressed(UiAction.Cancel) &&
@@ -166,7 +171,7 @@ namespace YutArena.UI.CharacterScene
                     CloseHelpPanel();
                 return;
             }
-            if (settingsPanel != null && GameInput.UiPressed(UiAction.Cancel))
+            if (settingsPanel != null && GameInput.MenuPressed())
             {
                 ToggleSettingPanel();
                 return;
@@ -359,6 +364,19 @@ namespace YutArena.UI.CharacterScene
         private void ProcessInputs()
         {
             LocalSelectionInput.Poll(playerCount);
+            // 마지막 캐릭터를 고른 프레임에는 시작하지 않는다. 전원 확정 후 다시 누르면 시작한다.
+            if (AreAllPlayersSelected() && LocalSelectionInput.SharedInputAvailable)
+            {
+                for (int i = 0; i < playerCount; i++)
+                {
+                    if (IsFollower(i) || LocalSelectionInput.JoinedThisFrame(i)) continue;
+                    InputDevice device = LocalSelectionInput.UsesKeyboard(i)
+                        ? (InputDevice)Keyboard.current : LocalSelectionInput.GetInputGamepad(i);
+                    if (device == null || !GameInput.UiPressed(UiAction.Submit, device)) continue;
+                    StartGame();
+                    return;
+                }
+            }
             keyboardPlayerIndex = -1;
             int lastSharedPlayer = -1;
             for (int i = 0; i < playerCount; i++)
@@ -377,15 +395,13 @@ namespace YutArena.UI.CharacterScene
             }
             if (keyboardPlayerIndex < 0) keyboardPlayerIndex = lastSharedPlayer;
             if (keyboardPlayerIndex < 0) return;
-            if (LocalSelectionInput.SharedGamepadSelected)
-            {
-                Gamepad sharedPad = LocalSelectionInput.GetInputGamepad(keyboardPlayerIndex);
-                if (sharedPad != null) ProcessGamepadInput(keyboardPlayerIndex, sharedPad);
-                return;
-            }
+            Gamepad sharedPad = LocalSelectionInput.GetInputGamepad(keyboardPlayerIndex);
             Keyboard keyboard = Keyboard.current;
-            if ((keyboard != null && GameInput.UiPressed(UiAction.Cancel, keyboard)) ||
-                (Mouse.current != null && GameInput.UiPressed(UiAction.SecondaryClick, Mouse.current)))
+            bool cancel = LocalSelectionInput.SharedGamepadSelected
+                ? sharedPad != null && GameInput.UiPressed(UiAction.Cancel, sharedPad)
+                : (keyboard != null && GameInput.UiPressed(UiAction.Cancel, keyboard)) ||
+                  (Mouse.current != null && GameInput.UiPressed(UiAction.SecondaryClick, Mouse.current));
+            if (cancel)
             {
                 if (!selectedPlayers[keyboardPlayerIndex])
                 {
@@ -399,7 +415,8 @@ namespace YutArena.UI.CharacterScene
                 CancelSelection(keyboardPlayerIndex);
                 return;
             }
-            ProcessKeyboardInput(keyboardPlayerIndex);
+            if (LocalSelectionInput.SharedGamepadSelected) ProcessGamepadInput(keyboardPlayerIndex, sharedPad);
+            else ProcessKeyboardInput(keyboardPlayerIndex);
         }
 
         private void ProcessKeyboardInput(int playerIndex)
@@ -511,6 +528,9 @@ namespace YutArena.UI.CharacterScene
             for (int i = 0; i < playerCount; i++)
                 if (selectedPlayers[i]) completedCount++;
             SetText(selectionCompletedText, $"{completedCount}/{playerCount} 선택완료");
+            if (backButton != null) backButton.interactable = !isFinalized;
+            if (helpButton != null) helpButton.interactable = !isFinalized;
+            if (settingButton != null) settingButton.interactable = !isFinalized;
             if (startGameButton != null)
                 startGameButton.interactable = !isFinalized && AreAllPlayersSelected();
 

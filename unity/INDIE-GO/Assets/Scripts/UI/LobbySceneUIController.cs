@@ -1,6 +1,5 @@
 ﻿using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using YutArena.Common;
@@ -187,8 +186,7 @@ namespace YutArena.UI
             saved.teams.CopyTo(playerTeamIndexes, 0);
         }
         private ButtonSound startButtonSound;
-        private EventSystem navigationEventSystem;
-        private bool previousNavigationEvents;
+        private readonly SceneButtonNavigation navigation = new SceneButtonNavigation();
         private bool OnlineRoomSetup => OnlineSessionController.Instance != null && OnlineSessionController.Instance.IsConfiguringRoom;
 
         private GameMode SelectedGameMode
@@ -223,7 +221,7 @@ namespace YutArena.UI
             LocalSelectionInput.Poll(selectedPlayerCount);
             if (sharedInputLabel != null)
                 sharedInputLabel.text = LocalSelectionInput.SharedGamepadSelected ? "게임패드" : "키보드";
-            DisableNavigationEvents();
+            navigation.Suspend();
             RefreshStartAvailability();
         }
 
@@ -239,24 +237,12 @@ namespace YutArena.UI
 
         private void OnEnable()
         {
-            DisableNavigationEvents();
-        }
-
-        private void DisableNavigationEvents()
-        {
-            if (navigationEventSystem != null || EventSystem.current == null) return;
-
-            navigationEventSystem = EventSystem.current;
-            previousNavigationEvents = navigationEventSystem.sendNavigationEvents;
-            // 로비 설정은 포인터로만 조작합니다. Move/Submit/Cancel 입력을 차단합니다.
-            navigationEventSystem.sendNavigationEvents = false;
+            navigation.Suspend();
         }
 
         private void OnDisable()
         {
-            if (navigationEventSystem != null)
-                navigationEventSystem.sendNavigationEvents = previousNavigationEvents;
-            navigationEventSystem = null;
+            navigation.Restore();
         }
 
         private void BindButtons()

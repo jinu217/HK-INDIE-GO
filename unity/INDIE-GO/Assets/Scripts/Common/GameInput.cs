@@ -1,10 +1,32 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace YutArena.Common
 {
+    // 직접 입력을 처리하는 동안 이전에 클릭한 버튼이 같은 A/Enter를 다시 받지 않게 한다.
+    internal sealed class SceneButtonNavigation
+    {
+        private EventSystem system;
+        private bool previous;
+
+        public void Suspend()
+        {
+            if (system != null || EventSystem.current == null) return;
+            system = EventSystem.current;
+            previous = system.sendNavigationEvents;
+            system.sendNavigationEvents = false;
+        }
+
+        public void Restore()
+        {
+            if (system != null) system.sendNavigationEvents = previous;
+            system = null;
+        }
+    }
+
     public enum GameAction { Throw, SelectPiece, SelectDestination, UseSkill, SelectSkillTarget, Cancel, CharacterInfo, OpenChat }
     public enum UiAction { Cancel, Submit, Click, SecondaryClick, Point, Left, Right, Up, Down }
 
@@ -126,6 +148,15 @@ namespace YutArena.Common
             if (runtime == null) return false;
             return (device != null ? ForDevice(device) : runtime).FindAction("UI/" + action, true).WasPressedThisFrame();
         }
+        // UI 취소(B)는 선택을 되돌리는 입력이다. 설정을 여는 메뉴 입력과 구분한다.
+        public static bool MenuPressed()
+        {
+            if (Keyboard.current != null && UiPressed(UiAction.Cancel, Keyboard.current)) return true;
+            foreach (var pad in Gamepad.all)
+                if (pad.startButton.wasPressedThisFrame) return true;
+            return false;
+        }
+
         public static Vector2 PointerPosition
         {
             get { EnsureRuntime(); return runtime != null ? runtime.FindAction("UI/Point", true).ReadValue<Vector2>() : Vector2.zero; }

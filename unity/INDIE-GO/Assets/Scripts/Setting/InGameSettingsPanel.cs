@@ -119,7 +119,8 @@ namespace YutArena.UI
             if (Time.frameCount <= openedFrame || Time.frameCount <= blockedThroughFrame) return;
             if (!IsOpen)
             {
-                if (bindOptionButton && !SettingsPanel.IsOpen && GameInput.UiPressed(UiAction.Cancel)) Open();
+                if (bindOptionButton && !SettingsPanel.IsOpen && !CharacterScene.GameStartLoadingPanel.IsBlockingGameplay
+                    && GameInput.MenuPressed()) Open();
                 return;
             }
             if (pendingPath != null && (pendingControl == null || !pendingControl.isPressed))
@@ -127,11 +128,11 @@ namespace YutArena.UI
                 string path = pendingPath; pendingPath = null; pendingControl = null;
                 ShowBindingConfirmation(path); return;
             }
-            if (GameInput.UiPressed(UiAction.Cancel)) DismissTop();
+            if (GameInput.UiPressed(UiAction.Cancel) || GameInput.MenuPressed()) DismissTop();
         }
         public void Open()
         {
-            if (IsOpen || SettingsPanel.IsOpen) return;
+            if (IsOpen || SettingsPanel.IsOpen || CharacterScene.GameStartLoadingPanel.IsBlockingGameplay) return;
             if (theme == null || theme.font == null || theme.selectedTab == null || theme.bindingIdle == null || theme.bindingListening == null)
             { Debug.LogError("인게임 설정 리소스가 없습니다. Tools/Yut Arena/인게임 설정 UI 리소스 연결을 실행하세요."); return; }
             InitializeMissingValues();
