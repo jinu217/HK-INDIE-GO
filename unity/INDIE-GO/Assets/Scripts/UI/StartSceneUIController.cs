@@ -54,7 +54,6 @@ namespace YutArena.UI
         private void LateUpdate()
         {
             if (SettingsPanel.IsBlockingInput) return;
-            if (gameObject.scene.name != "StartScene") return;
             if (!IsActive(onlineGameButtons) && !IsActive(onlineJoinPanel) &&
                 !IsActive(helpPanel)) return;
 
