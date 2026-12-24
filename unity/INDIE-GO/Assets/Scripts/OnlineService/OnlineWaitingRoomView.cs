@@ -28,7 +28,7 @@ namespace YutArena.Online
         private void Start()
         {
             session = OnlineSessionController.Instance;
-            if (session == null) { statusText.text = "StartScene에서 방을 만들거나 참가해주세요."; return; }
+            if (session == null) { statusText.text = "타이틀 화면에서 방을 만들거나 참가해주세요."; return; }
             readyButton.onClick.AddListener(ToggleReady);
             copyCodeButton.onClick.AddListener(CopyCode);
             teamOneButton.onClick.AddListener(() => session.SetTeam(1));

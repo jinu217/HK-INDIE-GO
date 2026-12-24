@@ -95,7 +95,7 @@ public sealed class QaPlayingDebugWindow : EditorWindow
         if (textStyle == null) textStyle = new GUIStyle(EditorStyles.textArea) { wordWrap = true, fontSize = 12 };
         if (!EditorApplication.isPlaying)
         {
-            EditorGUILayout.HelpBox("StartScene에서 Play → 로비 → 캐릭터 선택 → 인게임으로 진행하면 실제 상태가 여기에 표시됩니다.", MessageType.Info);
+            EditorGUILayout.HelpBox("Title에서 Play → 로비 → 캐릭터 선택 → 인게임으로 진행하면 실제 상태가 여기에 표시됩니다.", MessageType.Info);
             return;
         }
         if (monitor == null)
@@ -197,7 +197,7 @@ public sealed class QaPlayingDebugWindow : EditorWindow
     }
 }
 
-// Opens once when the real in-game monitor appears, including scene transitions from StartScene.
+// Opens once when the real in-game monitor appears, including scene transitions from Title.
 [InitializeOnLoad]
 internal static class QaPlayingDebugAutoOpen
 {

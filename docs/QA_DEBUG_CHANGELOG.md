@@ -13,9 +13,9 @@
 
 ## 2. 실제 사용 흐름
 
-**StartScene → 로비 설정/플레이어 수 확정 → 캐릭터 선택 → InGameScene**을 기준으로 한다.
+**Title → 로비 설정/플레이어 수 확정 → 캐릭터 선택 → InGameScene**을 기준으로 한다.
 
-1. StartScene에서 Play 후 평소처럼 게임에 들어간다.
+1. Title 씬에서 Play 후 평소처럼 게임에 들어간다.
 2. 인게임의 기존 DataDebuger가 실제 PlayerManager/TurnManager 데이터를 수집한다.
 3. **Playing Debug** 탭이 Console 옆에 자동으로 표시된다. 게임 화면을 가리지 않는다.
    직접 열기: `Tools > QA > Playing Debug` 또는 Ctrl+Shift+Q.
@@ -123,13 +123,13 @@
 | Scripts/InGame/test.cs + meta | 참조 없는 출력 전용 샘플 삭제 |
 | Scenes/InGameScene.unity | 기존 DataDebuger 연결 유지, 새 자동 조회 설정 3개 적용 |
 | Character/Char_Scripts/CharacterSkillRuntimeVerifier.cs | 스택 전체 퇴장 후 재업기 준비 데이터 보완, 유가람 실패 상세 수치 추가 |
-| Scripts/Editor/QaStartFlowVerification.cs + meta | StartScene의 실제 UI 진입을 관찰하는 읽기 전용 검사. 설정/캐릭터/말/턴을 생성하거나 변경하지 않음 |
+| Scripts/Editor/QaStartFlowVerification.cs + meta | Title 씬의 실제 UI 진입을 관찰하는 읽기 전용 검사. 설정/캐릭터/말/턴을 생성하거나 변경하지 않음 |
 
 ## 7. 최신 검증 결과
 
 ### 정상 시작 흐름
 
-두 경우 모두 실제 Unity UI에서 StartScene부터 로비/캐릭터 선택을 거쳐 진입했다.
+두 경우 모두 실제 Unity UI에서 타이틀 씬부터 로비/캐릭터 선택을 거쳐 진입했다.
 
 - **Escape / 2인 / Basic:** 로비 설정·플레이어 수·선택 캐릭터·SP·상태 패널·턴 흐름·Console 상태 누적 방지 등 10개 PASS.
   이 실행의 보드 진입 관찰은 PENDING으로 남겼다.
@@ -139,10 +139,10 @@
   도킹 API는 Unity의 공개 `EditorWindow.GetWindow`/`ShowTab`을 사용한다.
 - 최종 보완한 탭 선택/실제 스킬 사용 표시는 컴파일로 추가 확인했다.
 - 최신 C# 런타임 / Editor / 일반 빌드 조건 컴파일: 오류·경고 없이 PASS.
-- 검사 후 Play 종료, StartScene 복귀. 자동 검사 플래그 없음.
+- 검사 후 Play 종료, 타이틀 씬 복귀. 자동 검사 플래그 없음.
 
 읽기 전용 재검사:
-`StartScene`을 연 Edit Mode → `Tools > QA > Verify StartScene Flow (read only)` → 평소처럼 UI 진행.
+`Title` 씬을 연 Edit Mode → `Tools > QA > Verify Title Flow (read only)` → 평소처럼 UI 진행.
 원문은 `Temp/qa-start-flow-verification.log`에 저장된다. 이 검사는 플레이 행동을 대신 입력하지 않는다.
 
 ### 이전 검사와 미해결 사항
@@ -195,6 +195,6 @@
   누락 리더, 팀, 지름길·참먹이 경계 거리, 비정상 칸, 데이터 불변을 확인했다.
 - 이전 코드 패치에서 변경 전 소스를 복원해 대조했다. 새 추가 부분을 제외한 기존 이동 매니저와 상태 출력 코드는 동일했다.
 - 런타임/Editor/일반 빌드 조건 컴파일 모두 PASS.
-- 이번 검사는 Play 진입 없이 고립된 테스트 데이터로 실행했다. StartScene 정상 진입 결과는 위의 이전 검사 기록이다.
+- 이번 검사는 Play 진입 없이 고립된 테스트 데이터로 실행했다. 타이틀 씬 정상 진입 결과는 위의 이전 검사 기록이다.
 - 재검사 메뉴: `Tools > QA > Verify Piece Status Fields`.
 - 원문: `Temp/qa-piece-fields-verification.log`, `Temp/qa-piece-fields-scope.log`.

@@ -2611,7 +2611,7 @@ MonoBehaviour:
   startGameButton: {fileID: 1310232492}
   backButton: {fileID: 1183561645}
   inGameSceneName: ChampionPickScene
-  startSceneName: StartScene
+  titleSceneName: Title
 --- !u!4 &255452714
 Transform:
   m_ObjectHideFlags: 0

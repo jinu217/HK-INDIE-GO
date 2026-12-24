@@ -140,8 +140,8 @@ namespace YutArena.UI
         [SerializeField] private Button backButton;
         [Tooltip("인게임 씬 이름")]
         [SerializeField] private string inGameSceneName = "InGameScene";
-        [Tooltip("시작 씬 이름")]
-        [SerializeField] private string startSceneName = "StartScene";
+        [Tooltip("타이틀 씬 이름")]
+        [SerializeField] private string titleSceneName = "Title";
 
         private int gameModeIndex = 1;
         private int selectedPlayerCount = GameRuleDefine.DefaultPlayerCount;
@@ -262,7 +262,7 @@ namespace YutArena.UI
             AddClick(killTheKingRoundsLeftButton, () => ChangeKillTheKingRounds(-1));
             AddClick(killTheKingRoundsRightButton, () => ChangeKillTheKingRounds(1));
             AddClick(startGameButton, StartGame);
-            AddClick(backButton, BackToStartScene);
+            AddClick(backButton, BackToTitle);
 
             for (int i = 0; i < GetArrayLength(playerTeamRightButtons); i++)
             {
@@ -688,16 +688,16 @@ namespace YutArena.UI
             }
         }
 
-        private void BackToStartScene()
+        private void BackToTitle()
         {
             if (OnlineRoomSetup) { OnlineSessionController.Instance.LeaveToTitle(); return; }
-            if (string.IsNullOrWhiteSpace(startSceneName))
+            if (string.IsNullOrWhiteSpace(titleSceneName))
             {
-                Debug.LogWarning("Start scene name is empty.");
+                Debug.LogWarning("Title scene name is empty.");
                 return;
             }
 
-            SceneManager.LoadScene(startSceneName);
+            SceneManager.LoadScene(titleSceneName);
         }
 
         private bool CanUseTeamMode()

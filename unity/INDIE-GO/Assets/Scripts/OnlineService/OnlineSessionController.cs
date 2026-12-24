@@ -139,7 +139,7 @@ namespace YutArena.Online
             catch (Exception error) { SetStatus(FriendlyError(error)); }
         }
 
-        public void LeaveToTitle() => LeaveToScene("StartScene");
+        public void LeaveToTitle() => LeaveToScene("Title");
         public void EnterLocalPlay(string sceneName) => LeaveToScene(sceneName);
 
         private async void LeaveToScene(string sceneName)

@@ -14,7 +14,7 @@ namespace YutArena.UI
 
         public void ReturnToStart()
         {
-            LoadMenuScene("StartScene");
+            LoadMenuScene("Title");
         }
 
         private void LoadMenuScene(string sceneName)

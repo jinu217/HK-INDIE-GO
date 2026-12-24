@@ -28,12 +28,12 @@ internal static class QaStartFlowVerification
         SceneManager.sceneLoaded += SceneLoaded;
         Application.logMessageReceived += LogReceived;
     }
-    [MenuItem("Tools/QA/Verify StartScene Flow (read only)")]
+    [MenuItem("Tools/QA/Verify Title Flow (read only)")]
     private static void Begin()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.GetActiveScene().name != "StartScene")
+        if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.GetActiveScene().name != "Title")
         {
-            Debug.LogWarning("StartScene을 연 Edit Mode에서 실행하고, 평소처럼 로비와 캐릭터 선택을 진행하세요.");
+            Debug.LogWarning("Title 씬을 연 Edit Mode에서 실행하고, 평소처럼 로비와 캐릭터 선택을 진행하세요.");
             return;
         }
         File.WriteAllText(Flag, "run");
@@ -49,7 +49,7 @@ internal static class QaStartFlowVerification
             automaticStatusLogs = 0; actionLogs = 0; checks.Clear(); scenes.Clear();
             string start = SceneManager.GetActiveScene().name;
             scenes.Add(start);
-            checks["Started in StartScene"] = start == "StartScene";
+            checks["Started in Title"] = start == "Title";
             WriteReport();
         }
         if (state == PlayModeStateChange.ExitingPlayMode && active) { WriteReport(); active = false; }
@@ -117,7 +117,7 @@ internal static class QaStartFlowVerification
     }
     private static void WriteReport()
     {
-        string body = "READ-ONLY StartScene flow verification\nScenes: " + string.Join(" -> ", scenes) + "\n" +
+        string body = "READ-ONLY Title flow verification\nScenes: " + string.Join(" -> ", scenes) + "\n" +
             string.Join("\n", checks.Select(c => (c.Value ? "PASS " : "FAIL ") + c.Key)) + "\n" +
             (sawBoardPiece ? "PASS " : "PENDING ") + "Observed a piece entering the board through normal play\n" +
             "Console action batches observed: " + actionLogs + "\n" +

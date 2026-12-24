@@ -28,7 +28,7 @@ namespace YutArena.Online
         private void Start()
         {
             session = OnlineSessionController.Instance;
-            if (session == null) { statusText.text = "StartScene에서 온라인 플레이를 선택해주세요."; return; }
+            if (session == null) { statusText.text = "타이틀 화면에서 온라인 플레이를 선택해주세요."; return; }
             nicknameInput.SetTextWithoutNotify(session.Nickname);
             nicknameInput.onValueChanged.AddListener(value => session.Nickname = value);
             codeInput.onValueChanged.AddListener(_ => RefreshState());

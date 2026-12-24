@@ -2,8 +2,8 @@
 
 ## 멀티플레이 UI — 현재 진입 흐름
 
-`StartScene`의 기존 온라인 버튼을 `OnlinePreGameEntry`가 실행 시 연결한다.
-`StartScene.unity`, `LocalLobbyScene.unity`와 공용 UI 스크립트에 새 화면을 직렬화하지 않는다.
+`Title`의 기존 온라인 버튼을 `OnlinePreGameEntry`가 실행 시 연결한다.
+`Title.unity`, `LocalLobbyScene.unity`와 공용 UI 스크립트에 새 화면을 직렬화하지 않는다.
 표시용 GameObject, Sprite, TMP 텍스트, 버튼, 입력칸, 스크롤과 대기실 플레이어 카드의 원본은
 `Resources/OnlinePreGame.prefab`에 저장되어 있다. Prefab Mode에서 `Screens_1920x1080` 아래
 `01_Connect`부터 `06_WaitingRoom`까지 해당 화면을 선택해 수정한다.
@@ -27,7 +27,7 @@ Photon Fusion **2.1.4 / Host Mode**를 사용하는 방·대기실 서비스 계
 ## 연결된 화면 흐름
 
 ```text
-StartScene → 온라인 플레이 → 방 만들기 / 방 참가하기 팝업
+Title → 온라인 플레이 → 방 만들기 / 방 참가하기 팝업
   방 만들기 → LocalLobbyScene 재사용 → 설정 완료 → OnlineWaitingRoomScene
   방 참가하기 → OnlineRoomListScene → 목록 선택 또는 방 코드 입력 → OnlineWaitingRoomScene
 ```
@@ -65,7 +65,7 @@ StartScene → 온라인 플레이 → 방 만들기 / 방 참가하기 팝업
 
 Tools > INDIE-GO > Build Online Lobby Scenes는 편집용 재생성 도구이며 평소 실행에는 필요 없다. 열린 씬을 저장한 후 사용한다. 생성된 UI를 직접 수정한 경우 메뉴를 다시 실행하면 생성 대상 부분이 다시 만들어진다.
 
-기존 파일 변경은 StartSceneUIController.cs, LobbySceneUIController.cs, Runtime/OnlineModels.cs, Runtime/PhotonFusionTransport.cs, StartScene.unity, LocalLobbyScene.unity 및 빌드 씬 목록이다. ThirdParty/Photon과 캐릭터 선택·인게임 코드는 수정하지 않았다. 온라인 Classic 설정은 로컬의 최대 턴 0(무제한)을 서비스의 유효한 기본값으로 변환해서 전달하며 로컬 설정 생성은 그대로 유지한다.
+기존 파일 변경은 TitleUIController.cs, LobbySceneUIController.cs, Runtime/OnlineModels.cs, Runtime/PhotonFusionTransport.cs, Title.unity, LocalLobbyScene.unity 및 빌드 씬 목록이다. ThirdParty/Photon과 캐릭터 선택·인게임 코드는 수정하지 않았다. 온라인 Classic 설정은 로컬의 최대 턴 0(무제한)을 서비스의 유효한 기본값으로 변환해서 전달하며 로컬 설정 생성은 그대로 유지한다.
 
 ## 화면 통합 검증 — 2026-11-23
 

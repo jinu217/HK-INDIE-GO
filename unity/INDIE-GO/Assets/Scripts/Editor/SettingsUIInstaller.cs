@@ -41,12 +41,12 @@ namespace YutArena.EditorTools
         }
         private static Sprite Sprite(string name) => AssetDatabase.LoadAllAssetsAtPath(Root + name).OfType<Sprite>().FirstOrDefault();
 
-        [MenuItem("Tools/Yut Arena/StartScene에 설정창 배치")]
+        [MenuItem("Tools/Yut Arena/Title에 설정창 배치")]
         public static void InstallSceneLayout()
         {
             if (Application.isPlaying) throw new System.InvalidOperationException("Play 모드를 종료해 주세요.");
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            if (scene.name != "StartScene") throw new System.InvalidOperationException("StartScene에서 실행해 주세요.");
+            if (scene.name != "Title") throw new System.InvalidOperationException("Title에서 실행해 주세요.");
             Install();
             var panel = Object.FindFirstObjectByType<SettingsPanel>(FindObjectsInactive.Include);
             if (panel == null)
@@ -58,7 +58,7 @@ namespace YutArena.EditorTools
                 panel = root.GetComponent<SettingsPanel>();
             }
             panel.BuildSceneLayout();
-            var controller = Object.FindFirstObjectByType<YutArena.UI.StartSceneUIController>();
+            var controller = Object.FindFirstObjectByType<YutArena.UI.TitleUIController>();
             if (controller != null)
             {
                 var serialized = new SerializedObject(controller);
@@ -76,7 +76,7 @@ namespace YutArena.EditorTools
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
             Selection.activeGameObject = panel.gameObject;
-            Debug.Log("StartScene 루트의 SettingsPanel에 편집 모드 레이아웃을 저장했습니다.");
+            Debug.Log("Title 루트의 SettingsPanel에 편집 모드 레이아웃을 저장했습니다.");
         }
     }
 }

@@ -15,7 +15,7 @@ namespace YutArena.Online
 
         private static void BindTitle(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "StartScene") return;
+            if (scene.name != "Title") return;
 
             UnityEngine.UI.Button entry = null;
             GameObject oldPanel = null;

@@ -80,8 +80,8 @@ namespace YutArena.Online
 
         private static void BuildTitle()
         {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/StartScene.unity");
-            var controller = Object.FindFirstObjectByType<StartSceneUIController>();
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Title.unity");
+            var controller = Object.FindFirstObjectByType<TitleUIController>();
             var group = Get<GameObject>(controller, "onlineGameButtons");
             var create = Get<UnityEngine.UI.Button>(controller, "onlineCreateGameButton");
             var join = Get<UnityEngine.UI.Button>(controller, "onlineJoinGameButton");

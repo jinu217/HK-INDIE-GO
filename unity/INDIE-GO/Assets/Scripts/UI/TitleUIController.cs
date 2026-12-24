@@ -8,7 +8,7 @@ using YutArena.Common;
 
 namespace YutArena.UI
 {
-    public class StartSceneUIController : MonoBehaviour
+    public class TitleUIController : MonoBehaviour
     {
         [Header("Main Buttons")]
         [Tooltip("도움말 버튼")]
@@ -217,7 +217,7 @@ namespace YutArena.UI
         {
             if (target == null)
             {
-                Debug.LogWarning($"{nameof(StartSceneUIController)}: {fieldName} 필드가 Inspector에 연결되지 않았습니다.", this);
+                Debug.LogWarning($"{nameof(TitleUIController)}: {fieldName} 필드가 Inspector에 연결되지 않았습니다.", this);
             }
         }
 

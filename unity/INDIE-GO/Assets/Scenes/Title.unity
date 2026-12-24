@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 68747667}
   - component: {fileID: 68747666}
   m_Layer: 0
-  m_Name: StartSceneUIController
+  m_Name: TitleUIController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -147,7 +147,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 82499a39c7e9ef74da2f71b69686d1e4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::YutArena.UI.StartSceneUIController
+  m_EditorClassIdentifier: Assembly-CSharp::YutArena.UI.TitleUIController
   helpButton: {fileID: 1796509947}
   settingsButton: {fileID: 1699687464}
   quitButton: {fileID: 1095292569}
@@ -1859,7 +1859,7 @@ GameObject:
   - component: {fileID: 1343983791}
   - component: {fileID: 1343983790}
   m_Layer: 5
-  m_Name: StartSceneCanvas
+  m_Name: TitleCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

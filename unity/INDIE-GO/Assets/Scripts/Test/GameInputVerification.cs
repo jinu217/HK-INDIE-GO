@@ -60,13 +60,13 @@ namespace YutArena.EditorTools
         private void Awake() => DontDestroyOnLoad(gameObject);
         private IEnumerator Start()
         {
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "StartScene" || YutArena.Managers.AudioManager.Instance == null)
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Title" || YutArena.Managers.AudioManager.Instance == null)
             {
                 Selection.objects = Array.Empty<UnityEngine.Object>();
                 ActiveEditorTracker.sharedTracker.isLocked = false;
                 ActiveEditorTracker.sharedTracker.ForceRebuild();
                 foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) root.SetActive(false);
-                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("StartScene", UnityEngine.SceneManagement.LoadSceneMode.Single);
+                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Title", UnityEngine.SceneManagement.LoadSceneMode.Single);
             }
             yield return null;
             var checks = RunChecks();
