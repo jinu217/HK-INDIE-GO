@@ -153,6 +153,39 @@ namespace YutArena.UI
         private int targetEscapeCount = GameRuleDefine.DefaultTargetEscapeCount;
         private bool isTeamMode;
         private readonly int[] playerTeamIndexes = { 1, 2, 1, 2 };
+        // 방 설정에 포함되지 않는 다른 모드의 조절값도 픽에서 돌아올 때만 복원한다.
+        private sealed class LobbyDraft
+        {
+            public int mode, playerCount, turnLength, turnTime, pieces, target;
+            public int soloHp, sharedHp, twoVsTwoHp, rounds;
+            public MapType map;
+            public bool team;
+            public TeamMode option;
+            public int[] teams;
+        }
+
+        private static LobbyDraft draft;
+        private static bool returningFromPick;
+
+        internal static void RequestReturnFromPick() => returningFromPick = draft != null;
+
+        private void RestoreDraft(LobbyDraft saved)
+        {
+            gameModeIndex = saved.mode;
+            selectedPlayerCount = saved.playerCount;
+            mapIndex = Mathf.Max(0, System.Array.FindIndex(maps, entry => entry.mapType == saved.map));
+            turnLength = saved.turnLength;
+            turnTimeIndex = saved.turnTime;
+            startPieceCount = saved.pieces;
+            targetEscapeCount = saved.target;
+            killTheKingSoloHp = saved.soloHp;
+            killTheKingSharedTeamHp = saved.sharedHp;
+            killTheKingTwoVsTwoHp = saved.twoVsTwoHp;
+            killTheKingMaxRounds = saved.rounds;
+            isTeamMode = saved.team;
+            selectedTeamOption = saved.option;
+            saved.teams.CopyTo(playerTeamIndexes, 0);
+        }
         private ButtonSound startButtonSound;
         private EventSystem navigationEventSystem;
         private bool previousNavigationEvents;
@@ -177,6 +210,9 @@ namespace YutArena.UI
 
             maps = mapDatabase != null ? mapDatabase.GetOrderedMaps() : System.Array.Empty<MapEntry>();
             mapIndex = 0;
+            if (returningFromPick && draft != null && !OnlineRoomSetup) RestoreDraft(draft);
+            draft = null;
+            returningFromPick = false;
             BindButtons();
             RefreshUI();
         }
@@ -613,6 +649,14 @@ namespace YutArena.UI
                 return;
             }
 
+            draft = new LobbyDraft
+            {
+                mode = gameModeIndex, playerCount = selectedPlayerCount, map = SelectedMapType,
+                turnLength = turnLength, turnTime = turnTimeIndex, pieces = startPieceCount,
+                target = targetEscapeCount, soloHp = killTheKingSoloHp, sharedHp = killTheKingSharedTeamHp,
+                twoVsTwoHp = killTheKingTwoVsTwoHp, rounds = killTheKingMaxRounds,
+                team = isTeamMode, option = selectedTeamOption, teams = (int[])playerTeamIndexes.Clone()
+            };
             SceneManager.LoadScene(inGameSceneName);
         }
 

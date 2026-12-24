@@ -203,6 +203,7 @@ namespace YutArena.UI.CharacterScene
             }
 
             CharacterSelectionResult.Clear();
+            LobbySceneUIController.RequestReturnFromPick();
             SceneManager.LoadScene(localLobbySceneName);
         }
 
