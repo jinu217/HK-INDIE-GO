@@ -11,7 +11,18 @@ namespace YutArena.UI
         public GameObject[] pages;
         public Button[] tabs;
         public GameObject[] confirmationTemplates;
+        [SerializeField] private GameObject exitConfirmationTemplate;
         public GameObject dropdownTemplate;
+
+        public GameObject ShowExitConfirmation(Action confirm, Action cancel)
+        {
+            var dialog = Instantiate(exitConfirmationTemplate, transform, false);
+            dialog.name = "Confirmation";
+            Click(Control<Button>(dialog.transform, "DialogAction0"), confirm);
+            Click(Control<Button>(dialog.transform, "DialogAction1"), cancel);
+            Click(Control<Button>(dialog.transform, "ModalBlocker"), cancel);
+            return dialog;
+        }
 
         public T Control<T>(string name) where T : Component => Control<T>(transform, name);
 

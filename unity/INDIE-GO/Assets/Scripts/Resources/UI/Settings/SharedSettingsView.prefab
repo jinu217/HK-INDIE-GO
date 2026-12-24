@@ -17111,6 +17111,7 @@ MonoBehaviour:
   - {fileID: 5645938266834838429, guid: 6140b55b7527219408773353d37ebabf, type: 3}
   - {fileID: 7338761988874536164, guid: 1633f36a28b3da447a3bcd110c2121e6, type: 3}
   - {fileID: 6546245025541450399, guid: 8689f35d2f4a91c46acd19d224d6036b, type: 3}
+  exitConfirmationTemplate: {fileID: 7286479580197694382, guid: db1f5c69d82de0c4da270ced6d30c083, type: 3}
   dropdownTemplate: {fileID: 2110300700250458823, guid: 9ec24db9ddd75c44484cafb096bfb546, type: 3}
 --- !u!114 &3205277187496038197
 MonoBehaviour:

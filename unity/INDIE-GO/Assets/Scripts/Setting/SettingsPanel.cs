@@ -211,7 +211,9 @@ namespace YutArena.UI
             activeView = EnsureView();
             overlay = activeView.gameObject; overlay.SetActive(true);
             surface = activeView.window; surface.gameObject.SetActive(true);
-            SettingsPanelView.Click(activeView.Control<UnityEngine.UI.Button>("InputBlocker"), DismissTopLayer);
+            var blocker = activeView.Control<UnityEngine.UI.Button>("InputBlocker");
+            blocker.gameObject.SetActive(true);
+            SettingsPanelView.Click(blocker, DismissTopLayer);
             SettingsPanelView.Click(activeView.Control<UnityEngine.UI.Button>("Close"), RequestClose);
             SettingsPanelView.Click(activeView.Control<UnityEngine.UI.Button>("Back"), RequestClose);
             SettingsPanelView.Click(activeView.Control<UnityEngine.UI.Button>("RestoreDefaults"), ConfirmDefaults);
@@ -391,9 +393,12 @@ namespace YutArena.UI
             instance.activeView = instance.EnsureView();
             instance.overlay = instance.activeView.gameObject; instance.overlay.SetActive(true);
             instance.activeView.window.gameObject.SetActive(false);
+            instance.activeView.Control<UnityEngine.UI.Button>("InputBlocker").gameObject.SetActive(false);
+            instance.previousSelection = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             GameInput.SetGameplayBlocked(true); instance.openedFrame = Time.frameCount;
             instance.BlockBackgroundNavigation();
-            instance.Dialog("게임을 종료할까요?", "", new[] { "예", "아니오" }, new Action[] { quit, instance.CloseImmediately }, instance.CloseImmediately);
+            instance.escapeAction = instance.CloseImmediately;
+            instance.modal = instance.activeView.ShowExitConfirmation(quit, instance.CloseImmediately);
         }
         private void Dialog(string heading, string description, string[] labels, Action[] actions, Action escape)
         {
