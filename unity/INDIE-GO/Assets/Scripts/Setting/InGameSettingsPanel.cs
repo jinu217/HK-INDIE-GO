@@ -26,7 +26,7 @@ namespace YutArena.UI
         private RectTransform window, body;
         private readonly List<UnityEngine.UI.Button> tabButtons = new List<UnityEngine.UI.Button>();
         [SerializeField] private UnityEngine.UI.Button optionButton;
-        [Tooltip("외부 씬 컨트롤러가 설정 버튼을 연결하면 끕니다.")]
+        [Tooltip("씬 컨트롤러가 설정 버튼과 취소 입력으로 설정창을 열면 끕니다.")]
         [SerializeField] private bool bindOptionButton = true;
         private TMP_Text hint;
         private int tab, openedFrame, listening = -1;
@@ -119,7 +119,7 @@ namespace YutArena.UI
             if (Time.frameCount <= openedFrame || Time.frameCount <= blockedThroughFrame) return;
             if (!IsOpen)
             {
-                if (!SettingsPanel.IsOpen && GameInput.UiPressed(UiAction.Cancel)) Open();
+                if (bindOptionButton && !SettingsPanel.IsOpen && GameInput.UiPressed(UiAction.Cancel)) Open();
                 return;
             }
             if (pendingPath != null && (pendingControl == null || !pendingControl.isPressed))

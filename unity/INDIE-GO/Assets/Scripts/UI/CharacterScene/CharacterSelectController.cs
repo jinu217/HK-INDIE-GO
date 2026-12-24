@@ -138,9 +138,8 @@ namespace YutArena.UI.CharacterScene
 
         public void ToggleHelpPanel()
         {
-            if (helpPanel == null) return;
-            bool shouldOpen = !helpPanel.activeSelf;
-            SetActive(helpPanel, shouldOpen);
+            if (helpPanel == null || SettingsPanel.IsBlockingInput) return;
+            SetActive(helpPanel, !helpPanel.activeSelf);
         }
 
         public void CloseSettingPanel()
@@ -159,17 +158,20 @@ namespace YutArena.UI.CharacterScene
 
         private void Update()
         {
-            if (YutArena.UI.SettingsPanel.IsBlockingInput) return;
-            if (isFinalized || runtimeCharacters.Count == 0)
-            {
-                return;
-            }
-
+            if (SettingsPanel.IsBlockingInput || isFinalized) return;
             if (IsInfoPanelOpen)
             {
-                RefreshUI();
+                if (GameInput.UiPressed(UiAction.Cancel) &&
+                    (!helpPanel.TryGetComponent<TitleHelpPanel>(out var help) || !help.TryGoBack()))
+                    CloseHelpPanel();
                 return;
             }
+            if (settingsPanel != null && GameInput.UiPressed(UiAction.Cancel))
+            {
+                ToggleSettingPanel();
+                return;
+            }
+            if (runtimeCharacters.Count == 0) return;
 
             if (LocalSelectionInput.SharedInputAvailable)
                 remainingTime = Mathf.Max(0f, remainingTime - Time.unscaledDeltaTime);
