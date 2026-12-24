@@ -364,6 +364,12 @@ public sealed class ActiveSkillButtonController : MonoBehaviour
         return false;
     }
 
+    public void UseFromGamepad()
+    {
+        if (isActiveAndEnabled && skillButton != null && skillButton.IsInteractable())
+            HandleActiveSkillButtonClicked();
+    }
+
     private void HandleActiveSkillButtonClicked()
     {
         if (!CharacterSkillRegistry.AreSkillsEnabled ||

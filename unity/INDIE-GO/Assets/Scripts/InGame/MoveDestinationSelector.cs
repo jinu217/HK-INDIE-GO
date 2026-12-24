@@ -177,9 +177,28 @@ namespace YutArena.InGame
             MoveMarker.TryFindAtScreenPosition(camera, screenPosition, MoveMarkerRole.Destination, out destination) &&
             destMarkers.Contains(destination);
 
+        public int DestinationCount => destMarkers.Count;
+        public MoveMarker GetDestination(int index) => destMarkers[index];
+
+        public void FocusGamepad(DebugPieceView piece, MoveMarker destination)
+        {
+            foreach (var marker in pieceArrows)
+                if (marker != null)
+                    marker.transform.localScale = markerPieces[marker] == piece ? Vector3.one * 1.35f : Vector3.one;
+            foreach (var marker in destMarkers)
+                if (marker != null)
+                    marker.transform.localScale = marker == destination ? Vector3.one * 1.2f : Vector3.one;
+            HighlightDestination(destination);
+        }
+
         public void HoverAt(Camera camera, Vector2 screenPosition)
         {
             TryPickDestination(camera, screenPosition, out var hovered);
+            HighlightDestination(hovered);
+        }
+
+        private void HighlightDestination(MoveMarker hovered)
+        {
             foreach (var marker in destMarkers)
             {
                 if (marker == null) continue;

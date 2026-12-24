@@ -61,6 +61,7 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
             turns.OnTurnEnded -= HandleTurnEnded;
         }
         subscribed = false;
+        ResetFocus();
         BindActiveButton(null);
         ClearPieceSelection();
         if (navigation != null)
@@ -111,19 +112,126 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
     private bool SkillSelectionActive => activeButton != null &&
         (activeButton.IsSelectingCaster || activeButton.IsSelectingTarget);
 
+    private YutArena.UI.InGameUIManager hud;
+    private readonly List<int> waiting = new List<int>();
+    private readonly List<DebugPieceView> board = new List<DebugPieceView>();
+    private int cursor;
+    private bool padFocused;
+
+    private void ResetFocus()
+    {
+        cursor = 0;
+        if (!padFocused) return;
+        padFocused = false;
+        if (hud != null) hud.FocusWaitingPiece(-1);
+        if (navigation != null) navigation.FocusGamepad(null, null);
+    }
+
+    private void CancelSelection()
+    {
+        ResetFocus();
+        if (SkillSelectionActive) activeButton.CancelSkillSelection();
+        ClearPieceSelection();
+        activeButton?.ClearCasterPiece();
+        RefreshNavigation();
+    }
+
+    private void MoveTo(MoveMarker destination)
+    {
+        if (destination == null || destination.PieceId != selectedPieceId || !CanMovePiece(selectedPieceId)) return;
+        turns.RequestMovePiece(selectedPieceId, destination.Result);
+        ClearPieceSelection();
+        activeButton?.ClearCasterPiece();
+    }
+
+    // 현재 사람의 패드 하나만 사용한다. 스킬 확정, 던지기, 말/목적지 확정은 같은 A를 공유한다.
+    private bool HandleDeviceInput()
+    {
+        int owner = (int)turns.CurrentTurn.currentPlayer;
+        int person = turns.CurrentPerson == PlayerSlot.None ? owner : (int)turns.CurrentPerson;
+        int index = person - 1;
+        var pad = LocalSelectionInput.GetInputGamepad(index);
+        if (hud == null) hud = FindFirstObjectByType<YutArena.UI.InGameUIManager>();
+        if (pad == null || LocalSelectionInput.JoinedThisFrame(index))
+        {
+            ResetFocus();
+            if (LocalSelectionInput.UsesKeyboard(index) && GameInput.Pressed(GameAction.CharacterInfo))
+            {
+                if (hud != null) hud.ToggleCharacterInfo(owner);
+                return true;
+            }
+            return false;
+        }
+
+        if (pad.rightStickButton.wasPressedThisFrame)
+        {
+            if (hud != null) hud.ToggleCharacterInfo(owner);
+            return true;
+        }
+        if (GameInput.UiPressed(UiAction.Cancel, pad))
+        {
+            if (hud == null || !hud.CloseCharacterInfo()) CancelSelection();
+            return true;
+        }
+        if (pad.buttonWest.wasPressedThisFrame)
+        {
+            if (hud != null) hud.CloseCharacterInfo();
+            if (activeButton != null) activeButton.UseFromGamepad();
+            return true;
+        }
+
+        bool submit = GameInput.UiPressed(UiAction.Submit, pad);
+        if (!SkillSelectionActive && turns.CurrentTurn.currentPhase == TurnPhase.WaitThrow)
+        {
+            if (!GameInput.Pressed(GameAction.Throw, pad)) return false;
+            if (hud != null) hud.CloseCharacterInfo();
+            turns.RequestThrow();
+            return true;
+        }
+        int step = GameInput.UiPressed(UiAction.Left, pad) || GameInput.UiPressed(UiAction.Up, pad) ? -1 :
+            GameInput.UiPressed(UiAction.Right, pad) || GameInput.UiPressed(UiAction.Down, pad) ? 1 : 0;
+        bool destination = !SkillSelectionActive && navigation.DestinationCount > 0;
+        int count = destination ? navigation.DestinationCount : waiting.Count + board.Count;
+        if (count == 0) return false;
+        if (!padFocused || step != 0)
+        {
+            cursor = (cursor + step + count) % count;
+            padFocused = true;
+            bool inHand = !destination && cursor < waiting.Count;
+            if (hud != null) hud.FocusWaitingPiece(inHand ? waiting[cursor] : -1);
+            navigation.FocusGamepad(destination || inHand ? null : board[cursor - waiting.Count],
+                destination ? navigation.GetDestination(cursor) : null);
+        }
+        if (!submit) return step != 0;
+        if (hud != null) hud.CloseCharacterInfo();
+        if (destination) MoveTo(navigation.GetDestination(cursor));
+        else if (cursor < waiting.Count) TrySelectWaitingPiece(owner, waiting[cursor]);
+        else
+        {
+            var view = board[cursor - waiting.Count];
+            if (SkillSelectionActive)
+            {
+                if (activeButton.TrySelectSkillPiece(view) && activeButton.IsSelectingCaster)
+                    activeButton.UseFromGamepad();
+            }
+            else if (view != null && CanSelectPiece(owner, view.PieceId))
+                SelectPiece(owner, view.PieceId, view);
+        }
+        RefreshNavigation();
+        return true;
+    }
+
     private void Update()
     {
         ResolveDependencies();
         RefreshNavigation();
-        if (!CanAcceptInput || Mouse.current == null || Camera.main == null) return;
+        if (!CanAcceptInput || HandleDeviceInput()) return;
+        if (Mouse.current == null || Camera.main == null) return;
         Vector2 pointer = GameInput.PointerPosition;
-        navigation.HoverAt(Camera.main, pointer);
+        if (!padFocused) navigation.HoverAt(Camera.main, pointer);
         if (GameInput.Pressed(GameAction.Cancel))
         {
-            if (SkillSelectionActive) activeButton.CancelSkillSelection();
-            ClearPieceSelection();
-            activeButton?.ClearCasterPiece();
-            RefreshNavigation();
+            if (hud == null || !hud.CloseCharacterInfo()) CancelSelection();
             return;
         }
         GameAction inputAction = SkillSelectionActive ? GameAction.SelectSkillTarget :
@@ -149,14 +257,8 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
         if (pickedArrow && CanSelectPiece(view.PlayerId, view.PieceId))
             SelectPiece(view.PlayerId, view.PieceId, view);
         else if (selectedPieceId >= 0 && turns.CurrentTurn.currentPhase == TurnPhase.WaitAction &&
-                 navigation.TryPickDestination(Camera.main, pointer, out var destination) &&
-                 destination.PieceId == selectedPieceId && CanMovePiece(selectedPieceId))
-        {
-            // Do not implement turn completion, capture rewards or passive movement here.
-            turns.RequestMovePiece(selectedPieceId, destination.Result);
-            ClearPieceSelection();
-            activeButton?.ClearCasterPiece();
-        }
+                 navigation.TryPickDestination(Camera.main, pointer, out var destination))
+            MoveTo(destination);
         else if (TryFindPiece(Camera.main, pointer,
                      candidate => CanSelectPiece(candidate.PlayerId, candidate.PieceId), out view))
             SelectPiece(view.PlayerId, view.PieceId, view);
@@ -248,6 +350,8 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
 
     private void HandlePendingResultsChanged(List<YutThrowData> results)
     {
+        // 대기 말은 보드 마커가 바뀌지 않아도 남은 윷 결과에 따라 선택 가능 여부가 달라진다.
+        renderedState = null;
         ClearPieceSelection();
         if (!SkillSelectionActive) activeButton?.ClearCasterPiece();
         RefreshNavigation();
@@ -262,6 +366,7 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
 
     private void HandleTurnEnded(PlayerSlot player)
     {
+        ResetFocus();
         ClearPieceSelection();
         renderedState = null;
         if (navigation != null) navigation.ClearAll();
@@ -299,7 +404,7 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
                         CanSelectPiece(ownerId, pieceView.PieceId) && CanMovePiece(pieceView.PieceId);
                     if (!isSkill && !isMove) continue;
                     hints.Add(new MoveDestinationSelector.PieceHint(pieceView, isSkill));
-                    key.Append('|').Append(pieceView.GetInstanceID()).Append(':').Append(isSkill);
+                    key.Append('|').Append(pieceView.GetInstanceID()).Append(':').Append(isSkill).Append(':').Append(isMove);
                 }
                 if (!SkillSelectionActive && selectedPieceId >= 0 && CanMovePiece(selectedPieceId) &&
                     players.TryGetPlayer(ownerId, out var owner) && owner.TryGetPieceData(selectedPieceId, out var selected))
@@ -321,6 +426,18 @@ public sealed class CharacterPieceInteractionController : MonoBehaviour
             string state = key.ToString();
             if (state == renderedState) return;
             renderedState = state;
+            ResetFocus();
+            waiting.Clear();
+            board.Clear();
+            if (CanAcceptInput)
+            {
+                int owner = (int)turns.CurrentTurn.currentPlayer;
+                if (!SkillSelectionActive && players != null && players.TryGetPlayer(owner, out var player))
+                    foreach (var piece in player.RuntimeData.Pieces)
+                        if (CanSelectWaitingPiece(owner, piece.PieceId)) waiting.Add(piece.PieceId);
+                foreach (var hint in hints)
+                    if (SkillSelectionActive || CanMovePiece(hint.View.PieceId)) board.Add(hint.View);
+            }
             navigation.ShowNavigation(hints, destinations);
         }
         finally { refreshing = false; }

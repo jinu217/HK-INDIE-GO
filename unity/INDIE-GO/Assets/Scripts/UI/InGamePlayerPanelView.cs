@@ -190,9 +190,20 @@ namespace YutArena.UI
             target.enabled = sprite != null;
         }
 
+        private bool detailPinned;
+
+        public bool SetDetailPinned(bool visible)
+        {
+            CancelHover();
+            detailPinned = visible && skillsVisible && currentCharacter != null && skillDetailPanel != null;
+            if (detailPinned) skillDetailPanel.Show(currentCharacter);
+            else if (skillDetailPanel != null) skillDetailPanel.Hide();
+            return detailPinned;
+        }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (!skillsVisible || currentCharacter == null || skillDetailPanel == null) return;
+            if (detailPinned || !skillsVisible || currentCharacter == null || skillDetailPanel == null) return;
 
             CancelHover();
             hoverCoroutine = StartCoroutine(ShowSkillDetailAfterDelay());
@@ -200,14 +211,14 @@ namespace YutArena.UI
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            if (detailPinned) return;
             CancelHover();
             if (skillDetailPanel != null) skillDetailPanel.Hide();
         }
 
         private void OnDisable()
         {
-            CancelHover();
-            if (skillDetailPanel != null) skillDetailPanel.Hide();
+            SetDetailPinned(false);
         }
 
         public void RefreshKingStatus(int hp, int maxHp, int escapedPieces)

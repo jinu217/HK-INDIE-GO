@@ -16,6 +16,7 @@ namespace YutArena.UI
     {
 
         [SerializeField] private InGameHUDTheme theme;
+        private readonly SceneButtonNavigation navigation = new SceneButtonNavigation();
 
         [Header("Managers")]
         [SerializeField] private TestGameManager gameManager;
@@ -83,6 +84,8 @@ namespace YutArena.UI
 
         private void OnDisable()
         {
+            navigation.Restore();
+            CloseCharacterInfo();
             CharacterSkillRegistry.SkillPointChanged -= HandleSkillPointChanged;
             foreach (Image image in spImages)
                 if (image != null) image.gameObject.SetActive(false);
@@ -95,6 +98,15 @@ namespace YutArena.UI
 
         private void Update()
         {
+            if (!SettingsPanel.IsBlockingInput)
+            {
+                if (turnManager != null && turnManager.CurrentTurn != null && !turnManager.CurrentTurn.isGameEnded)
+                    navigation.Suspend();
+                else navigation.Restore();
+            }
+            if (infoPanel != null && (SettingsPanel.IsBlockingInput || turnManager == null ||
+                turnManager.CurrentTurn == null || turnManager.CurrentTurn.isGameEnded))
+                CloseCharacterInfo();
             RefreshTimers();
             RefreshVictoryConditions();
             RefreshCommonAvailablePieces();
@@ -112,6 +124,7 @@ namespace YutArena.UI
 
         private void HandleTurnStarted(PlayerSlot player)
         {
+            CloseCharacterInfo();
             // PlayerManager.SetupPlayers 직후 첫 턴 이벤트가 오므로 이 시점에
             // 캐릭터 선택 결과까지 포함해 패널 전체를 다시 채웁니다.
             RefreshPlayerPanels();
@@ -170,12 +183,39 @@ namespace YutArena.UI
                 button.name = $"Piece{pieceId + 1}Button";
                 button.interactable = moveDestinationSelector != null &&
                     moveDestinationSelector.CanSelectWaitingPiece(playerId, pieceId);
+                button.transform.localScale = commonAvailablePieceButtonTemplate.transform.localScale *
+                    (pieceId == focusedWaitingPiece && button.interactable ? 1.18f : 1f);
                 Image image = button.targetGraphic as Image;
                 if (image == null) continue;
                 image.sprite = pieceSprite;
                 image.enabled = pieceSprite != null;
                 button.gameObject.SetActive(true);
             }
+        }
+
+        private InGamePlayerPanelView infoPanel;
+        private int focusedWaitingPiece = -1;
+
+        public bool CloseCharacterInfo()
+        {
+            if (infoPanel == null) return false;
+            infoPanel.SetDetailPinned(false);
+            infoPanel = null;
+            return true;
+        }
+
+        public void ToggleCharacterInfo(int characterId)
+        {
+            if (CloseCharacterInfo()) return;
+            int index = PanelIndexForCharacter(GetSettings(), characterId);
+            if (index < 0 || index >= playerPanels.Length) return;
+            var panel = playerPanels[index];
+            if (panel != null && panel.SetDetailPinned(true)) infoPanel = panel;
+        }
+
+        public void FocusWaitingPiece(int pieceId)
+        {
+            focusedWaitingPiece = pieceId;
         }
 
         private void HandleWaitingPieceClicked(int buttonIndex)
@@ -332,10 +372,9 @@ namespace YutArena.UI
             return panelIndex == 0 ? (blueFirst ? blue : red) : (blueFirst ? red : blue);
         }
 
-        private int PanelIndexForCharacter(int characterId)
+        internal static int PanelIndexForCharacter(GameStartSettings settings, int characterId)
         {
-            GameStartSettings settings = GetSettings();
-            for (int i = 0; i < playerPanels.Length; i++)
+            for (int i = 0; i < MatchCompositionRule.GetCharacterCount(settings); i++)
                 if (CharacterIdForPanel(settings, i) == characterId) return i;
             return -1;
         }
@@ -384,7 +423,7 @@ namespace YutArena.UI
 
         private void SetPlayerTurnState(int playerId, bool isCurrentTurn)
         {
-            int panelIndex = PanelIndexForCharacter(playerId);
+            int panelIndex = PanelIndexForCharacter(GetSettings(), playerId);
             if (panelIndex < 0 || panelIndex >= playerPanels.Length) return;
 
             InGamePlayerPanelView panel = playerPanels[panelIndex];

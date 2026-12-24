@@ -292,10 +292,8 @@ namespace YutArena.InGame
                 : turnManager.CurrentTurn.currentPlayer;
             int playerIndex = (int)turnPerson - 1;
             bool keyboardTurn = LocalSelectionInput.UsesKeyboard(playerIndex);
-            Gamepad turnPad = LocalSelectionInput.GetInputGamepad(playerIndex);
-            if (((keyboardTurn && GameInput.Pressed(GameAction.Throw)) ||
-                 (turnPad != null && !LocalSelectionInput.JoinedThisFrame(playerIndex) &&
-                  GameInput.Pressed(GameAction.Throw, turnPad))) &&
+            // 패드 A는 스킬·이동 확정과 같은 키라 CharacterPieceInteractionController에서 한 번만 처리한다.
+            if (keyboardTurn && GameInput.Pressed(GameAction.Throw) &&
                 turnManager.CurrentTurn.currentPhase == TurnPhase.WaitThrow)
                 turnManager.RequestThrow();
 
