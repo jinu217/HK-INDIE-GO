@@ -19,6 +19,7 @@ namespace YutArena.Managers
     // 결과창 수치 (기획 14번, 항목은 기획 확인 중). 팀 HP를 같이 쓰는 팀전은 팀 기준, 개인전은 팀 = 사람
     public class KtkTeamStats
     {
+        public int EscapedPieces; // 아이템 피해와 구분해 실제 탈출한 말만 집계
         public int DamageDealt;   // 준 데미지 (실제로 깎인 양, 반사·가시 포함)
         public int DamageTaken;   // 받은 데미지
         public int Captures;      // 잡기 횟수
@@ -177,6 +178,7 @@ namespace YutArena.Managers
             IReadOnlyList<KtkSword> swords = null, IReadOnlyList<KtkShield> shields = null)
         {
             if (escapedCount <= 0 || !host.IsTeamActive(attacker)) return;
+            if (statsByTeam.TryGetValue(attacker, out var stats)) stats.EscapedPieces += escapedCount;
             TeamSlot target = GetAttackTarget(attacker);
             if (target == TeamSlot.None) return;
 

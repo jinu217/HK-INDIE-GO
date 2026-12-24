@@ -307,6 +307,13 @@ namespace YutArena.UI
                 if (panel == null) continue;
                 PlayerController player = playerManager.ActivePlayers[CharacterIdForPanel(settings, i) - 1];
                 panel.RefreshVictoryCondition(player, settings, GetEscapeScore(settings, player));
+                if (settings?.gameMode == GameMode.KillTheKing && player != null)
+                {
+                    var rules = winConditionManager != null ? winConditionManager.KillTheKing : null;
+                    if (rules == null) continue;
+                    TeamSlot team = MatchCompositionRule.GetTeamSlot(settings, (PlayerSlot)player.PlayerId);
+                    panel.RefreshKingStatus(rules.GetHp(team), rules.StartHp, rules.GetStats(team).EscapedPieces);
+                }
             }
         }
 

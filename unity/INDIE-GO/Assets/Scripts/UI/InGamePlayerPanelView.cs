@@ -129,6 +129,7 @@ namespace YutArena.UI
         [SerializeField] private TMP_Text targetEscapeCountText;
         [SerializeField] private GameObject classicVictoryPanel;
         [SerializeField] private Image[] classicPieceImages;
+        [SerializeField] private KillTheKingPanelView killTheKingPanel;
         [Header("Available Pieces")]
         [Tooltip("게임 시작 시 플레이어의 말 개수만큼 복제할 이미지. 씬에서는 비활성화해 둡니다.")]
         [SerializeField] private Image availablePieceImageTemplate;
@@ -209,6 +210,11 @@ namespace YutArena.UI
             if (skillDetailPanel != null) skillDetailPanel.Hide();
         }
 
+        public void RefreshKingStatus(int hp, int maxHp, int escapedPieces)
+        {
+            if (killTheKingPanel != null) killTheKingPanel.Refresh(hp, maxHp, escapedPieces);
+        }
+
         public void RefreshVictoryCondition(PlayerController player, GameStartSettings settings, int escapeScore)
         {
             if (player == null || player.RuntimeData == null) return;
@@ -219,6 +225,8 @@ namespace YutArena.UI
             bool isClassic = settings != null && settings.gameMode == GameMode.Classic;
             if (escapeVictoryPanel != null) escapeVictoryPanel.SetActive(isEscape);
             if (classicVictoryPanel != null) classicVictoryPanel.SetActive(isClassic);
+            if (killTheKingPanel != null && settings?.gameMode != GameMode.KillTheKing)
+                killTheKingPanel.gameObject.SetActive(false);
 
             if (isEscape)
             {
