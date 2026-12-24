@@ -59,6 +59,8 @@ namespace YutArena.UI
 
             if (GameInput.UiPressed(UiAction.Cancel))
             {
+                if (IsActive(helpPanel) && helpPanel.TryGetComponent<TitleHelpPanel>(out var help)
+                    && help.TryGoBack()) return;
                 HideAllPanels();
                 return;
             }
