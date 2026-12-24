@@ -1,4 +1,8 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using YutArena.InGame;
 using YutArena.Common;
 using YutArena.Managers;
 using YutArena.Managers.GameProgress;
@@ -29,68 +33,56 @@ namespace YutArena.UI
             UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
         }
 
-        [Tooltip("게임 종료 이벤트 관리 객체")]
+        [System.Serializable]
+        private struct PlayerSource
+        {
+            public Image marker;
+            public TMP_Text number;
+            public TMP_Text characterName;
+        }
+
+        [Header("경기 정보")]
         [SerializeField] private TestGameManager gameManager;
-        [Tooltip("화면 전체 덮개 이미지")]
-        [SerializeField] private UnityEngine.UI.Image coverImage;
-        [Tooltip("게임 종료 패널 루트")]
-        [SerializeField] private GameObject gameEndPanel;
-        [Tooltip("팀전 결과 영역")]
-        [SerializeField] private GameObject teamPanel;
-        [Tooltip("개인전 결과 영역")]
-        [SerializeField] private GameObject soloPanel;
-        [Tooltip("게임 모드 및 맵 요약 텍스트")]
-        [SerializeField] private TMPro.TMP_Text gameInfoText;
+        [SerializeField] private TestWinConditionManager winConditions;
+        [SerializeField] private MapManager mapManager;
         [SerializeField] private GameModeDatabase gameModeDatabase;
         [SerializeField] private MapDatabase mapDatabase;
-        [SerializeField] private UnityEngine.UI.Image winnerPortrait;
-        [SerializeField] private TMPro.TMP_Text soloWinnerTitle;
+        [Tooltip("플레이어 패널 순서대로 연결")]
+        [SerializeField] private PlayerSource[] playerSources;
+
+        [Header("공통")]
+        [SerializeField] private GameObject gameEndPanel;
+        [SerializeField] private Image coverImage;
+        [SerializeField] private TMP_Text gameInfoText;
+        [SerializeField] private Image winnerPortrait;
         [SerializeField] private Color firstPlaceColor = new Color32(132, 90, 23, 255);
+
+        [Header("개인전")]
+        [SerializeField] private GameObject soloPanel;
+        [SerializeField] private TMP_Text soloWinnerTitle;
+        [SerializeField] private ResultPlayerView soloWinner;
+        [SerializeField] private TMP_Text soloPlayerCountText;
+        [SerializeField] private TMP_Text soloScoreTitle;
+        [SerializeField] private SoloRankingRowView[] soloRankingRows;
+
+        [Header("팀전")]
+        [SerializeField] private GameObject teamPanel;
+        [SerializeField] private TMP_Text winningTeamText;
+        [SerializeField] private RectTransform winningTeamIdentity;
+        [SerializeField] private ResultTeamView winningTeam;
+        [SerializeField] private TMP_Text teamCountText;
+        [SerializeField] private TMP_Text teamScoreTitle;
+        [SerializeField] private TeamRankingRowView[] teamRankingRows;
         [SerializeField] private Color redTeamColor = new Color32(166, 49, 55, 255);
         [SerializeField] private Color blueTeamColor = new Color32(33, 78, 159, 255);
-        [Tooltip("승리 팀 표시 텍스트")]
-        [SerializeField] private TMPro.TMP_Text winningTeamText;
-        [Tooltip("참가 팀 수 표시 텍스트")]
-        [SerializeField] private TMPro.TMP_Text teamCountText;
-        [Tooltip("개인전 참가 인원 표시 텍스트")]
-        [SerializeField] private TMPro.TMP_Text soloPlayerCountText;
-        [Tooltip("개인전 우승자 번호 이미지")]
-        [SerializeField] private UnityEngine.UI.Image soloWinnerImage;
-        [Tooltip("개인전 우승자 번호 텍스트")]
-        [SerializeField] private TMPro.TMP_Text soloWinnerText;
-        [Tooltip("개인전 우승자 캐릭터 이름")]
-        [SerializeField] private TMPro.TMP_Text soloWinnerCharacterName;
-        [Tooltip("개인전 1위부터 4위 순서의 행")]
-        [SerializeField] private GameObject[] soloRankingRows;
-        [SerializeField] private UnityEngine.UI.Image[] soloRankingImages;
-        [SerializeField] private TMPro.TMP_Text[] soloRankingTexts;
-        [SerializeField] private TMPro.TMP_Text[] soloRankingNames;
-        [Tooltip("1P부터 4P 순서의 번호 이미지")]
-        [SerializeField] private UnityEngine.UI.Image[] playerNumberImages;
-        [Tooltip("1P부터 4P 순서의 번호 텍스트")]
-        [SerializeField] private TMPro.TMP_Text[] playerNumberTexts;
-        [SerializeField] private UnityEngine.UI.GridLayoutGroup winningMarkerGrid;
-        [SerializeField] private RectTransform winningNameColumn;
-        [Tooltip("승리 팀 플레이어 번호 표시 이미지")]
-        [SerializeField] private UnityEngine.UI.Image[] winningPlayerImages;
-        [Tooltip("승리 팀 플레이어 번호 표시 텍스트")]
-        [SerializeField] private TMPro.TMP_Text[] winningPlayerTexts;
-        [Tooltip("1P부터 4P 순서의 캐릭터 이름 텍스트")]
-        [SerializeField] private TMPro.TMP_Text[] playerCharacterNames;
-        [Tooltip("승리 팀 플레이어별 캐릭터 이름 표시")]
-        [SerializeField] private TMPro.TMP_Text[] winningCharacterNames;
 
-        [Tooltip("rank1의 두 명, rank2의 두 명 순서")]
-        [SerializeField] private UnityEngine.UI.Image[] rankingPlayerImages;
-        [SerializeField] private TMPro.TMP_Text[] rankingPlayerTexts;
-        [SerializeField] private TMPro.TMP_Text[] rankingCharacterNames;
-        private TestWinConditionManager winConditions;
+        private GameStartSettings Settings => (gameManager != null ? gameManager.Settings : null)
+            ?? GameStartSettingsHolder.Current;
 
         private void OnEnable()
         {
             if (gameEndPanel != null) gameEndPanel.SetActive(false);
             else if (coverImage != null) coverImage.gameObject.SetActive(false);
-            if (gameManager == null) gameManager = FindFirstObjectByType<TestGameManager>();
             if (gameManager != null) gameManager.OnGameEnded += HandleGameEnded;
         }
 
@@ -101,15 +93,10 @@ namespace YutArena.UI
 
         private void HandleGameEnded(GameResultData result)
         {
-            winConditions = FindFirstObjectByType<TestWinConditionManager>();
-            if (winningTeamText != null)
-                winningTeamText.text = result != null && result.winningTeam == TeamSlot.TeamA
-                    ? "빨강 팀 승리"
-                    : result != null && result.winningTeam == TeamSlot.TeamB
-                        ? "파랑 팀 승리" : string.Empty;
-            RefreshWinningPlayers(result);
-            RefreshSoloWinner(result);
-            RefreshSoloRanking(result);
+            var settings = Settings;
+            if (settings == null) return;
+            if (settings.isTeamMode) RefreshTeamResults(settings, result);
+            else RefreshSoloResults(settings, result);
             Show();
         }
 
@@ -123,247 +110,135 @@ namespace YutArena.UI
             winnerPortrait.enabled = portrait != null;
         }
 
-        private void SetScore(Transform row, TeamSlot team, GameMode mode, bool firstPlace)
+        private string Score(TeamSlot team, GameMode mode)
         {
-            if (row == null || team == TeamSlot.None) return;
-            var text = row.Find("ScoreText")?.GetComponent<TMPro.TMP_Text>();
-            if (text == null) return;
+            if (team == TeamSlot.None || winConditions == null) return "–";
             int? value = mode == GameMode.KillTheKing
-                ? winConditions?.KillTheKing?.GetHp(team)
-                : winConditions?.GetEscapeCount(team);
-            text.text = value?.ToString() ?? "–";
-            var rank = row.Find("RankText")?.GetComponent<TMPro.TMP_Text>();
-            if (firstPlace && rank != null) rank.color = firstPlaceColor;
-            var label = row.Find("TeamName")?.GetComponent<TMPro.TMP_Text>();
-            if (label != null)
-            {
-                bool red = team == TeamSlot.TeamA;
-                label.text = red ? "빨강 팀" : "파랑 팀";
-                label.color = red ? redTeamColor : blueTeamColor;
-            }
+                ? winConditions.KillTheKing?.GetHp(team)
+                : winConditions.GetEscapeCount(team);
+            return value?.ToString() ?? "–";
         }
 
-        private void RefreshSoloWinner(GameResultData result)
+        private static int PersonForTeam(GameStartSettings settings, TeamSlot team)
         {
-            int person = result != null ? (int)result.winningPlayer : 0;
-            var settings = gameManager != null ? gameManager.Settings : null;
-            if (settings == null) settings = GameStartSettingsHolder.Current;
-            if (settings != null && settings.isTeamMode) return;
-            if (person == 0 && result != null && result.winningTeam != TeamSlot.None && settings != null && !settings.isTeamMode)
+            if (team != TeamSlot.None)
                 for (int i = 1; i <= settings.playerCount; i++)
-                    if (MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)i) == result.winningTeam)
-                    {
-                        person = i;
-                        break;
-                    }
-            int index = person - 1;
-            SetPortrait(person);
-            if (soloWinnerTitle != null)
-                soloWinnerTitle.text = person > 0 ? "1위" : string.Empty;
-            if (soloWinnerCharacterName != null)
-            {
-                var nameText = playerCharacterNames != null && index >= 0 && index < playerCharacterNames.Length
-                    ? playerCharacterNames[index] : null;
-                soloWinnerCharacterName.text = nameText != null ? nameText.text : string.Empty;
-            }
-            var image = playerNumberImages != null && index >= 0 && index < playerNumberImages.Length
-                ? playerNumberImages[index] : null;
-            var text = playerNumberTexts != null && index >= 0 && index < playerNumberTexts.Length
-                ? playerNumberTexts[index] : null;
-            if (soloWinnerImage != null)
-            {
-                soloWinnerImage.gameObject.SetActive(person > 0);
-                soloWinnerImage.sprite = image != null ? image.sprite : null;
-                soloWinnerImage.enabled = image != null && image.enabled;
-                if (image != null) soloWinnerImage.color = image.color;
-            }
-            if (soloWinnerText != null)
-            {
-                soloWinnerText.text = text != null ? text.text : person > 0 ? person + "P" : string.Empty;
-                if (text != null) soloWinnerText.color = text.color;
-            }
+                    if (MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)i) == team)
+                        return i;
+            return 0;
         }
 
-        private void RefreshSoloRanking(GameResultData result)
+        private void BindSolo(ResultPlayerView view, int person)
         {
-            if (soloRankingRows == null) return;
-            var settings = gameManager != null ? gameManager.Settings : null;
-            if (settings == null) settings = GameStartSettingsHolder.Current;
+            if (person <= 0 || person > playerSources.Length)
+            {
+                view.Hide();
+                return;
+            }
+            var source = playerSources[person - 1];
+            view.Bind(source.marker, source.number, source.number != null ? source.number.text : person + "P",
+                source.characterName != null ? source.characterName.text : string.Empty);
+        }
+
+        private void RefreshSoloResults(GameStartSettings settings, GameResultData result)
+        {
+            int winner = result != null ? (int)result.winningPlayer : 0;
+            if (winner == 0 && result != null) winner = PersonForTeam(settings, result.winningTeam);
+            SetPortrait(winner);
+            soloWinnerTitle.text = winner > 0 ? "1위" : string.Empty;
+            BindSolo(soloWinner, winner);
+
             for (int rank = 0; rank < soloRankingRows.Length; rank++)
             {
+                var row = soloRankingRows[rank];
+                if (row == null) continue;
                 int person = 0;
-                if (settings != null && !settings.isTeamMode && result != null && rank < settings.playerCount)
+                if (result != null && rank < settings.playerCount)
                 {
                     var team = result.finalRanking != null && rank < result.finalRanking.Count
                         ? result.finalRanking[rank] : rank == 0 ? result.winningTeam : TeamSlot.None;
-                    if (team != TeamSlot.None)
-                        for (int i = 1; i <= settings.playerCount; i++)
-                            if (MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)i) == team)
-                            {
-                                person = i;
-                                break;
-                            }
-                    if (person == 0 && rank == 0) person = (int)result.winningPlayer;
+                    person = PersonForTeam(settings, team);
+                    if (person == 0 && rank == 0) person = winner;
                 }
-                if (soloRankingRows[rank] != null) soloRankingRows[rank].SetActive(person > 0);
-                if (person > 0 && soloRankingRows[rank] != null)
-                    SetScore(soloRankingRows[rank].transform,
-                        MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)person), settings.gameMode, rank == 0);
-                int index = person - 1;
-                var sourceImage = playerNumberImages != null && index >= 0 && index < playerNumberImages.Length ? playerNumberImages[index] : null;
-                var sourceText = playerNumberTexts != null && index >= 0 && index < playerNumberTexts.Length ? playerNumberTexts[index] : null;
-                var sourceName = playerCharacterNames != null && index >= 0 && index < playerCharacterNames.Length ? playerCharacterNames[index] : null;
-                if (soloRankingImages != null && rank < soloRankingImages.Length && soloRankingImages[rank] != null)
-                {
-                    soloRankingImages[rank].sprite = sourceImage != null ? sourceImage.sprite : null;
-                    soloRankingImages[rank].enabled = sourceImage != null && sourceImage.enabled;
-                    if (sourceImage != null) soloRankingImages[rank].color = sourceImage.color;
-                }
-                if (soloRankingTexts != null && rank < soloRankingTexts.Length && soloRankingTexts[rank] != null)
-                {
-                    soloRankingTexts[rank].text = sourceText != null ? sourceText.text : person > 0 ? person + "P" : string.Empty;
-                    if (sourceText != null) soloRankingTexts[rank].color = sourceText.color;
-                }
-                if (soloRankingNames != null && rank < soloRankingNames.Length && soloRankingNames[rank] != null)
-                    soloRankingNames[rank].text = sourceName != null ? sourceName.text : string.Empty;
+
+                row.gameObject.SetActive(person > 0);
+                if (person == 0) continue;
+                BindSolo(row.Player, person);
+                var slot = MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)person);
+                row.SetResult(rank + 1, Score(slot, settings.gameMode), firstPlaceColor);
             }
         }
 
-        private void RefreshWinningPlayers(GameResultData result)
+        private static string TeamName(TeamSlot team) => team switch
         {
-            var settings = gameManager != null ? gameManager.Settings : null;
-            if (settings == null) settings = GameStartSettingsHolder.Current;
-            if (settings == null || !settings.isTeamMode) return;
-            int representative = FillTeamPlayers(settings, result != null ? result.winningTeam : TeamSlot.None,
-                winningPlayerImages, winningPlayerTexts, winningCharacterNames);
-            SetPortrait(representative);
-            bool shared = MatchCompositionRule.UsesSharedTeamCharacter(settings);
-            SetTeamLayout(shared, winningMarkerGrid, winningNameColumn, winningPlayerTexts, winningCharacterNames);
+            TeamSlot.TeamA => "빨강 팀",
+            TeamSlot.TeamB => "파랑 팀",
+            _ => string.Empty
+        };
 
-            var ranking = new System.Collections.Generic.List<TeamSlot>();
+        private void RefreshTeamResults(GameStartSettings settings, GameResultData result)
+        {
+            var winner = result != null ? result.winningTeam : TeamSlot.None;
+            string label = TeamName(winner);
+            winningTeamText.text = label.Length > 0 ? label + " 승리" : string.Empty;
+            bool shared = MatchCompositionRule.UsesSharedTeamCharacter(settings);
+            // 한 줄은 기존 위치를 유지하고 두 줄은 카드 하단 영역의 중심에 맞춘다.
+            winningTeamIdentity.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, shared ? 70f : 146f);
+            SetPortrait(FillTeamPlayers(settings, winner, winningTeam, shared));
+
+            var ranking = new List<TeamSlot>(2);
             if (result != null && result.finalRanking != null)
                 foreach (var team in result.finalRanking)
                     if (team != TeamSlot.None && !ranking.Contains(team)) ranking.Add(team);
             if (ranking.Count == 0 && result != null && result.winningTeam != TeamSlot.None)
                 ranking.Add(result.winningTeam);
             // 2팀 대전에서 순위 데이터가 생략된 경우 우승팀 외 참가팀을 2위로 표시
-            if (ranking.Count == 1 && settings != null && settings.isTeamMode)
+            if (ranking.Count == 1)
                 for (int person = 1; person <= settings.playerCount; person++)
                 {
                     var team = MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)person);
                     if (team != TeamSlot.None && !ranking.Contains(team)) ranking.Add(team);
                 }
-            for (int row = 0; row < 2; row++)
+            for (int i = 0; i < teamRankingRows.Length; i++)
             {
-                var images = new UnityEngine.UI.Image[2];
-                var texts = new TMPro.TMP_Text[2];
-                var names = new TMPro.TMP_Text[2];
-                for (int i = 0; i < 2; i++)
-                {
-                    int index = row * 2 + i;
-                    if (rankingPlayerImages != null && index < rankingPlayerImages.Length) images[i] = rankingPlayerImages[index];
-                    if (rankingPlayerTexts != null && index < rankingPlayerTexts.Length) texts[i] = rankingPlayerTexts[index];
-                    if (rankingCharacterNames != null && index < rankingCharacterNames.Length) names[i] = rankingCharacterNames[index];
-                }
-                var rowTeam = row < ranking.Count ? ranking[row] : TeamSlot.None;
-                FillTeamPlayers(settings, rowTeam, images, texts, names);
-                if (images[0] != null && names[0] != null)
-                {
-                    var markers = images[0].transform.parent.GetComponent<UnityEngine.UI.GridLayoutGroup>();
-                    SetTeamLayout(shared, markers, names[0].rectTransform.parent as RectTransform, texts, names);
-                    SetScore(names[0].transform.parent.parent, rowTeam, settings.gameMode, row == 0);
-                }
+                var row = teamRankingRows[i];
+                if (row == null) continue;
+                row.gameObject.SetActive(i < ranking.Count);
+                if (i >= ranking.Count) continue;
+                var team = ranking[i];
+                FillTeamPlayers(settings, team, row.Team, shared);
+                row.SetResult(i + 1, Score(team, settings.gameMode), firstPlaceColor,
+                    TeamName(team), team == TeamSlot.TeamA ? redTeamColor : blueTeamColor);
             }
         }
 
-        private static void SetTeamLayout(bool shared, UnityEngine.UI.GridLayoutGroup markers,
-            RectTransform nameColumn, TMPro.TMP_Text[] numbers, TMPro.TMP_Text[] names)
+        private int FillTeamPlayers(GameStartSettings settings, TeamSlot team, ResultTeamView view, bool shared)
         {
-            if (markers == null || nameColumn == null ||
-                !nameColumn.TryGetComponent<UnityEngine.UI.GridLayoutGroup>(out var nameGrid)) return;
-
-            // 2인 1조는 두 번호 옆에 공용 이름 하나, 2 대 2는 한 행에 한 명씩 표시한다.
-            int size = shared ? 66 : 60;
-            markers.constraintCount = shared ? 2 : 1;
-            markers.cellSize = new Vector2(size, size);
-            float rowStep = nameGrid.cellSize.y + nameGrid.spacing.y;
-            markers.spacing = new Vector2(markers.spacing.x, rowStep - size);
-            if (markers.childAlignment == TextAnchor.UpperLeft)
-                markers.padding.top = Mathf.RoundToInt((nameGrid.cellSize.y - size) / 2f);
-
-            float markerWidth = shared ? size * 2 + markers.spacing.x : size;
-            float left = ((RectTransform)markers.transform).anchoredPosition.x + markerWidth;
-            nameColumn.anchoredPosition = new Vector2(left + (shared ? 25f : 16f), nameColumn.anchoredPosition.y);
-
-            if (numbers != null)
-                foreach (var number in numbers)
-                    if (number != null) number.fontSize = shared ? 26 : 24;
-            if (names == null) return;
-            for (int i = 0; i < names.Length; i++)
-            {
-                if (names[i] == null) continue;
-                names[i].fontSizeMax = shared ? 31 : 28;
-                names[i].gameObject.SetActive(!shared || i == 0);
-            }
-        }
-
-        private int FillTeamPlayers(GameStartSettings settings, TeamSlot team,
-            UnityEngine.UI.Image[] winningPlayerImages, TMPro.TMP_Text[] winningPlayerTexts,
-            TMPro.TMP_Text[] winningCharacterNames)
-        {
-            if (winningPlayerImages == null) return 0;
             int representative = 0;
             int slot = 0;
-            if (settings != null && settings.isTeamMode && team != TeamSlot.None)
-                for (int person = 1; person <= settings.playerCount && slot < winningPlayerImages.Length; person++)
-                {
-                    // 공유 캐릭터 번호 대신 실제 참가자 번호 기준으로 승리 팀 구성원 조회
-                    if (MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)person) != team) continue;
-                    var character = MatchCompositionRule.GetControlledCharacter(settings, (PlayerSlot)person);
-                    int index = InGameUIManager.PanelIndexForCharacter(settings, (int)character);
-                    if (index < 0) continue;
-                    if (slot == 0) representative = person;
-                    var target = winningPlayerImages[slot];
-                    var source = playerNumberImages != null && index < playerNumberImages.Length ? playerNumberImages[index] : null;
-                    if (target != null)
-                    {
-                        target.gameObject.SetActive(true);
-                        target.sprite = source != null ? source.sprite : null;
-                        target.enabled = source != null && source.enabled;
-                        if (source != null) target.color = source.color;
-                    }
-                    if (winningPlayerTexts != null && slot < winningPlayerTexts.Length && winningPlayerTexts[slot] != null)
-                    {
-                        var text = playerNumberTexts != null && index < playerNumberTexts.Length ? playerNumberTexts[index] : null;
-                        winningPlayerTexts[slot].text = person.ToString();
-                        if (text != null) winningPlayerTexts[slot].color = text.color;
-                    }
-                    if (winningCharacterNames != null && slot < winningCharacterNames.Length && winningCharacterNames[slot] != null)
-                    {
-                        var nameText = playerCharacterNames != null && index < playerCharacterNames.Length
-                            ? playerCharacterNames[index] : null;
-                        int leader = (int)MatchCompositionRule.GetCharacterSelectionPerson(settings, character);
-                        winningCharacterNames[slot].text = CharacterSelectionResult.TryGetCharacterData(leader - 1, out var selected)
-                            && selected != null ? selected.char_Name : nameText != null ? nameText.text : string.Empty;
-                    }
-                    slot++;
-                }
-            for (; slot < winningPlayerImages.Length; slot++)
+            for (int person = 1; team != TeamSlot.None && person <= settings.playerCount && slot < view.Capacity; person++)
             {
-                if (winningPlayerImages[slot] != null) winningPlayerImages[slot].gameObject.SetActive(false);
-                if (winningCharacterNames != null && slot < winningCharacterNames.Length && winningCharacterNames[slot] != null)
-                    winningCharacterNames[slot].text = string.Empty;
+                if (MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)person) != team) continue;
+                // 2인 1조에서도 마름모에는 캐릭터 슬롯이 아닌 참가자 번호를 표시한다.
+                var character = MatchCompositionRule.GetControlledCharacter(settings, (PlayerSlot)person);
+                int index = InGameUIManager.PanelIndexForCharacter(settings, (int)character);
+                if (index < 0 || index >= playerSources.Length) continue;
+                if (slot == 0) representative = person;
+                var source = playerSources[index];
+                int leader = (int)MatchCompositionRule.GetCharacterSelectionPerson(settings, character);
+                string name = CharacterSelectionResult.TryGetCharacterData(leader - 1, out var selected) && selected != null
+                    ? selected.char_Name : source.characterName != null ? source.characterName.text : string.Empty;
+                view[slot++].Bind(source.marker, source.number, person.ToString(), name);
             }
+            view.Arrange(shared, slot);
             return representative;
         }
 
         public void Show()
         {
-            var settings = gameManager != null ? gameManager.Settings : null;
-            if (settings == null) settings = GameStartSettingsHolder.Current;
+            var settings = Settings;
             bool isTeam = settings != null && settings.isTeamMode;
-            var count = isTeam ? teamCountText : soloPlayerCountText;
-            var header = count != null ? count.transform.parent.Find("ScoreColumnTitle")?.GetComponent<TMPro.TMP_Text>() : null;
+            var header = isTeam ? teamScoreTitle : soloScoreTitle;
             if (header != null && settings != null)
                 header.text = settings.gameMode == GameMode.KillTheKing ? "남은 HP"
                     : settings.gameMode == GameMode.Classic ? "완주 수" : "점수";
@@ -371,7 +246,7 @@ namespace YutArena.UI
                 soloPlayerCountText.text = $"{settings.playerCount}명";
             if (teamCountText != null && settings != null)
             {
-                var teams = new System.Collections.Generic.HashSet<TeamSlot>();
+                var teams = new HashSet<TeamSlot>();
                 for (int i = 1; i <= settings.playerCount; i++)
                 {
                     var team = MatchCompositionRule.GetPersonTeamSlot(settings, (PlayerSlot)i);
@@ -383,7 +258,6 @@ namespace YutArena.UI
             {
                 var mode = gameModeDatabase != null ? gameModeDatabase.FindByMode(settings.gameMode) : null;
                 string modeName = GameModeDatabase.DisplayName(settings.gameMode, mode?.modeName);
-                var mapManager = FindFirstObjectByType<YutArena.InGame.MapManager>();
                 var mapType = mapManager != null && mapManager.CurrentMap != null
                     ? mapManager.CurrentMap.mapType : settings.mapType;
                 string mapName = mapType.ToString();
@@ -407,4 +281,3 @@ namespace YutArena.UI
         }
     }
 }
-

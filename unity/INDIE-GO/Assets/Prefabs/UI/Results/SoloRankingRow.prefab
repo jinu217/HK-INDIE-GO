@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2590652614970923826}
   - component: {fileID: 8288592460985063404}
   m_Layer: 0
-  m_Name: SoloRankingNames_0
+  m_Name: CharacterName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -149,7 +149,7 @@ GameObject:
   - component: {fileID: 2765945290929438}
   - component: {fileID: 6727564764587915619}
   m_Layer: 0
-  m_Name: SoloRankingTexts_0
+  m_Name: PlayerNumber
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -286,7 +286,7 @@ GameObject:
   - component: {fileID: 6523773464487103426}
   - component: {fileID: 8361049597914310394}
   m_Layer: 0
-  m_Name: Image
+  m_Name: PlayerMarker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -384,8 +384,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -166, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchoredPosition: {x: -169, y: 0}
+  m_SizeDelta: {x: 200, y: 58}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5929458648554702641
 CanvasRenderer:
@@ -635,7 +635,7 @@ GameObject:
   - component: {fileID: 1057620691688922171}
   - component: {fileID: 3705358641385273269}
   m_Layer: 0
-  m_Name: player
+  m_Name: PlayerIdentity
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -697,6 +697,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6364247243640362394}
+  - component: {fileID: 2827675056274051489}
   m_Layer: 0
   m_Name: SoloRankingRow
   m_TagString: Untagged
@@ -726,3 +727,21 @@ RectTransform:
   m_AnchoredPosition: {x: 529, y: -50}
   m_SizeDelta: {x: 1058, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2827675056274051489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7848235042689406001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a8813225b7e79740b0618485fa602b5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::YutArena.UI.SoloRankingRowView
+  rank: {fileID: 3622529982295732509}
+  score: {fileID: 9193422813074747551}
+  player:
+    marker: {fileID: 8361049597914310394}
+    number: {fileID: 6727564764587915619}
+    characterName: {fileID: 8288592460985063404}
