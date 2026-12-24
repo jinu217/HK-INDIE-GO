@@ -2393,7 +2393,7 @@ MonoBehaviour:
   bgmAudioSource: {fileID: 1728477501}
   clickAudioSource: {fileID: 1728477500}
   toggleAudioSource: {fileID: 0}
-  initialBgmClip: {fileID: 8300000, guid: 46e015206ece920449c2f629aee28ad6, type: 3}
+  initialBgmClip: {fileID: 0}
 --- !u!4 &1728477498
 Transform:
   m_ObjectHideFlags: 0
