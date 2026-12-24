@@ -160,6 +160,7 @@ namespace YutArena.UI
             overlay = view.gameObject; overlay.SetActive(true); window = view.window;
             SettingsPanelView.Click(view.Control<UnityEngine.UI.Button>("Close"), Close);
             SettingsPanelView.Click(view.Control<UnityEngine.UI.Button>("Back"), Close);
+            SettingsPanelView.Click(view.Control<UnityEngine.UI.Button>("Surrender"), ConfirmSurrender);
             SettingsPanelView.Click(view.Control<UnityEngine.UI.Button>("Defaults"), RestoreDefaults);
             tabButtons.Clear(); tabButtons.AddRange(view.tabs);
             for (int i = 0; i < tabButtons.Count; i++) { int index = i; SettingsPanelView.Click(tabButtons[i], () => SelectTab(index)); }
@@ -300,6 +301,28 @@ namespace YutArena.UI
             }, before, SettingsBindings.Display(path));
         }
         private static bool SelectionBinding(int index) => index == 1 || index == 2 || index == 4;
+        private void ConfirmSurrender()
+        {
+            if (modal != null) return;
+            CancelListening();
+            modal = view.ShowExitConfirmation(Surrender, CloseModal);
+            openedFrame = Time.frameCount;
+        }
+
+        private void Surrender()
+        {
+            const string title = "Title";
+            if (!Application.CanStreamedLevelBeLoaded(title))
+            {
+                Debug.LogError("빌드 목록에 Title 씬이 없습니다.", this);
+                return;
+            }
+
+            Close();
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(title);
+        }
+
         private void ShowDialog(string title, Action accept, string before = null, string after = null)
         {
             CancelListening(); CloseModal();
@@ -316,7 +339,7 @@ namespace YutArena.UI
         }
         public void DismissTop()
         {
-            if (modal != null) { CloseModal(); SelectTab(tab); }
+            if (modal != null) CloseModal();
             else if (listening >= 0 || pendingPath != null) CancelListening();
             else Close();
             openedFrame = Time.frameCount;
