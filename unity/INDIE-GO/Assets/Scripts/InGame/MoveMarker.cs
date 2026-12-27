@@ -44,10 +44,10 @@ namespace YutArena.InGame
         private bool outlineIsDiagonal;                 // 대각선(지름길) 칸인지 → Inspector 전용 각도 적용
         public bool OutlineIsDiagonal => outlineIsDiagonal;
         private static Sprite sharedFrameSprite;
-        // 새 보드(10/19) 칸 모델은 기울어진 입체 장식판이라 칸 Anchor 평면에 그린 네모가 안 맞음.
-        // 칸 3D 모델이 있으면 같은 모델을 살짝 크게 한 겹 더 뒤에 그려서(뒷면만 = 인버티드 헐)
-        // 칸 실루엣 그대로 가장자리에 노란 윤곽선이 보이게 한다. 칸 원래 재질은 안 건드림.
+        // 타일 메시를 살짝 크게 복제해서 원래 타일 모양대로 윤곽선을 그린다.
+        // 기본은 메시 뒷면을 사용하고, 바닥에 붙은 타일은 재질에서 앞면 사용을 지정할 수 있다.
         public const string TileHullName = "MoveMarkerTileHull";
+        private const string OutlineUnderlayProperty = "_OutlineUnderlay";
         private readonly System.Collections.Generic.List<Transform> tileHullPivots =
             new System.Collections.Generic.List<Transform>();
         private readonly System.Collections.Generic.List<Material> tileHullMaterials =
@@ -267,7 +267,7 @@ namespace YutArena.InGame
                 if (pivot != null) pivot.localScale = Vector3.one * scale;
         }
 
-        // 뒷면만 그리는 단색 머티리얼. URP Unlit 우선, 빌드에서 못 찾으면 칸 원래 머티리얼(URP Lit)을 복사해서 발광색으로 씀.
+        // 단색 재질은 URP Unlit을 우선 사용하고, 찾을 수 없을 때 타일 재질을 복제한다.
         private Material CreateTileHullMaterial(Material tileMaterial)
         {
             Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
@@ -278,7 +278,19 @@ namespace YutArena.InGame
 
             material.name = "MoveMarkerTileHull";
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", null);
-            if (material.HasProperty("_Cull")) material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Front);
+            bool drawBeforeTile = tileMaterial != null && tileMaterial.HasProperty(OutlineUnderlayProperty)
+                && tileMaterial.GetFloat(OutlineUnderlayProperty) > 0.5f;
+            if (drawBeforeTile)
+            {
+                // 타일 밑면이 바닥에 묻히는 맵은 앞면을 먼저 그려 원래 타일로 가운데를 가린다.
+                // 타일과 깊이를 경쟁하지 않도록 윤곽선은 깊이를 기록하지 않는다.
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry + 1;
+                material.SetFloat("_ZWrite", 0f);
+                material.mainTexture = null;
+                if (material.HasProperty("_Enamel")) material.SetFloat("_Enamel", 0f);
+            }
+            if (material.HasProperty("_Cull"))
+                material.SetFloat("_Cull", (float)(drawBeforeTile ? UnityEngine.Rendering.CullMode.Back : UnityEngine.Rendering.CullMode.Front));
             if (material.HasProperty("_EmissionColor")) material.EnableKeyword("_EMISSION");
             SetTileHullColor(material, OpaqueRingColor(outlineBaseColor));
             return material;

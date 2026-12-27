@@ -81,11 +81,14 @@ namespace YutArena.InGame
             useSpecialTiles = settings.useSpecialTile;
             CacheSpecialTileSettings(definition);
 
-            // 씬에 놓은 기본 말판과 맵별 타일 프리팹을 동시에 표시하지 않습니다.
-            if (fallbackBoardVisual != null)
-                fallbackBoardVisual.gameObject.SetActive(!definition.HasTileVisualPrefab);
+            MapBoardVisual boardVisual = loadedBackgroundInstance != null
+                ? loadedBackgroundInstance.GetComponent<MapBoardVisual>()
+                : null;
+            CreateTileVisuals(definition, boardVisual);
 
-            CreateTileVisuals(definition);
+            // 씬의 기본 말판은 맵에서 별도의 타일 외형을 제공하지 않을 때 표시합니다.
+            if (fallbackBoardVisual != null)
+                fallbackBoardVisual.gameObject.SetActive(!definition.HasTileVisualPrefab && loadedTileVisualInstances.Count == 0);
 
             if (!HasMapVisual)
                 Debug.LogWarning($"MapManager: {settings.mapType}에 보드 외형 프리팹이 없어 논리 Anchor와 원형 디버그 보드를 사용합니다.", this);
@@ -246,15 +249,27 @@ namespace YutArena.InGame
         }
 
         /// <summary>
-        /// 공통 논리 Anchor 아래에, 현재 맵 Definition에서 지정한 화면용 타일 프리팹만 생성합니다.
-        /// 프리팹 필드가 비어 있으면 해당 타일은 논리 Anchor만 유지합니다.
+        /// 맵 프리팹의 개별 타일이나 Definition의 타일 프리팹을 공통 논리 Anchor 아래에 배치합니다.
         /// </summary>
-        private void CreateTileVisuals(MapDefinition definition)
+        private void CreateTileVisuals(MapDefinition definition, MapBoardVisual boardVisual)
         {
             foreach (KeyValuePair<BoardTileId, Transform> pair in commonTileAnchors)
             {
+                if (pair.Value == null)
+                    continue;
+
+                Transform bakedTile = boardVisual != null ? boardVisual.GetTileVisual(pair.Key) : null;
+                if (bakedTile != null)
+                {
+                    // 하이라이트와 윷 던지기 연출에서 공유 Anchor 아래의 실제 타일 메시를 사용합니다.
+                    bakedTile.SetParent(pair.Value, true);
+                    loadedTileVisualInstances.Add(bakedTile.gameObject);
+                    pieceAnchors[pair.Key] = bakedTile.Find("PieceAnchor") ?? bakedTile;
+                    continue;
+                }
+
                 GameObject tilePrefab = GetTileVisualPrefab(definition, pair.Key);
-                if (tilePrefab == null || pair.Value == null)
+                if (tilePrefab == null)
                     continue;
 
                 GameObject visualInstance = Instantiate(tilePrefab, pair.Value);

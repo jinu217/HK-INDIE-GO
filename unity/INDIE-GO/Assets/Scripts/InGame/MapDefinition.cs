@@ -23,7 +23,7 @@ namespace YutArena.InGame
     public sealed class MapDefinition : ScriptableObject
     {
         public MapType mapType;
-        [Tooltip("움직이지 않는 맵 배경 프리팹입니다.")]
+        [Tooltip("맵 배경 프리팹입니다. 개별 타일을 포함하는 경우 MapBoardVisual을 연결합니다.")]
         public GameObject backgroundPrefab;
         [Header("Tile Visual Prefabs")]
         [Tooltip("타일 프리팹이 하나라도 지정되면 씬의 기본 말판은 숨깁니다. Start/Goal 타일의 화면용 프리팹입니다.")]
