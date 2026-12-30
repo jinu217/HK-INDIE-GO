@@ -342,6 +342,7 @@ namespace YutArena.Managers
                     if (t != team) winner = t;
                 }
                 activeTeams.Remove(team);
+                eliminatedTeams.Add(team); // 버그 수정: 마지막에 나간 팀이 결과창 순위(finalRanking)에서 빠졌음
                 if (winner != TeamSlot.None)
                     Declare(winner, GameResultType.Surrender);
             }
@@ -353,6 +354,7 @@ namespace YutArena.Managers
                 turnManager.RemovePlayersOfTeam(team, settings); // 남은 팀원(있다면)도 마저 순서에서 제거
                 ClearBoardPiecesOfTeam(team);
                 QaDebugLog.Event(team + " 탈주로 탈락. 남은 " + activeTeams.Count + "팀으로 게임 계속");
+                turnManager.EndTurnIfCurrentPlayerOutOfTurnOrder(); // 버그 수정: 자기 차례에 나가면 시간이 다 될 때까지 턴이 안 넘어갔음
             }
         }
 
@@ -403,6 +405,15 @@ namespace YutArena.Managers
                 (settings.gameMode != GameMode.KillTheKing && settings.gameMode != GameMode.Escape)) return;
             if (turnManager.CurrentTurn == null || turnManager.CurrentTurn.isGameEnded) return; // 이미 끝났으면 무시
             HandleTimeLimitReached();
+        }
+
+        // 테스트용: 나가기 버튼이 아직 없어서, 지금 차례인 사람이 나간 것처럼 처리 (모든 모드)
+        // (3팀 이상 남았으면 게임은 계속되고, 바로 다음 사람 차례로 넘어감)
+        [ContextMenu("테스트: 지금 차례인 사람 나가기")]
+        public void TestCurrentPlayerLeave()
+        {
+            if (settings == null || turnManager.CurrentTurn == null || turnManager.CurrentTurn.isGameEnded) return;
+            HandlePlayerLeft(turnManager.CurrentPerson);
         }
 
         [ContextMenu("테스트: 킬 더 킹 상태 출력 (HP, 대상, 방패 효과)")]

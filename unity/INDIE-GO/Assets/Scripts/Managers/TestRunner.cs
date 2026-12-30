@@ -2,8 +2,8 @@ using UnityEngine;
 using YutArena.Common;
 using YutArena.Managers;
 
-// 실제로는 대기실/캐릭터선택 UI가 이 흐름을 처리하는데, 지금은 UI가 없으니
-// 흉내내서 테스트하는 임시 스크립트 (UI 완성되면 삭제)
+// InGameScene이 열리면 게임을 시작시키는 스크립트 (StartGame을 부르는 곳이 여기뿐이라 지우면 안 됨)
+// 대기실 없이 InGameScene을 바로 실행하면 기본 설정도 만들어 줌
 public class TestRunner : MonoBehaviour
 {
     public TestGameManager gameManager;

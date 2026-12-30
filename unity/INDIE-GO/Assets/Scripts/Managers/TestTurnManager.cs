@@ -849,9 +849,10 @@ namespace YutArena.Managers
         // 버그 수정: 스킬 이동으로 목표 점수를 채우면 순서에서는 빠지는데(스킬 결과 처리는 건희 코드),
         // 턴이 안 끝나서 빠진 사람이 남은 윷/던지기로 계속 플레이할 수 있었음.
         // 그래서 던지기/이동 요청이 들어올 때 "이미 빠진 사람이면" 남은 결과를 버리고 턴을 끝냄.
+        // 자기 차례에 나간 사람은 던지기를 누를 수 없으므로, 나갈 때도 WinConditionManager가 바로 부름.
         // 반환값: 턴을 끝냈으면 true (요청한 쪽은 바로 return 해야 함)
         // ===================================================================
-        private bool EndTurnIfCurrentPlayerOutOfTurnOrder()
+        public bool EndTurnIfCurrentPlayerOutOfTurnOrder()
         {
             if (CurrentTurn.isGameEnded || !IsCurrentPlayerOutOfTurnOrder()) return false;
             if (CurrentTurn.currentPhase != TurnPhase.WaitThrow &&
