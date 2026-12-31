@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: KoreanMapDefinition
   m_EditorClassIdentifier: Assembly-CSharp::YutArena.InGame.MapDefinition
   mapType: 2
-  backgroundPrefab: {fileID: 7174949109896036635, guid: a1a0f2b53a6b3da45a97cd5676d1a0c7, type: 3}
+  backgroundPrefab: {fileID: 2368668531072074399, guid: 6d840311cbf9c5045812a315acf1a5d7, type: 3}
   boardPrefab: {fileID: 0}
   specialTiles:
   - tileId: 6
