@@ -213,6 +213,9 @@ namespace YutArena.Managers
             SetPhase(TurnPhase.TurnStart);
             OnTurnStarted?.Invoke(player);
             SetPhase(TurnPhase.ApplyTurnStartRule);
+            // 버그 수정: 로봇 부품이 시간이 다 돼서 사라지면 잡힘 표시가 남아서, 다음 사람이 그냥 움직여도 "잡기"로 셌음.
+            // 지난 턴에 남은 표시를 새 턴 시작에 지움. (아래 줄에서 이번에 새로 붙는 표시는 다음 턴 시작에 지워짐)
+            ConsumeCaptureResults((int)player, includeMovingPlayer: true);
             ApplyTurnStartCcRule(player); //  이 플레이어 말들의 CC 남은 턴수를 -1하고, 0되면 해제
             SetPhase(TurnPhase.WaitThrow);
             // 통합 타이머  던지기 따로 이동 따로가 아니라, 턴 시작할 때 한 번만
@@ -947,6 +950,18 @@ namespace YutArena.Managers
             // 네비게이팅이 스킬 전 위치 기준 화살표(개+개 = 윷 자리)를 그대로 보여줬음.
             // 남은 결과를 다시 방송해서 네비게이팅이 현재 위치 기준으로 말 선택부터 새로 계산하게 함.
             OnPendingResultsChanged?.Invoke(new List<YutThrowData>(pendingResults));
+            if (isActiveAndEnabled) StartCoroutine(EndTurnIfNothingLeftAfterSkill());
+        }
+
+        // 버그 수정: 스킬로 판 위 내 말이 없어져서(예: 로봇 자폭) 남은 윷 결과(뒷도)를 쓸 수 없는데도
+        // 턴이 안 끝나서 시간이 다 될 때까지 기다려야 했음. 스킬이 끝난 뒤에도 쓸 결과가 있는지 확인함.
+        // (스킬로 탈출한 점수·데미지 처리가 이 함수 뒤에 이어지므로 한 프레임 기다렸다가 확인)
+        private IEnumerator EndTurnIfNothingLeftAfterSkill()
+        {
+            yield return null;
+            if (CurrentTurn == null || CurrentTurn.isGameEnded) yield break;
+            if (EndTurnIfCurrentPlayerOutOfTurnOrder()) yield break; // 스킬 탈출 데미지를 되돌려 받아 탈락한 경우 등
+            EndTurnIfNoUsableResult();
         }
 
         // 스킬의 SP/쿨다운과 결과 반영을 마친 뒤 현재 플레이어의 턴을 종료합니다.

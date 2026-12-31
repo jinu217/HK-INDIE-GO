@@ -250,6 +250,18 @@ namespace YutArena.Managers
             }
             {
                 var (k, _) = NewGame();
+                k.SetHpForTest(A, 3);
+                Escape(k, A, 1, KtkSword.Vampire, KtkSword.Vampire);
+                Check("흡혈 검 2개: 데미지 +2, HP 2 회복", ("B HP", 4, k.GetHp(B)), ("A HP", 5, k.GetHp(A)));
+            }
+            {
+                var (k, _) = NewGame();
+                k.SetHpForTest(A, 6);
+                Escape(k, A, 1, KtkSword.Vampire, KtkSword.Vampire);
+                Check("흡혈 검 2개: 시작 HP를 넘지 않음", ("A HP", 7, k.GetHp(A)));
+            }
+            {
+                var (k, _) = NewGame();
                 k.SetHpForTest(A, 5);
                 k.AddShieldEffect(B, KtkShield.Normal);
                 Escape(k, A, 1, KtkSword.Vampire);

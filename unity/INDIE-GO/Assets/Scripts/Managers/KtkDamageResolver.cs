@@ -96,9 +96,10 @@ namespace YutArena.Managers
                     ktk.Log($"[킬더킹] {target} 반사의 거울: 받은 데미지 {damage} 전부를 {attacker}에게 돌려줌");
                     bounceAmount = damage; // 남는 데미지 버리기 전 값 전부
                 }
-                // 6. [흡혈 검] 회복 (첫 타격에서 실제로 들어갔을 때만)
-                if (dealt > 0 && swords.Contains(KtkSword.Vampire))
-                    ktk.Heal(attacker, 1, "흡혈 검");
+                // 6. [흡혈 검] 회복 (첫 타격에서 실제로 들어갔을 때만). 기획 "여러 개면 전부 합산" -> 2개면 HP 2 회복
+                int vampireCount = swords.Count(s => s == KtkSword.Vampire);
+                if (dealt > 0 && vampireCount > 0)
+                    ktk.Heal(attacker, vampireCount, "흡혈 검");
             }
 
             // 7. 대상 탈락 확인 -> 킬 보상, 1팀만 남으면 승리 (그러면 8단계 안 함)

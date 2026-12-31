@@ -333,6 +333,11 @@ namespace YutArena.Managers
         private void HandleTeamEliminated(TeamSlot team)
         {
             if (!activeTeams.Contains(team)) return; // 이미 처리된 팀이면 무시
+            if (isTieBreakerActive)
+            {
+                RemoveTeamFromTieBreaker(team);
+                return;
+            }
             if (activeTeams.Count <= 2)
             {
                 // 남은 팀이 나 말고 하나뿐 -> 그 팀이 자동 승리 (1vs1 즉시패배가 여기 해당)
@@ -407,12 +412,13 @@ namespace YutArena.Managers
             HandleTimeLimitReached();
         }
 
-        // 테스트용: 나가기 버튼이 아직 없어서, 지금 차례인 사람이 나간 것처럼 처리 (모든 모드)
+        // 테스트용: 나가기 버튼이 아직 없어서, 지금 차례인 사람이 나간 것처럼 처리 (모든 모드, 타이브레이커 중에도 됨)
         // (3팀 이상 남았으면 게임은 계속되고, 바로 다음 사람 차례로 넘어감)
         [ContextMenu("테스트: 지금 차례인 사람 나가기")]
         public void TestCurrentPlayerLeave()
         {
-            if (settings == null || turnManager.CurrentTurn == null || turnManager.CurrentTurn.isGameEnded) return;
+            if (settings == null || turnManager.CurrentTurn == null) return;
+            if (turnManager.CurrentTurn.isGameEnded && !isTieBreakerActive) return; // 이미 끝난 게임이면 무시
             HandlePlayerLeft(turnManager.CurrentPerson);
         }
 
@@ -567,9 +573,11 @@ namespace YutArena.Managers
             }
 
             // 모든 순위가 정해짐 -> 게임 종료
-            if (turnLimitRanking.Count == 0) return; // 방어 처리 (남은 팀이 없을 수는 없음)
+            // (타이브레이커 중에 남은 팀이 전부 나가면 turnLimitRanking이 비고, 먼저 1등한 팀만 남을 수 있음)
+            if (turnLimitRanking.Count == 0 && finishedRanking.Count == 0) return; // 방어 처리 (남은 팀이 없을 수는 없음)
             QaDebugLog.Event("[순위 판정] 순위 확정: " + string.Join(" > ", turnLimitRanking));
-            Declare(turnLimitRanking[0], rankingEndType, new List<TeamSlot>(turnLimitRanking));
+            Declare(turnLimitRanking.Count > 0 ? turnLimitRanking[0] : finishedRanking[0],
+                rankingEndType, new List<TeamSlot>(turnLimitRanking));
         }
 
         // ===================================================================
@@ -665,6 +673,32 @@ namespace YutArena.Managers
             StartCoroutine(FinishTieBreakerRoundAfterLanding());
         }
 
+        // ===================================================================
+        // 타이브레이커 중에 나간 팀 처리 (HandleTeamEliminated가 부름)
+        // 버그 수정: 나간 사람이 "던질 사람" 목록에 그대로 남아서, 아무도 못 던지고 게임이 멈췄음.
+        // -> 나간 팀은 꼴찌 쪽으로 보내고, 남은 팀끼리 이어서 던짐. 겨룰 상대가 없으면 바로 순위 확정
+        // (이미 순위가 정해진 팀이 나간 거면 그 순위 그대로 둠)
+        // ===================================================================
+        private void RemoveTeamFromTieBreaker(TeamSlot team)
+        {
+            if (turnLimitRanking.Contains(team)) return;
+            bool waitingForLanding = tieBreakerPendingPlayers.Count == 0; // 전원 던지고 마지막 윷이 떨어지길 기다리는 중
+
+            eliminatedTeams.Add(team);
+            activeTeams.Remove(team);
+            foreach (var group in pendingRankGroups) group.Remove(team);
+            tieBreakerTeams.Remove(team);
+            tieBreakerPendingPlayers.RemoveAll(p => MatchCompositionRule.GetPersonTeamSlot(settings, p) == team);
+            QaDebugLog.Event("[타이브레이커] " + team + " 나감 → 남은 팀: " + string.Join(", ", tieBreakerTeams));
+
+            if (waitingForLanding) return; // 착지하면 FinishTieBreakerRound가 남은 팀끼리 합산함
+            if (tieBreakerTeams.Count <= 1) tieBreakerPendingPlayers.Clear(); // 겨룰 상대가 없으면 더 안 던짐
+            if (tieBreakerPendingPlayers.Count == 0)
+                StartCoroutine(FinishTieBreakerRoundAfterLanding());
+            else if (turnManager.CurrentPerson != tieBreakerPendingPlayers[0])
+                turnManager.BeginTieBreakerThrow(tieBreakerPendingPlayers[0]); // 던질 차례인 사람이 나갔으면 다음 사람으로
+        }
+
         // 타이브레이커 마지막 윷이 착지할 때까지 기다림 (연출이 없거나 멈춰도 게임이 안 멈추게 최대 10초)
         private YutArena.Test.YutThrowManager yutThrowView;
         private const float TieBreakerLandingTimeoutSeconds = 10f;
@@ -704,7 +738,7 @@ namespace YutArena.Managers
                 .OrderByDescending(g => g.Key)
                 .Select(g => g.ToList())
                 .ToList();
-            if (splitGroups.Count == 1)
+            if (splitGroups.Count == 1 && splitGroups[0].Count > 1)
                 QaDebugLog.Event("[타이브레이커] 또 동점, 재던지기 라운드 시작");
 
             isTieBreakerActive = false;
