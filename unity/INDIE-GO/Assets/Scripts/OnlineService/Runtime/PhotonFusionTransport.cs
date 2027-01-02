@@ -192,10 +192,11 @@ namespace YutArena.Online
             settings.AppVersion = options.AppVersion;
             settings.FixedRegion = options.Region;
 #if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
-            // The bundled native encryptor is available for Windows x86 and x64.
+            // Only the Windows x64 native encryptor is distributed with the project.
             var architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture;
-            if (architecture == System.Runtime.InteropServices.Architecture.X86 ||
-                architecture == System.Runtime.InteropServices.Architecture.X64)
+            if (architecture == System.Runtime.InteropServices.Architecture.X86)
+                throw new OnlineServiceException(OnlineErrorCode.InvalidState, "Photon 온라인 암호화 연결은 Windows 64비트 빌드가 필요합니다.");
+            if (architecture == System.Runtime.InteropServices.Architecture.X64)
             {
                 // Load the vendor wrapper even in a stripped player and check
                 // that the matching native binary can be called before connecting.
