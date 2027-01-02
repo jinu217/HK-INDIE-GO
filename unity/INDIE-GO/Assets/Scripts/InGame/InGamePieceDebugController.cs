@@ -64,9 +64,11 @@ namespace YutArena.InGame
 
         [Header("Character Visual Transform")]
         [Tooltip("피스 기준 캐릭터 OBJ 루트의 로컬 위치입니다.")]
-        [SerializeField] private Vector3 characterVisualLocalPosition = new Vector3(-0.012f, -0.036f, -0.11f);
-        [SerializeField] private Vector3 characterVisualLocalRotation = new Vector3(0f, -181.2554f, 0f);
-        [SerializeField] private Vector3 characterVisualLocalScale = Vector3.one * 2f;
+        [SerializeField] private Vector3 characterVisualLocalPosition = Vector3.zero;
+        [Tooltip("카메라를 바라보는 기본 방향에 추가할 회전입니다.")]
+        [SerializeField] private Vector3 characterVisualLocalRotation = new Vector3(-18f, 0f, 0f);
+        [Tooltip("캐릭터별 외형 배율에 공통으로 적용할 크기입니다.")]
+        [SerializeField] private Vector3 characterVisualLocalScale = Vector3.one * 1.7f;
 
         [Header("Foothold Visual Transform")]
         [Tooltip("피스 기준 발판 OBJ 루트의 로컬 위치입니다.")]
@@ -240,15 +242,31 @@ namespace YutArena.InGame
             return foothold;
         }
 
-        private void ApplyPieceVisualTransforms(PieceVisualRuntime visual)
+        private Quaternion GetCharacterVisualRotation(Transform pieceTransform, Camera camera)
         {
-            Quaternion characterRotation = Quaternion.Euler(characterVisualLocalRotation);
+            Vector3 direction = Vector3.back;
+            if (camera != null)
+                direction = camera.orthographic ? -camera.transform.forward : camera.transform.position - pieceTransform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f) direction = Vector3.back;
+
+            Quaternion worldRotation = Quaternion.LookRotation(direction, Vector3.up) * Quaternion.Euler(characterVisualLocalRotation);
+            return Quaternion.Inverse(pieceTransform.rotation) * worldRotation;
+        }
+
+        private void ApplyPieceVisualTransforms(PieceVisualRuntime visual, Transform pieceTransform, Camera camera)
+        {
+            Quaternion characterRotation = GetCharacterVisualRotation(pieceTransform, camera);
+            Vector3 characterScale = characterVisualLocalScale;
+            if (visual.Status != null && visual.Status.Data != null)
+                characterScale *= Mathf.Max(0.01f, visual.Status.Data.boardVisualScaleMultiplier);
+
             if (visual.Status != null)
-                visual.Status.SetBoardVisualTransform(characterVisualLocalPosition, characterRotation, characterVisualLocalScale);
+                visual.Status.SetBoardVisualTransform(characterVisualLocalPosition, characterRotation, characterScale);
             else if (visual.Model != null)
             {
                 visual.Model.transform.SetLocalPositionAndRotation(characterVisualLocalPosition, characterRotation);
-                visual.Model.transform.localScale = characterVisualLocalScale;
+                visual.Model.transform.localScale = characterScale;
             }
 
             if (visual.Foothold != null)
@@ -276,7 +294,7 @@ namespace YutArena.InGame
                 DebugPieceView.EnsureSelectionCollider(visual.Model);
             }
             visual.Foothold = AttachFixedFoothold(view, view.transform, view.PlayerId);
-            ApplyPieceVisualTransforms(visual);
+            ApplyPieceVisualTransforms(visual, view.transform, Camera.main);
             visual.IsVisible = true;
             view.gameObject.name = $"Piece_P{view.PlayerId}_{view.PieceId + 1}";
             if (visual.Status != null && piece.Cc.Has(CcDefine.Stack_fake) &&
@@ -454,10 +472,12 @@ namespace YutArena.InGame
                 else EnsurePieceVisual(view, piece, false);
             }
 
+            Camera camera = Camera.main;
             if (visualTransformsDirty)
             {
-                foreach (PieceVisualRuntime visual in pieceVisuals.Values)
-                    if (visual.IsVisible) ApplyPieceVisualTransforms(visual);
+                foreach (var pair in pieceVisuals)
+                    if (pair.Key != null && pair.Value.IsVisible)
+                        ApplyPieceVisualTransforms(pair.Value, pair.Key.transform, camera);
                 visualTransformsDirty = false;
             }
             BuildTileFormationOffsets();
@@ -481,6 +501,11 @@ namespace YutArena.InGame
                 }
                 if (TryGetHomeAnchor(view.PlayerId, out Transform homeAnchor))
                     view.transform.rotation = homeAnchor.rotation;
+                Quaternion characterRotation = GetCharacterVisualRotation(view.transform, camera);
+                if (visual.Status != null)
+                    visual.Status.SetBoardVisualRotation(characterRotation);
+                else if (visual.Model != null)
+                    visual.Model.transform.localRotation = characterRotation;
                 bool canSelect = turnManager.CurrentTurn.currentPhase == TurnPhase.WaitAction &&
                                  view.PlayerId == (int)turnManager.CurrentTurn.currentPlayer;
                 view.SetSelected(canSelect);

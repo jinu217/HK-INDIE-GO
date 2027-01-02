@@ -106,6 +106,8 @@ public class CharacterData : ScriptableObject
     public GameObject piecePrefab;
     [Tooltip("말 프리팹이 아닌 외형 전용 모델입니다. CharacterStatusBehaviour가 포함된 프리팹은 사용할 수 없습니다.")]
     public GameObject visualModelPrefab;
+    [Min(0.01f), Tooltip("인게임 카메라에서 캐릭터별 보이는 높이를 맞추는 외형 배율입니다.")]
+    public float boardVisualScaleMultiplier = 1f;
 
     public bool HasPassiveStatus => passive_Status != CharacterSkillStatus.None;
     public bool HasActiveStatus => active_Status != CharacterSkillStatus.None;

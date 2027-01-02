@@ -51,3 +51,4 @@ MonoBehaviour:
   active_Status: 9
   piecePrefab: {fileID: 6495641510054543857, guid: 66f0b738eb68c0248b0a85f06c5768ac, type: 3}
   visualModelPrefab: {fileID: 919132149155446097, guid: 7c22a6e0caff5b5469e4fb44fbe85591, type: 3}
+  boardVisualScaleMultiplier: 1.069913

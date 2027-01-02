@@ -71,6 +71,12 @@ public abstract class CharacterStatusBehaviour : MonoBehaviour
         visualTransform.localScale = localScale;
     }
 
+    internal void SetBoardVisualRotation(Quaternion localRotation)
+    {
+        if (spawnedVisualModel != null)
+            spawnedVisualModel.transform.localRotation = localRotation;
+    }
+
     internal static void ReleaseBoardVisual(GameObject visual)
     {
         if (visual == null) return;
