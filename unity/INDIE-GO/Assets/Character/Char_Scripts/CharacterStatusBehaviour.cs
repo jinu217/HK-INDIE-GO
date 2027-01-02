@@ -63,6 +63,14 @@ public abstract class CharacterStatusBehaviour : MonoBehaviour
         }
     }
 
+    internal void SetBoardVisualTransform(Vector3 localPosition, Quaternion localRotation, Vector3 localScale)
+    {
+        if (spawnedVisualModel == null) return;
+        Transform visualTransform = spawnedVisualModel.transform;
+        visualTransform.SetLocalPositionAndRotation(localPosition, localRotation);
+        visualTransform.localScale = localScale;
+    }
+
     internal static void ReleaseBoardVisual(GameObject visual)
     {
         if (visual == null) return;
@@ -487,7 +495,7 @@ public abstract class CharacterStatusBehaviour : MonoBehaviour
         spawnedVisualModel = Instantiate(characterData.visualModelPrefab, transform);
         spawnedVisualModel.transform.SetLocalPositionAndRotation(
             Vector3.zero,
-            Quaternion.Euler(40f, 180f, 0f));
+            Quaternion.Euler(0f, 0f, 0f));
         spawnedVisualModel.transform.localScale = Vector3.one * 2f;
         DebugPieceView.EnsureSelectionCollider(spawnedVisualModel);
     }

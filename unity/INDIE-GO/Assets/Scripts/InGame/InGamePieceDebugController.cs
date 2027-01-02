@@ -62,6 +62,18 @@ namespace YutArena.InGame
         [Tooltip("생성되는 모든 말 프리팹의 기본 크기 배율입니다.")]
         [SerializeField, Min(0.01f)] private float pieceScaleMultiplier = 1f;
 
+        [Header("Character Visual Transform")]
+        [Tooltip("피스 기준 캐릭터 OBJ 루트의 로컬 위치입니다.")]
+        [SerializeField] private Vector3 characterVisualLocalPosition = new Vector3(-0.012f, -0.036f, -0.11f);
+        [SerializeField] private Vector3 characterVisualLocalRotation = new Vector3(0f, -181.2554f, 0f);
+        [SerializeField] private Vector3 characterVisualLocalScale = Vector3.one * 2f;
+
+        [Header("Foothold Visual Transform")]
+        [Tooltip("피스 기준 발판 OBJ 루트의 로컬 위치입니다.")]
+        [SerializeField] private Vector3 footholdVisualLocalPosition = new Vector3(0.024f, -0.004f, -0.1f);
+        [SerializeField] private Vector3 footholdVisualLocalRotation = Vector3.zero;
+        [SerializeField] private Vector3 footholdVisualLocalScale = Vector3.one * 1.5f;
+
         [Header("Carried Piece Storage")]
         [Tooltip("업힌 말 GameObject를 화면 밖에 모아둘 위치입니다.")]
         [SerializeField] private Transform carriedPieceStorageAnchor;
@@ -133,8 +145,11 @@ namespace YutArena.InGame
         private MapManager mapManager;
         private PieceMovementManager pieceMovementManager;
         private FixedFootholdCatalog footholdCatalog;
+        private bool visualTransformsDirty;
 
         private void Start() => StartCoroutine(InitializeAfterGameStarts());
+
+        private void OnValidate() => visualTransformsDirty = true;
 
         private IEnumerator InitializeAfterGameStarts()
         {
@@ -221,12 +236,27 @@ namespace YutArena.InGame
 
             GameObject foothold = Instantiate(footholdPrefab, pieceTransform);
             foothold.name = $"P{playerId}_{footholdPrefab.name}";
-            foothold.transform.SetLocalPositionAndRotation(
-                new Vector3(0.05f, 0.07f, -0.07f),
-                Quaternion.Euler(90f, 0f, 0f));
-            foothold.transform.localScale = Vector3.one;
             view.AttachFoothold(foothold);
             return foothold;
+        }
+
+        private void ApplyPieceVisualTransforms(PieceVisualRuntime visual)
+        {
+            Quaternion characterRotation = Quaternion.Euler(characterVisualLocalRotation);
+            if (visual.Status != null)
+                visual.Status.SetBoardVisualTransform(characterVisualLocalPosition, characterRotation, characterVisualLocalScale);
+            else if (visual.Model != null)
+            {
+                visual.Model.transform.SetLocalPositionAndRotation(characterVisualLocalPosition, characterRotation);
+                visual.Model.transform.localScale = characterVisualLocalScale;
+            }
+
+            if (visual.Foothold != null)
+            {
+                visual.Foothold.transform.SetLocalPositionAndRotation(
+                    footholdVisualLocalPosition, Quaternion.Euler(footholdVisualLocalRotation));
+                visual.Foothold.transform.localScale = footholdVisualLocalScale;
+            }
         }
 
         private void EnsurePieceVisual(DebugPieceView view, PlayerRuntimeData.PieceRuntimeData piece, bool enteringAtStart)
@@ -243,10 +273,10 @@ namespace YutArena.InGame
             else
             {
                 visual.Model = Instantiate(visual.Prefab, view.transform);
-                visual.Model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 DebugPieceView.EnsureSelectionCollider(visual.Model);
             }
             visual.Foothold = AttachFixedFoothold(view, view.transform, view.PlayerId);
+            ApplyPieceVisualTransforms(visual);
             visual.IsVisible = true;
             view.gameObject.name = $"Piece_P{view.PlayerId}_{view.PieceId + 1}";
             if (visual.Status != null && piece.Cc.Has(CcDefine.Stack_fake) &&
@@ -422,6 +452,13 @@ namespace YutArena.InGame
                     !owner.TryGetPieceData(view.PieceId, out var piece)) continue;
                 if (piece.State != PieceState.InBoard || IsCarriedPiece(piece)) RemovePieceVisual(view);
                 else EnsurePieceVisual(view, piece, false);
+            }
+
+            if (visualTransformsDirty)
+            {
+                foreach (PieceVisualRuntime visual in pieceVisuals.Values)
+                    if (visual.IsVisible) ApplyPieceVisualTransforms(visual);
+                visualTransformsDirty = false;
             }
             BuildTileFormationOffsets();
 
