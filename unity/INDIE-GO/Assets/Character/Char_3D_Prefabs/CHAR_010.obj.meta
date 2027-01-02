@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: f36a0b24b2e484c42b6fb2637c386952
+guid: f1478f5bc880fd042a02b1a8108e24f3
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_c1c1e440-60c0-4f12-9b68-e5a346f66bedMat
-    second: {fileID: 2100000, guid: 5c20c98a80944d6478f3f66aebe9e69f, type: 2}
+      name: soldier
+    second: {fileID: 2100000, guid: 48ebed73cc0cba24e8a5d8ed838bbced, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.8103651
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.8103651
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

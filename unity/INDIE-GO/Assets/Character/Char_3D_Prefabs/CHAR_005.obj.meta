@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 17c8109f393c6eb4595ad27d69371eae
+guid: 4d0b73159b498e74e824d42cc93a719b
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_66600ed3-1411-4a2b-97fc-c0629e0a4adfMat
-    second: {fileID: 2100000, guid: dea269a54f6690841befe3ebcd853e06, type: 2}
+      name: samurai
+    second: {fileID: 2100000, guid: f6e8208b3565a5b489bdb0fa6d8c2e54, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.6527092
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.6527092
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

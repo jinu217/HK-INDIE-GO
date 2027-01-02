@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 416a957dcb60aec47b44ec3b916d6857
+guid: cef166c8de71a454ca7bbc09c1f2b0cb
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_338d7adf-0748-407b-99e3-0a351012a48aMat
-    second: {fileID: 2100000, guid: e418ded9a4350ef45845bef6510868de, type: 2}
+      name: gumiho
+    second: {fileID: 2100000, guid: f737bf983f24be84397430e9e7a504e5, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.9033306
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.9033306
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

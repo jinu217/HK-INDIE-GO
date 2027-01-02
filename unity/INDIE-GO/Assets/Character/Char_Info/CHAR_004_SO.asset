@@ -48,4 +48,4 @@ MonoBehaviour:
   passive_Status: 5
   active_Status: 6
   piecePrefab: {fileID: 291523682463676895, guid: 4cac19b8f3fad594aad0d5c60f944146, type: 3}
-  visualModelPrefab: {fileID: 919132149155446097, guid: 416a957dcb60aec47b44ec3b916d6857, type: 3}
+  visualModelPrefab: {fileID: 919132149155446097, guid: cef166c8de71a454ca7bbc09c1f2b0cb, type: 3}

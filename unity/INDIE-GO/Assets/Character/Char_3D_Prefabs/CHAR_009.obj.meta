@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 4f25645ad5d8a544eae8f0dcf2066dd1
+guid: 998c9f7495cf4fe40ba6503775393121
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_3b3e3474-1cf4-45b3-a185-d5b09a7b1696Mat
-    second: {fileID: 2100000, guid: 440d71e0d0b9bac4c944b55dfab908d8, type: 2}
+      name: robot
+    second: {fileID: 2100000, guid: 468180cabc70bce45a9f33da48e51a18, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.7041036
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.7041036
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

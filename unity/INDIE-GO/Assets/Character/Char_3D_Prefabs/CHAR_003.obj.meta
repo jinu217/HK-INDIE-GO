@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a5545d081f9752745ad95267717d64e6
+guid: c560edb90717e9348a1282aefab8cb5d
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_c17d1b66-e0c1-4496-ac17-e3a9fa84dafaMat
-    second: {fileID: 2100000, guid: ee2c1a69dcddb0745a436008c50846a8, type: 2}
+      name: honggildong
+    second: {fileID: 2100000, guid: f7f645003ffe53045bab58a3fa1d8c4f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.8577897
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.8577897
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

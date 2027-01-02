@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 2f7d76c94a8f72542a5406c0c81979bb
+guid: 0e3ea154f1fcb6d4fb805663ed9f6381
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_50bd2e51-02b5-4ee1-8248-e9a7a51959deMat
-    second: {fileID: 2100000, guid: f3cbb7cde7f9b034cbb995d5c2bdd76a, type: 2}
+      name: yugaram
+    second: {fileID: 2100000, guid: 0c1ef8ebf1dbc0148b7f918ec6a91849, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.9141231
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.9141231
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

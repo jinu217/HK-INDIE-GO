@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 840cdb6268120174bbdbe5e7a374738f
+guid: b00014fcd75599047b12a5071fd8aa29
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,10 +7,10 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_e42fce3b-b896-4931-b293-60162ea13939Mat
-    second: {fileID: 2100000, guid: 97bed078b866293459f1187b70153edd, type: 2}
+      name: yunnuri
+    second: {fileID: 2100000, guid: 9a3619aa7074bab439b9bec92b673a3b, type: 2}
   materials:
-    materialImportMode: 1
+    materialImportMode: 2
     materialName: 0
     materialSearch: 1
     materialLocation: 1
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.9207723
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.9207723
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

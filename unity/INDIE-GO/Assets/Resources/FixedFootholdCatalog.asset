@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FixedFootholdCatalog
   m_EditorClassIdentifier: Assembly-CSharp::YutArena.InGame.FixedFootholdCatalog
   playerFootholds:
-  - {fileID: 919132149155446097, guid: 962a6ecab2517534b877cb0983f0accf, type: 3}
-  - {fileID: 919132149155446097, guid: d0a98dd6f4aad664d9bdd0cad80f296e, type: 3}
-  - {fileID: 919132149155446097, guid: 080287a1454355a40afb60832e96095d, type: 3}
-  - {fileID: 919132149155446097, guid: 07cd645be53b9bf42938629032f56ea2, type: 3}
+  - {fileID: 919132149155446097, guid: 8dd8e9c7f27904b4ea4eb667bbf36e27, type: 3}
+  - {fileID: 919132149155446097, guid: 9b6c29cd94d59624c9b609877c8a80e7, type: 3}
+  - {fileID: 919132149155446097, guid: ab478e51d7c533244a64fcea8ad4d975, type: 3}
+  - {fileID: 919132149155446097, guid: ce2ccd661e58d1e4b96626a63f74ec2e, type: 3}

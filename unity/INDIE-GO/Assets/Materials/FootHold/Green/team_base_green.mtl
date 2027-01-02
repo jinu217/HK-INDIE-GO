@@ -1,0 +1,7 @@
+newmtl team_base_green
+Kd 1 1 1
+Ks 0 0 0
+illum 1
+map_Kd team_base_green_color.jpg
+map_Bump team_base_normal.jpg
+map_Pm team_base_metallic.png

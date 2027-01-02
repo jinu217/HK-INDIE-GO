@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 206521162e2b8ac4ba9c71bb59537431
+guid: cd7feb52ccd23fa4d81dee9376ee5f0b
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -7,8 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: tripo_node_3350019a-c4ed-43f5-9f13-fd876e0d4d5cMat
-    second: {fileID: 2100000, guid: 8f0721830902d74499b7804f6cb06e48, type: 2}
+      name: jeonuchi
+    second: {fileID: 2100000, guid: 8f0d54ac59138b54c907f1db4e26d7e3, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -38,7 +38,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 0.8287644
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -96,7 +96,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 0.8287644
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0
